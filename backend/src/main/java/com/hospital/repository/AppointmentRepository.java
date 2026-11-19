@@ -1,0 +1,36 @@
+package com.hospital.repository;
+
+import com.hospital.entity.Appointment;
+import com.hospital.entity.enums.AppointmentStatus;
+import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.Collection;
+import java.util.List;
+
+public interface AppointmentRepository extends JpaRepository<Appointment, Long> {
+
+    /** Hastanın tüm randevuları (en yeni önce). */
+    @EntityGraph(attributePaths = {"doctor", "doctor.user", "doctor.department", "medicalRecord", "review"})
+    List<Appointment> findByPatientIdOrderByDateDescTimeDesc(Long patientId);
+
+    /** Hekimin belirli bir gündeki randevu listesi. */
+    @EntityGraph(attributePaths = {"patient", "patient.user", "medicalRecord"})
+    List<Appointment> findByDoctorIdAndDateOrderByTimeAsc(Long doctorId, LocalDate date);
+
+    /** Boş saat hesabı için: o gün dolu olan (iptal edilmemiş) randevular. */
+    List<Appointment> findByDoctorIdAndDateAndStatusIn(Long doctorId, LocalDate date,
+                                                       Collection<AppointmentStatus> statuses);
+
+    /** Aynı saate çift randevu engeli. */
+    boolean existsByDoctorIdAndDateAndTimeAndStatus(Long doctorId, LocalDate date, LocalTime time,
+                                                    AppointmentStatus status);
+
+    /** Bir hastanın aynı hekime aynı gün ikinci aktif randevusunu engellemek için. */
+    boolean existsByPatientIdAndDoctorIdAndDateAndStatus(Long patientId, Long doctorId, LocalDate date,
+                                                         AppointmentStatus status);
+
+    long countByStatus(AppointmentStatus status);
+}
