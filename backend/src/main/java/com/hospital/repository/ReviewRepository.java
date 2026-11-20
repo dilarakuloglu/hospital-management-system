@@ -16,4 +16,15 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
     /** Hekimin ortalama puanı (hiç yorum yoksa null döner). */
     @Query("SELECT AVG(r.rating) FROM Review r WHERE r.appointment.doctor.id = :doctorId")
     Double averageRatingForDoctor(@Param("doctorId") Long doctorId);
+
+    // Bir bölümdeki hekimlerin ortalama puanı ve değerlendirme sayısı, tek sorguda
+    @Query("""
+            SELECT r.appointment.doctor.id AS doctorId,
+                   AVG(r.rating)           AS averageRating,
+                   COUNT(r)                AS reviewCount
+            FROM Review r
+            WHERE r.appointment.doctor.department.id = :departmentId
+            GROUP BY r.appointment.doctor.id
+            """)
+    List<DoctorRatingSummary> ratingSummariesForDepartment(@Param("departmentId") Long departmentId);
 }
