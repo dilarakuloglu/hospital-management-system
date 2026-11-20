@@ -292,3 +292,11 @@ button.primary:hover {
   background: #ecfdf5;
   color: #065f46;
 }
+
+.error {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: #fef2f2;
+  color: #991b1b;
+}

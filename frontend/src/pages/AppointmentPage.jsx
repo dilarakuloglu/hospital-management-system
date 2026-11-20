@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import DepartmentPicker from '../components/DepartmentPicker'
 import DoctorPicker from '../components/DoctorPicker'
 import DateStrip from '../components/DateStrip'
 import TimeSlots from '../components/TimeSlots'
-import { departments, doctors, isMockBooked, isMockOnLeave } from '../mockData'
+import { getDepartments, getDoctors } from '../api'
+import { doctorSchedules, isMockBooked, isMockOnLeave } from '../mockData'
 import { addMinutes, longDate, nextDays } from '../utils/date'
 
 const MAX_WEEK_OFFSET = 4 // 5 hafta ≈ 30 gün ileriye kadar randevu
@@ -11,6 +12,19 @@ const MAX_WEEK_OFFSET = 4 // 5 hafta ≈ 30 gün ileriye kadar randevu
 // "Randevu al" ekranı. Kullanıcının seçimlerini state'te tutar ve
 // her seçime göre bir sonraki adımın verisini hesaplar.
 function AppointmentPage() {
+  // Backend'den gelen veriler
+  const [departments, setDepartments] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+
+  // Sayfa ilk açıldığında bir kez çalışır
+  useEffect(() => {
+    getDepartments()
+      .then((data) => setDepartments(data))
+      .catch(() => setError('Bölümler yüklenemedi. Lütfen daha sonra tekrar deneyin.'))
+      .finally(() => setLoading(false))
+  }, [])
+
   // State: kullanıcının seçimleri
   const [departmentId, setDepartmentId] = useState(null)
   const [doctorId, setDoctorId] = useState(null)
@@ -20,29 +34,56 @@ function AppointmentPage() {
   const [complaint, setComplaint] = useState('')
   const [message, setMessage] = useState(null)
 
+  // Seçilen bölümün hekimleri (backend'den)
+  const [doctors, setDoctors] = useState([])
+  const [doctorsLoading, setDoctorsLoading] = useState(false)
+  const [doctorsError, setDoctorsError] = useState(null)
+
+  // departmentId her değiştiğinde yeniden çalışır
+  useEffect(() => {
+    if (departmentId === null) return
+
+    let ignore = false
+    getDoctors(departmentId)
+      .then((data) => {
+        if (!ignore) setDoctors(data)
+      })
+      .catch(() => {
+        if (!ignore) setDoctorsError('Hekimler yüklenemedi. Lütfen daha sonra tekrar deneyin.')
+      })
+      .finally(() => {
+        if (!ignore) setDoctorsLoading(false)
+      })
+
+    // Kullanıcı cevap gelmeden başka bölüme geçerse eski cevabı yok say
+    return () => {
+      ignore = true
+    }
+  }, [departmentId])
+
   // Seçimlerden türetilen veriler
   // (State'te saklamıyoruz; her çizimde seçimlerden yeniden hesaplanıyor.)
   const department = departments.find((d) => d.id === departmentId)
   const doctor = doctors.find((d) => d.id === doctorId)
-  const departmentDoctors = doctors.filter((d) => d.departmentId === departmentId)
+  const schedule = doctorSchedules[doctorId] // takvim şimdilik sahte veriden
 
   // Şeritteki 7 gün ve her birinin açık/kapalı durumu (hekim seçilmediyse boş liste)
-  const days = !doctor
+  const days = !schedule
     ? []
     : nextDays(7, weekOffset * 7).map((d) => {
-        if (!doctor.workDays.includes(d.getDay())) return { date: d, closed: true, closedLabel: 'Kapalı' }
-        if (isMockOnLeave(doctor.id, d)) return { date: d, closed: true, closedLabel: 'İzinli' }
+        if (!schedule.workDays.includes(d.getDay())) return { date: d, closed: true, closedLabel: 'Kapalı' }
+        if (isMockOnLeave(doctorId, d)) return { date: d, closed: true, closedLabel: 'İzinli' }
         return { date: d, closed: false }
       })
 
   // Seçilen günün saatleri: başlangıçtan bitişe slotMinutes aralıklarla
   const slots = []
-  if (doctor && date) {
+  if (schedule && date) {
     const selectedDay = new Date(date + 'T00:00')
     const now = new Date()
-    for (let t = doctor.start; t < doctor.end; t = addMinutes(t, doctor.slotMinutes)) {
+    for (let t = schedule.start; t < schedule.end; t = addMinutes(t, schedule.slotMinutes)) {
       const slotTime = new Date(`${date}T${t}`)
-      const available = slotTime > now && !isMockBooked(doctor.id, selectedDay, t)
+      const available = slotTime > now && !isMockBooked(doctorId, selectedDay, t)
       slots.push({ time: t, available })
     }
   }
@@ -50,7 +91,11 @@ function AppointmentPage() {
   // Olay yöneticileri
   // Bir üst seçim değişince alttaki seçimler geçersiz olur, onları sıfırlıyoruz.
   function selectDepartment(id) {
+    if (id === departmentId) return
     setDepartmentId(id)
+    setDoctors([])
+    setDoctorsLoading(true)
+    setDoctorsError(null)
     setDoctorId(null)
     setDate(null)
     setTime(null)
@@ -90,16 +135,24 @@ function AppointmentPage() {
       <h2>Randevu al</h2>
 
       <Step number={1} title="Bölüm seçin">
-        <DepartmentPicker departments={departments} selectedId={departmentId} onSelect={selectDepartment} />
+        {loading && <p className="muted">Bölümler yükleniyor...</p>}
+        {error && <p className="error">{error}</p>}
+        {!loading && !error && (
+          <DepartmentPicker departments={departments} selectedId={departmentId} onSelect={selectDepartment} />
+        )}
       </Step>
 
       {department && (
         <Step number={2} title="Hekim seçin">
-          <DoctorPicker doctors={departmentDoctors} selectedId={doctorId} onSelect={selectDoctor} />
+          {doctorsLoading && <p className="muted">Hekimler yükleniyor...</p>}
+          {doctorsError && <p className="error">{doctorsError}</p>}
+          {!doctorsLoading && !doctorsError && (
+            <DoctorPicker doctors={doctors} selectedId={doctorId} onSelect={selectDoctor} />
+          )}
         </Step>
       )}
 
-      {doctor && (
+      {doctor && schedule && (
         <Step number={3} title="Tarih seçin">
           <DateStrip
             days={days}
