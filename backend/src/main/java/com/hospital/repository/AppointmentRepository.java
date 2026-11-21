@@ -24,6 +24,10 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
     List<Appointment> findByDoctorIdAndDateAndStatusIn(Long doctorId, LocalDate date,
                                                        Collection<AppointmentStatus> statuses);
 
+    // Müsaitlik hesabı için: bir tarih aralığındaki dolu randevular tek sorguda
+    List<Appointment> findByDoctorIdAndDateBetweenAndStatus(Long doctorId, LocalDate from, LocalDate to,
+                                                            AppointmentStatus status);
+
     /** Aynı saate çift randevu engeli. */
     boolean existsByDoctorIdAndDateAndTimeAndStatus(Long doctorId, LocalDate date, LocalTime time,
                                                     AppointmentStatus status);
