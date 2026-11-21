@@ -3,6 +3,7 @@ package com.hospital.exception;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -11,11 +12,7 @@ import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * REST controller'larda fırlatılan hataları tek yerde yakalayıp
- * React'in okuyabileceği tutarlı bir JSON'a çevirir.
- * Sadece api paketine uygulanır; Thymeleaf sayfaları kendi hata sayfasını kullanır.
- */
+// API'deki hataları tek yerde yakalayıp React'in okuyabileceği tek tip JSON'a çevirir
 @RestControllerAdvice(basePackages = "com.hospital.controller.api")
 public class ApiExceptionHandler {
 
@@ -32,7 +29,7 @@ public class ApiExceptionHandler {
         return build(HttpStatus.BAD_REQUEST, ex.getMessage(), null);
     }
 
-    // @Valid ile işaretli DTO doğrulamadan geçemezse alan bazlı hata listesi döner.
+    // @Valid ile işaretli DTO doğrulamadan geçemezse alan bazlı hata listesi döner
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiError> handleValidation(MethodArgumentNotValidException ex) {
         Map<String, String> errors = new LinkedHashMap<>();
@@ -44,6 +41,11 @@ public class ApiExceptionHandler {
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ApiError> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
         return build(HttpStatus.BAD_REQUEST, "Geçersiz parametre: " + ex.getName(), null);
+    }
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<ApiError> handleMissingParam(MissingServletRequestParameterException ex) {
+        return build(HttpStatus.BAD_REQUEST, "Eksik parametre: " + ex.getParameterName(), null);
     }
 
     private ResponseEntity<ApiError> build(HttpStatus status, String message, Map<String, String> errors) {
