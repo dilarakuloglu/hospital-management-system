@@ -3,7 +3,7 @@ import DepartmentPicker from '../components/DepartmentPicker'
 import DoctorPicker from '../components/DoctorPicker'
 import DateStrip from '../components/DateStrip'
 import TimeSlots from '../components/TimeSlots'
-import { getAvailability, getDepartments, getDoctors } from '../api'
+import { createAppointment, getAvailability, getDepartments, getDoctors } from '../api'
 import { longDate, nextDays, toIsoDate } from '../utils/date'
 
 const MAX_WEEK_OFFSET = 4 // 5 hafta ≈ 30 gün ileriye kadar randevu
@@ -32,6 +32,8 @@ function AppointmentPage() {
   const [time, setTime] = useState(null) // "09:40"
   const [complaint, setComplaint] = useState('')
   const [message, setMessage] = useState(null)
+  const [submitting, setSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState(null)
 
   // Seçilen bölümün hekimleri (backend'den)
   const [doctors, setDoctors] = useState([])
@@ -64,8 +66,9 @@ function AppointmentPage() {
   const [availability, setAvailability] = useState([])
   const [availabilityLoading, setAvailabilityLoading] = useState(false)
   const [availabilityError, setAvailabilityError] = useState(null)
+  const [refreshKey, setRefreshKey] = useState(0) // artırınca takvim yeniden istenir
 
-  // Hekim veya hafta değişince yeniden çalışır
+  // Hekim, hafta veya refreshKey değişince yeniden çalışır
   useEffect(() => {
     if (doctorId === null) return
 
@@ -88,7 +91,7 @@ function AppointmentPage() {
     return () => {
       ignore = true
     }
-  }, [doctorId, weekOffset])
+  }, [doctorId, weekOffset, refreshKey])
 
   // Seçimlerden türetilen veriler
   // (State'te saklamıyoruz; her çizimde seçimlerden yeniden hesaplanıyor.)
@@ -131,6 +134,13 @@ function AppointmentPage() {
     setDate(iso)
     setTime(null)
     setMessage(null)
+    setSubmitError(null)
+  }
+
+  function selectTime(value) {
+    setTime(value)
+    setMessage(null)
+    setSubmitError(null)
   }
 
   function changeWeek(delta) {
@@ -147,11 +157,23 @@ function AppointmentPage() {
     setTime(null)
   }
 
-  function confirm() {
-    // Şimdilik backend yok: sadece ekranda onay mesajı gösteriyoruz.
-    setMessage(`Randevunuz oluşturuldu (örnek): ${doctor.displayName}, ${longDate(new Date(date + 'T00:00'))} ${time}`)
-    setTime(null)
-    setComplaint('')
+  async function confirm() {
+    setSubmitting(true)
+    setSubmitError(null)
+    try {
+      const result = await createAppointment({ doctorId, date, time, complaint })
+      setMessage(
+        `Randevunuz oluşturuldu: ${result.doctorName}, ${result.departmentName}, ` +
+          `${longDate(new Date(result.date + 'T00:00'))} ${result.time}, Oda ${result.roomNumber}`,
+      )
+      setTime(null)
+      setComplaint('')
+    } catch (e) {
+      setSubmitError(e.message)
+    } finally {
+      setSubmitting(false)
+      setRefreshKey((k) => k + 1) // alınan saat takvimde dolu görünsün
+    }
   }
 
   // Ekran
@@ -197,7 +219,7 @@ function AppointmentPage() {
 
       {date && (
         <Step number={4} title="Saat seçin">
-          <TimeSlots slots={slots} selectedTime={time} onSelect={setTime} />
+          <TimeSlots slots={slots} selectedTime={time} onSelect={selectTime} />
         </Step>
       )}
 
@@ -219,10 +241,11 @@ function AppointmentPage() {
           </div>
 
           <div className="actions">
-            <button type="button" className="primary" onClick={confirm}>
-              Randevuyu onayla
+            <button type="button" className="primary" onClick={confirm} disabled={submitting}>
+              {submitting ? 'Kaydediliyor...' : 'Randevuyu onayla'}
             </button>
           </div>
+          {submitError && <p className="error">{submitError}</p>}
         </>
       )}
 
