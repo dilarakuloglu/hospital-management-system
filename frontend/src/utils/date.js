@@ -29,9 +29,3 @@ export const monthName = (date) => MONTH_NAMES[date.getMonth()]
 export function longDate(date) {
   return date.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' })
 }
-
-// "09:00" → "09:20" gibi dakika ekler
-export function addMinutes(time, minutes) {
-  const total = Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5)) + minutes
-  return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`
-}

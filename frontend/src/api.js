@@ -15,3 +15,8 @@ export function getDepartments() {
 export function getDoctors(departmentId) {
   return request(`/api/departments/${departmentId}/doctors`)
 }
+
+// from ve to "2026-12-07" biçiminde
+export function getAvailability(doctorId, from, to) {
+  return request(`/api/doctors/${doctorId}/availability?from=${from}&to=${to}`)
+}

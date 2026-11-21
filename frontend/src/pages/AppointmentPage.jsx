@@ -3,9 +3,8 @@ import DepartmentPicker from '../components/DepartmentPicker'
 import DoctorPicker from '../components/DoctorPicker'
 import DateStrip from '../components/DateStrip'
 import TimeSlots from '../components/TimeSlots'
-import { getDepartments, getDoctors } from '../api'
-import { doctorSchedules, isMockBooked, isMockOnLeave } from '../mockData'
-import { addMinutes, longDate, nextDays } from '../utils/date'
+import { getAvailability, getDepartments, getDoctors } from '../api'
+import { longDate, nextDays, toIsoDate } from '../utils/date'
 
 const MAX_WEEK_OFFSET = 4 // 5 hafta ≈ 30 gün ileriye kadar randevu
 
@@ -61,32 +60,50 @@ function AppointmentPage() {
     }
   }, [departmentId])
 
+  // Seçilen hekimin şeritteki 7 günü ve saatleri (backend'den)
+  const [availability, setAvailability] = useState([])
+  const [availabilityLoading, setAvailabilityLoading] = useState(false)
+  const [availabilityError, setAvailabilityError] = useState(null)
+
+  // Hekim veya hafta değişince yeniden çalışır
+  useEffect(() => {
+    if (doctorId === null) return
+
+    const week = nextDays(7, weekOffset * 7)
+    const from = toIsoDate(week[0])
+    const to = toIsoDate(week[6])
+
+    let ignore = false
+    getAvailability(doctorId, from, to)
+      .then((data) => {
+        if (!ignore) setAvailability(data)
+      })
+      .catch(() => {
+        if (!ignore) setAvailabilityError('Takvim yüklenemedi. Lütfen daha sonra tekrar deneyin.')
+      })
+      .finally(() => {
+        if (!ignore) setAvailabilityLoading(false)
+      })
+
+    return () => {
+      ignore = true
+    }
+  }, [doctorId, weekOffset])
+
   // Seçimlerden türetilen veriler
   // (State'te saklamıyoruz; her çizimde seçimlerden yeniden hesaplanıyor.)
   const department = departments.find((d) => d.id === departmentId)
   const doctor = doctors.find((d) => d.id === doctorId)
-  const schedule = doctorSchedules[doctorId] // takvim şimdilik sahte veriden
 
-  // Şeritteki 7 gün ve her birinin açık/kapalı durumu (hekim seçilmediyse boş liste)
-  const days = !schedule
-    ? []
-    : nextDays(7, weekOffset * 7).map((d) => {
-        if (!schedule.workDays.includes(d.getDay())) return { date: d, closed: true, closedLabel: 'Kapalı' }
-        if (isMockOnLeave(doctorId, d)) return { date: d, closed: true, closedLabel: 'İzinli' }
-        return { date: d, closed: false }
-      })
+  // Backend'in gün listesini DateStrip'in beklediği biçime çeviriyoruz
+  const days = availability.map((d) => ({
+    date: new Date(d.date + 'T00:00'),
+    closed: !d.open,
+    closedLabel: d.closedReason,
+  }))
 
-  // Seçilen günün saatleri: başlangıçtan bitişe slotMinutes aralıklarla
-  const slots = []
-  if (schedule && date) {
-    const selectedDay = new Date(date + 'T00:00')
-    const now = new Date()
-    for (let t = schedule.start; t < schedule.end; t = addMinutes(t, schedule.slotMinutes)) {
-      const slotTime = new Date(`${date}T${t}`)
-      const available = slotTime > now && !isMockBooked(doctorId, selectedDay, t)
-      slots.push({ time: t, available })
-    }
-  }
+  // Seçilen günün saatleri backend'den hazır geliyor
+  const slots = availability.find((d) => d.date === date)?.slots ?? []
 
   // Olay yöneticileri
   // Bir üst seçim değişince alttaki seçimler geçersiz olur, onları sıfırlıyoruz.
@@ -103,10 +120,10 @@ function AppointmentPage() {
   }
 
   function selectDoctor(id) {
+    if (id === doctorId) return
     setDoctorId(id)
     setWeekOffset(0)
-    setDate(null)
-    setTime(null)
+    resetAvailability()
     setMessage(null)
   }
 
@@ -118,6 +135,14 @@ function AppointmentPage() {
 
   function changeWeek(delta) {
     setWeekOffset(weekOffset + delta)
+    resetAvailability()
+  }
+
+  // Yeni takvim yüklenirken eski haftanın günleri ve seçimleri temizlenir
+  function resetAvailability() {
+    setAvailability([])
+    setAvailabilityLoading(true)
+    setAvailabilityError(null)
     setDate(null)
     setTime(null)
   }
@@ -152,17 +177,21 @@ function AppointmentPage() {
         </Step>
       )}
 
-      {doctor && schedule && (
+      {doctor && (
         <Step number={3} title="Tarih seçin">
-          <DateStrip
-            days={days}
-            selectedDate={date}
-            onSelect={selectDate}
-            onPrev={() => changeWeek(-1)}
-            onNext={() => changeWeek(1)}
-            canGoPrev={weekOffset > 0}
-            canGoNext={weekOffset < MAX_WEEK_OFFSET}
-          />
+          {availabilityLoading && <p className="muted">Takvim yükleniyor...</p>}
+          {availabilityError && <p className="error">{availabilityError}</p>}
+          {!availabilityLoading && !availabilityError && (
+            <DateStrip
+              days={days}
+              selectedDate={date}
+              onSelect={selectDate}
+              onPrev={() => changeWeek(-1)}
+              onNext={() => changeWeek(1)}
+              canGoPrev={weekOffset > 0}
+              canGoNext={weekOffset < MAX_WEEK_OFFSET}
+            />
+          )}
         </Step>
       )}
 
