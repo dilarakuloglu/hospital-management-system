@@ -6,14 +6,11 @@ import com.hospital.entity.enums.Gender;
 import java.time.LocalDate;
 import java.time.Period;
 
-// Profilim ekranı için hastanın bilgileri ve randevu özeti
+// Profilim ekranı için hastanın bilgileri
 public record ProfileDto(String fullName, String email, String maskedTcNo, LocalDate birthDate, Integer age,
-                         Gender gender, String bloodType, String phone, Stats stats) {
+                         Gender gender, String bloodType, String phone) {
 
-    public record Stats(long upcoming, long completed, long cancelled) {
-    }
-
-    public static ProfileDto from(Patient patient, Stats stats, LocalDate today) {
+    public static ProfileDto from(Patient patient, LocalDate today) {
         LocalDate birthDate = patient.getBirthDate();
         Integer age = birthDate == null ? null : Period.between(birthDate, today).getYears();
         return new ProfileDto(
@@ -24,8 +21,7 @@ public record ProfileDto(String fullName, String email, String maskedTcNo, Local
                 age,
                 patient.getGender(),
                 patient.getBloodType(),
-                patient.getPhone(),
-                stats);
+                patient.getPhone());
     }
 
     // 10000000146 → 100******46: tam numara tarayıcıya hiç gönderilmez

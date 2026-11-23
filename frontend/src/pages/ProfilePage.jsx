@@ -19,7 +19,7 @@ function initials(fullName) {
     .join('')
 }
 
-// "Profilim" ekranı: kimlik bilgileri, düzenlenebilir iletişim bilgileri ve randevu özeti
+// "Profilim" ekranı: kimlik bilgileri ve düzenlenebilir iletişim bilgileri
 function ProfilePage() {
   const [profile, setProfile] = useState(null)
   const [error, setError] = useState(null)
@@ -102,7 +102,6 @@ function ProfilePage() {
       <div className="info-block">
         <div className="block-title">
           <span>Kimlik bilgileri</span>
-          <span className="muted small">Değiştirilemez</span>
         </div>
         <dl className="info-grid">
           <dt>TC kimlik no</dt>
@@ -159,21 +158,6 @@ function ProfilePage() {
           </button>
         </div>
       </form>
-
-      <div className="info-block stats">
-        <div>
-          <strong>{profile.stats.upcoming}</strong>
-          <span>Yaklaşan randevu</span>
-        </div>
-        <div>
-          <strong>{profile.stats.completed}</strong>
-          <span>Tamamlanan muayene</span>
-        </div>
-        <div>
-          <strong>{profile.stats.cancelled}</strong>
-          <span>İptal edilen</span>
-        </div>
-      </div>
     </section>
   )
 }

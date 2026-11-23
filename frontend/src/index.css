@@ -497,22 +497,3 @@ button.danger:hover:not(:disabled) {
 .info-block .success {
   margin-top: 12px;
 }
-
-.stats {
-  display: flex;
-  gap: 32px;
-}
-
-.stats div {
-  display: flex;
-  flex-direction: column;
-}
-
-.stats strong {
-  font-size: 1.4rem;
-}
-
-.stats span {
-  font-size: 0.8rem;
-  color: var(--color-muted);
-}
