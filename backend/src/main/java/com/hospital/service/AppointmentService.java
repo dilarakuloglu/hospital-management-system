@@ -3,6 +3,7 @@ package com.hospital.service;
 import com.hospital.dto.AppointmentConfirmationDto;
 import com.hospital.dto.CreateAppointmentRequest;
 import com.hospital.dto.DayAvailabilityDto;
+import com.hospital.dto.MyAppointmentsDto;
 import com.hospital.entity.Appointment;
 import com.hospital.entity.Doctor;
 import com.hospital.entity.Patient;
@@ -15,14 +16,20 @@ import com.hospital.repository.PatientRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 @Service
 public class AppointmentService {
 
     // Giriş sistemi gelene kadar randevular bu hasta adına alınır
     private static final String TEMP_PATIENT_EMAIL = "hasta1@hastane.test";
+    private static final Duration CANCEL_DEADLINE = Duration.ofHours(24);
 
     private final AppointmentRepository appointmentRepository;
     private final DoctorRepository doctorRepository;
@@ -43,8 +50,7 @@ public class AppointmentService {
     public AppointmentConfirmationDto create(CreateAppointmentRequest request) {
         Doctor doctor = doctorRepository.findById(request.doctorId())
                 .orElseThrow(() -> NotFoundException.of("Hekim", request.doctorId()));
-        Patient patient = patientRepository.findByUserEmail(TEMP_PATIENT_EMAIL)
-                .orElseThrow(() -> new NotFoundException("Hasta bulunamadı"));
+        Patient patient = currentPatient();
 
         if (!isSlotAvailable(doctor.getId(), request.date(), request.time())) {
             throw new BusinessException("Seçilen saat müsait değil, lütfen başka bir saat seçin");
@@ -63,6 +69,61 @@ public class AppointmentService {
         appointmentRepository.save(appointment);
 
         return AppointmentConfirmationDto.from(appointment);
+    }
+
+    @Transactional(readOnly = true)
+    public MyAppointmentsDto getMyAppointments() {
+        LocalDateTime now = LocalDateTime.now();
+        List<MyAppointmentsDto.Item> upcoming = new ArrayList<>();
+        List<MyAppointmentsDto.Item> past = new ArrayList<>();
+
+        // Liste en yeni randevudan eskiye doğru geliyor
+        for (Appointment appointment : appointmentRepository.findByPatientIdOrderByDateDescTimeDesc(currentPatient().getId())) {
+            if (isUpcoming(appointment, now)) {
+                upcoming.add(MyAppointmentsDto.Item.from(appointment, canCancel(appointment, now)));
+            } else {
+                past.add(MyAppointmentsDto.Item.from(appointment, false));
+            }
+        }
+        Collections.reverse(upcoming); // yaklaşanlarda en yakın tarih önce
+        return new MyAppointmentsDto(upcoming, past);
+    }
+
+    @Transactional
+    public void cancel(Long appointmentId) {
+        Appointment appointment = appointmentRepository.findById(appointmentId)
+                .orElseThrow(() -> NotFoundException.of("Randevu", appointmentId));
+
+        // Başkasının randevusu "yok" sayılır, varlığı bile belli edilmez
+        if (!appointment.getPatient().getId().equals(currentPatient().getId())) {
+            throw NotFoundException.of("Randevu", appointmentId);
+        }
+        if (appointment.getStatus() != AppointmentStatus.ACTIVE) {
+            throw new BusinessException("Sadece aktif randevular iptal edilebilir");
+        }
+        if (!canCancel(appointment, LocalDateTime.now())) {
+            throw new BusinessException("Randevuya 24 saatten az kaldığı için iptal edilemez");
+        }
+
+        appointment.setStatus(AppointmentStatus.CANCELLED); // save gerekmez, transaction sonunda kaydedilir
+    }
+
+    private boolean isUpcoming(Appointment appointment, LocalDateTime now) {
+        return appointment.getStatus() == AppointmentStatus.ACTIVE && startOf(appointment).isAfter(now);
+    }
+
+    private boolean canCancel(Appointment appointment, LocalDateTime now) {
+        return appointment.getStatus() == AppointmentStatus.ACTIVE
+                && startOf(appointment).isAfter(now.plus(CANCEL_DEADLINE));
+    }
+
+    private LocalDateTime startOf(Appointment appointment) {
+        return LocalDateTime.of(appointment.getDate(), appointment.getTime());
+    }
+
+    private Patient currentPatient() {
+        return patientRepository.findByUserEmail(TEMP_PATIENT_EMAIL)
+                .orElseThrow(() -> new NotFoundException("Hasta bulunamadı"));
     }
 
     // Kuralları tekrar yazmak yerine ekranın kullandığı müsaitlik hesabına sorulur
