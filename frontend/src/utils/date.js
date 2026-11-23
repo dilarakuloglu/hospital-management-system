@@ -29,3 +29,8 @@ export const monthName = (date) => MONTH_NAMES[date.getMonth()]
 export function longDate(date) {
   return date.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' })
 }
+
+// "12 Nisan 1995" gibi
+export function fullDate(date) {
+  return date.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })
+}

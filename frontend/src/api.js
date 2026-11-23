@@ -43,3 +43,15 @@ export function getMyAppointments() {
 export function cancelAppointment(id) {
   return request(`/api/appointments/${id}/cancel`, { method: 'PATCH' })
 }
+
+export function getProfile() {
+  return request('/api/profile')
+}
+
+export function updateProfile(profile) {
+  return request('/api/profile', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(profile),
+  })
+}

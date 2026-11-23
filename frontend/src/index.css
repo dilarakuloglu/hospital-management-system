@@ -63,10 +63,6 @@ body {
   text-underline-offset: 4px;
 }
 
-.nav-link:disabled {
-  opacity: 0.5;
-}
-
 .app-nav .user {
   padding-left: 16px;
   border-left: 1px solid rgba(255, 255, 255, 0.4);
@@ -428,4 +424,95 @@ button.danger:hover:not(:disabled) {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+}
+
+/* Profilim */
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.profile-header h2 {
+  margin: 0;
+}
+
+.avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #ccfbf1;
+  color: #115e59;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+}
+
+.info-block {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.block-title {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 10px 16px;
+  align-items: center;
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.info-grid dt,
+.info-grid label {
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+
+.info-grid dd {
+  margin: 0;
+}
+
+.info-grid input,
+.info-grid select {
+  max-width: 240px;
+  font: inherit;
+  padding: 6px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: #fff;
+}
+
+.info-block .error,
+.info-block .success {
+  margin-top: 12px;
+}
+
+.stats {
+  display: flex;
+  gap: 32px;
+}
+
+.stats div {
+  display: flex;
+  flex-direction: column;
+}
+
+.stats strong {
+  font-size: 1.4rem;
+}
+
+.stats span {
+  font-size: 0.8rem;
+  color: var(--color-muted);
 }
