@@ -35,3 +35,11 @@ export function createAppointment(appointment) {
     body: JSON.stringify(appointment),
   })
 }
+
+export function getMyAppointments() {
+  return request('/api/appointments')
+}
+
+export function cancelAppointment(id) {
+  return request(`/api/appointments/${id}/cancel`, { method: 'PATCH' })
+}
