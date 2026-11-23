@@ -12,7 +12,6 @@ import com.hospital.exception.BusinessException;
 import com.hospital.exception.NotFoundException;
 import com.hospital.repository.AppointmentRepository;
 import com.hospital.repository.DoctorRepository;
-import com.hospital.repository.PatientRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,22 +26,20 @@ import java.util.List;
 @Service
 public class AppointmentService {
 
-    // Giriş sistemi gelene kadar randevular bu hasta adına alınır
-    private static final String TEMP_PATIENT_EMAIL = "hasta1@hastane.test";
     private static final Duration CANCEL_DEADLINE = Duration.ofHours(24);
 
     private final AppointmentRepository appointmentRepository;
     private final DoctorRepository doctorRepository;
-    private final PatientRepository patientRepository;
+    private final PatientService patientService;
     private final AvailabilityService availabilityService;
 
     public AppointmentService(AppointmentRepository appointmentRepository,
                               DoctorRepository doctorRepository,
-                              PatientRepository patientRepository,
+                              PatientService patientService,
                               AvailabilityService availabilityService) {
         this.appointmentRepository = appointmentRepository;
         this.doctorRepository = doctorRepository;
-        this.patientRepository = patientRepository;
+        this.patientService = patientService;
         this.availabilityService = availabilityService;
     }
 
@@ -50,7 +47,7 @@ public class AppointmentService {
     public AppointmentConfirmationDto create(CreateAppointmentRequest request) {
         Doctor doctor = doctorRepository.findById(request.doctorId())
                 .orElseThrow(() -> NotFoundException.of("Hekim", request.doctorId()));
-        Patient patient = currentPatient();
+        Patient patient = patientService.currentPatient();
 
         if (!isSlotAvailable(doctor.getId(), request.date(), request.time())) {
             throw new BusinessException("Seçilen saat müsait değil, lütfen başka bir saat seçin");
@@ -77,8 +74,10 @@ public class AppointmentService {
         List<MyAppointmentsDto.Item> upcoming = new ArrayList<>();
         List<MyAppointmentsDto.Item> past = new ArrayList<>();
 
+        Long patientId = patientService.currentPatient().getId();
+
         // Liste en yeni randevudan eskiye doğru geliyor
-        for (Appointment appointment : appointmentRepository.findByPatientIdOrderByDateDescTimeDesc(currentPatient().getId())) {
+        for (Appointment appointment : appointmentRepository.findByPatientIdOrderByDateDescTimeDesc(patientId)) {
             if (isUpcoming(appointment, now)) {
                 upcoming.add(MyAppointmentsDto.Item.from(appointment, canCancel(appointment, now)));
             } else {
@@ -95,7 +94,7 @@ public class AppointmentService {
                 .orElseThrow(() -> NotFoundException.of("Randevu", appointmentId));
 
         // Başkasının randevusu "yok" sayılır, varlığı bile belli edilmez
-        if (!appointment.getPatient().getId().equals(currentPatient().getId())) {
+        if (!appointment.getPatient().getId().equals(patientService.currentPatient().getId())) {
             throw NotFoundException.of("Randevu", appointmentId);
         }
         if (appointment.getStatus() != AppointmentStatus.ACTIVE) {
@@ -119,11 +118,6 @@ public class AppointmentService {
 
     private LocalDateTime startOf(Appointment appointment) {
         return LocalDateTime.of(appointment.getDate(), appointment.getTime());
-    }
-
-    private Patient currentPatient() {
-        return patientRepository.findByUserEmail(TEMP_PATIENT_EMAIL)
-                .orElseThrow(() -> new NotFoundException("Hasta bulunamadı"));
     }
 
     // Kuralları tekrar yazmak yerine ekranın kullandığı müsaitlik hesabına sorulur
