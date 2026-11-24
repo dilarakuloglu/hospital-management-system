@@ -3,6 +3,7 @@ import DepartmentPicker from '../components/DepartmentPicker'
 import DoctorPicker from '../components/DoctorPicker'
 import DateStrip from '../components/DateStrip'
 import TimeSlots from '../components/TimeSlots'
+import PageHeader from '../components/PageHeader'
 import { createAppointment, getAvailability, getDepartments, getDoctors } from '../api'
 import { longDate, nextDays, toIsoDate } from '../utils/date'
 
@@ -178,92 +179,104 @@ function AppointmentPage() {
 
   // Ekran
   return (
-    <section className="card">
-      <h2>Randevu al</h2>
+    <>
+      <PageHeader title="Randevu al" subtitle="Bölüm ve hekim seçin, uygun bir saate randevunuzu oluşturun." />
 
-      <Step number={1} title="Bölüm seçin">
-        {loading && <p className="muted">Bölümler yükleniyor...</p>}
-        {error && <p className="error">{error}</p>}
-        {!loading && !error && (
-          <DepartmentPicker departments={departments} selectedId={departmentId} onSelect={selectDepartment} />
-        )}
-      </Step>
-
-      {department && (
-        <Step number={2} title="Hekim seçin">
-          {doctorsLoading && <p className="muted">Hekimler yükleniyor...</p>}
-          {doctorsError && <p className="error">{doctorsError}</p>}
-          {!doctorsLoading && !doctorsError && (
-            <DoctorPicker doctors={doctors} selectedId={doctorId} onSelect={selectDoctor} />
-          )}
-        </Step>
-      )}
-
-      {doctor && (
-        <Step number={3} title="Tarih seçin">
-          {availabilityLoading && <p className="muted">Takvim yükleniyor...</p>}
-          {availabilityError && <p className="error">{availabilityError}</p>}
-          {!availabilityLoading && !availabilityError && (
-            <DateStrip
-              days={days}
-              selectedDate={date}
-              onSelect={selectDate}
-              onPrev={() => changeWeek(-1)}
-              onNext={() => changeWeek(1)}
-              canGoPrev={weekOffset > 0}
-              canGoNext={weekOffset < MAX_WEEK_OFFSET}
-            />
-          )}
-        </Step>
-      )}
-
-      {date && (
-        <Step number={4} title="Saat seçin">
-          <TimeSlots slots={slots} selectedTime={time} onSelect={selectTime} />
-        </Step>
-      )}
-
-      {time && (
-        <>
-          <Step number={5} title="Şikâyetiniz (isteğe bağlı)">
-            <textarea
-              rows={2}
-              maxLength={500}
-              value={complaint}
-              onChange={(e) => setComplaint(e.target.value)}
-              placeholder="Göğüs ağrısı, çarpıntı"
-            />
+      <div className="booking-layout">
+        <div>
+          <Step number={1} title="Bölüm" done={department !== undefined}>
+            {loading && <p className="muted">Bölümler yükleniyor...</p>}
+            {error && <p className="error">{error}</p>}
+            {!loading && !error && (
+              <DepartmentPicker departments={departments} selectedId={departmentId} onSelect={selectDepartment} />
+            )}
           </Step>
 
-          <div className="summary">
-            {department.name} · {doctor.displayName} · {longDate(new Date(date + 'T00:00'))}, {time} · Oda{' '}
-            {doctor.roomNumber}
-          </div>
+          {department && (
+            <Step number={2} title="Hekim" done={doctor !== undefined}>
+              {doctorsLoading && <p className="muted">Hekimler yükleniyor...</p>}
+              {doctorsError && <p className="error">{doctorsError}</p>}
+              {!doctorsLoading && !doctorsError && (
+                <DoctorPicker doctors={doctors} selectedId={doctorId} onSelect={selectDoctor} />
+              )}
+            </Step>
+          )}
 
-          <div className="actions">
-            <button type="button" className="primary" onClick={confirm} disabled={submitting}>
-              {submitting ? 'Kaydediliyor...' : 'Randevuyu onayla'}
-            </button>
-          </div>
+          {doctor && (
+            <Step number={3} title="Tarih ve saat" done={time !== null}>
+              {availabilityLoading && <p className="muted">Takvim yükleniyor...</p>}
+              {availabilityError && <p className="error">{availabilityError}</p>}
+              {!availabilityLoading && !availabilityError && (
+                <DateStrip
+                  days={days}
+                  selectedDate={date}
+                  onSelect={selectDate}
+                  onPrev={() => changeWeek(-1)}
+                  onNext={() => changeWeek(1)}
+                  canGoPrev={weekOffset > 0}
+                  canGoNext={weekOffset < MAX_WEEK_OFFSET}
+                />
+              )}
+              {date && (
+                <div className="time-slots">
+                  <TimeSlots slots={slots} selectedTime={time} onSelect={selectTime} />
+                </div>
+              )}
+            </Step>
+          )}
+
+          {time && (
+            <Step number={4} title="Şikâyetiniz" hint="isteğe bağlı">
+              <textarea
+                rows={2}
+                maxLength={500}
+                value={complaint}
+                onChange={(e) => setComplaint(e.target.value)}
+                placeholder="Göğüs ağrısı, çarpıntı"
+              />
+            </Step>
+          )}
+        </div>
+
+        <aside className="card booking-summary">
+          <h3>Randevu özeti</h3>
+          <dl className="summary-list">
+            <dt>Bölüm</dt>
+            <dd>{department?.name ?? '—'}</dd>
+            <dt>Hekim</dt>
+            <dd>{doctor?.displayName ?? '—'}</dd>
+            <dt>Tarih</dt>
+            <dd>{date ? longDate(new Date(date + 'T00:00')) : '—'}</dd>
+            <dt>Saat</dt>
+            <dd>{time ?? '—'}</dd>
+            <dt>Oda</dt>
+            <dd>{doctor?.roomNumber ?? '—'}</dd>
+          </dl>
+
           {submitError && <p className="error">{submitError}</p>}
-        </>
-      )}
+          {message && <p className="success">{message}</p>}
 
-      {message && <p className="success">{message}</p>}
-    </section>
+          <button type="button" className="primary block" onClick={confirm} disabled={!time || submitting}>
+            {submitting ? 'Kaydediliyor...' : 'Randevuyu onayla'}
+          </button>
+          {!time && !message && <p className="muted small hint">Onaylamak için bir saat seçin.</p>}
+        </aside>
+      </div>
+    </>
   )
 }
 
-// Numaralı adım başlığı + içeriği. "children", etiketlerin arasına yazılan içeriktir.
-function Step({ number, title, children }) {
+// Numaralı adım kartı. Adım tamamlanınca numaranın yerine ✓ çıkar.
+function Step({ number, title, hint, done, children }) {
   return (
-    <div className="step">
+    <section className="card step">
       <h3>
-        <span className="step-number">{number}</span>
+        <span className={done ? 'step-number done' : 'step-number'}>{done ? '✓' : number}</span>
         {title}
+        {hint && <span className="step-hint">({hint})</span>}
       </h3>
       {children}
-    </div>
+    </section>
   )
 }
 

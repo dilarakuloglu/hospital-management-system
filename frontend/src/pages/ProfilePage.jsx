@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { getProfile, updateProfile } from '../api'
+import PageHeader from '../components/PageHeader'
 import { fullDate } from '../utils/date'
+import { initials } from '../utils/text'
 
 const BLOOD_TYPES = ['A Rh+', 'A Rh-', 'B Rh+', 'B Rh-', 'AB Rh+', 'AB Rh-', '0 Rh+', '0 Rh-']
 const GENDER_LABELS = { FEMALE: 'Kadın', MALE: 'Erkek' }
@@ -9,14 +11,6 @@ const GENDER_LABELS = { FEMALE: 'Kadın', MALE: 'Erkek' }
 function formatPhone(phone) {
   if (!phone) return ''
   return `${phone.slice(0, 4)} ${phone.slice(4, 7)} ${phone.slice(7, 9)} ${phone.slice(9)}`
-}
-
-// "Deniz Arslan" → "DA"
-function initials(fullName) {
-  return fullName
-    .split(' ')
-    .map((part) => part[0])
-    .join('')
 }
 
 // "Profilim" ekranı: kimlik bilgileri ve düzenlenebilir iletişim bilgileri
@@ -71,30 +65,34 @@ function ProfilePage() {
     }
   }
 
+  const header = <PageHeader title="Profilim" subtitle="Kimlik ve iletişim bilgileriniz." />
+
   if (error) {
     return (
-      <section className="card">
-        <h2>Profilim</h2>
+      <div className="page-narrow">
+        {header}
         <p className="error">{error}</p>
-      </section>
+      </div>
     )
   }
 
   if (profile === null) {
     return (
-      <section className="card">
-        <h2>Profilim</h2>
+      <div className="page-narrow">
+        {header}
         <p className="muted">Profil yükleniyor...</p>
-      </section>
+      </div>
     )
   }
 
   return (
-    <section className="card">
+    <div className="page-narrow">
+      {header}
+      <section className="card">
       <div className="profile-header">
         <div className="avatar">{initials(profile.fullName)}</div>
         <div>
-          <h2>{profile.fullName}</h2>
+          <h3>{profile.fullName}</h3>
           <div className="muted small">{profile.email}</div>
         </div>
       </div>
@@ -158,7 +156,8 @@ function ProfilePage() {
           </button>
         </div>
       </form>
-    </section>
+      </section>
+    </div>
   )
 }
 

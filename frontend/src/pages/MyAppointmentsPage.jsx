@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import AppointmentCard from '../components/AppointmentCard'
+import PageHeader from '../components/PageHeader'
 import { cancelAppointment, getMyAppointments } from '../api'
 
 // "Randevularım" ekranı: yaklaşan ve geçmiş randevular, iptal
@@ -37,34 +38,36 @@ function MyAppointmentsPage({ onBookClick }) {
     }
   }
 
+  const header = <PageHeader title="Randevularım" subtitle="Yaklaşan randevularınızı görün, gerekirse iptal edin." />
+
   if (error) {
     return (
-      <section className="card">
-        <h2>Randevularım</h2>
+      <div className="page-narrow">
+        {header}
         <p className="error">{error}</p>
-      </section>
+      </div>
     )
   }
 
   if (appointments === null) {
     return (
-      <section className="card">
-        <h2>Randevularım</h2>
+      <div className="page-narrow">
+        {header}
         <p className="muted">Randevular yükleniyor...</p>
-      </section>
+      </div>
     )
   }
 
   const { upcoming, past } = appointments
 
   return (
-    <section className="card">
-      <h2>Randevularım</h2>
+    <div className="page-narrow">
+      {header}
       {cancelError && <p className="error">{cancelError}</p>}
 
       <h3 className="section-title">Yaklaşan randevular ({upcoming.length})</h3>
       {upcoming.length === 0 ? (
-        <div className="empty">
+        <div className="card empty">
           <p className="muted">Yaklaşan randevunuz yok.</p>
           <button type="button" className="primary" onClick={onBookClick}>
             Randevu al
@@ -84,7 +87,7 @@ function MyAppointmentsPage({ onBookClick }) {
           ))}
         </>
       )}
-    </section>
+    </div>
   )
 }
 

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import StethoscopeIcon from './components/StethoscopeIcon'
 import AppointmentPage from './pages/AppointmentPage'
 import MyAppointmentsPage from './pages/MyAppointmentsPage'
 import ProfilePage from './pages/ProfilePage'
@@ -10,23 +11,32 @@ function App() {
   return (
     <div className="app">
       <header className="app-header">
-        <h1>Poliklinik Randevu Sistemi</h1>
-        <nav className="app-nav">
-          <NavButton active={page === 'book'} onClick={() => setPage('book')}>
-            Randevu al
-          </NavButton>
-          <NavButton active={page === 'mine'} onClick={() => setPage('mine')}>
-            Randevularım
-          </NavButton>
-          <NavButton active={page === 'profile'} onClick={() => setPage('profile')}>
-            Profilim
-          </NavButton>
-          {/* Giriş sistemi gelene kadar hasta adı sabit */}
-          <span className="user">Deniz A.</span>
-        </nav>
+        <div className="container app-header-inner">
+          <h1 className="logo">
+            <span className="logo-icon">
+              <StethoscopeIcon />
+            </span>
+            <span className="logo-text">Defne Poliklinik</span>
+          </h1>
+          <nav className="app-nav">
+            <NavButton active={page === 'book'} onClick={() => setPage('book')}>
+              Randevu al
+            </NavButton>
+            <NavButton active={page === 'mine'} onClick={() => setPage('mine')}>
+              Randevularım
+            </NavButton>
+            <NavButton active={page === 'profile'} onClick={() => setPage('profile')}>
+              Profilim
+            </NavButton>
+          </nav>
+          {/* Giriş sistemi gelene kadar hasta sabit */}
+          <span className="avatar avatar-small" title="Deniz Arslan">
+            DA
+          </span>
+        </div>
       </header>
 
-      <main className="app-main">
+      <main className="container app-main">
         {page === 'book' && <AppointmentPage />}
         {page === 'mine' && <MyAppointmentsPage onBookClick={() => setPage('book')} />}
         {page === 'profile' && <ProfilePage />}
