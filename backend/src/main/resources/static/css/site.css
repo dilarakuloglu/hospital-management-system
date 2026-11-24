@@ -348,23 +348,99 @@ a.doctor-card:hover {
   font-size: 0.9rem;
 }
 
+/* Footer: koyu teal zemin, dört sütun */
 .site-footer {
-  margin-top: 40px;
-  padding: 20px 0;
-  border-top: 1px solid var(--color-border);
-  color: var(--color-muted);
-  font-size: 0.85rem;
+  margin-top: 56px;
+  background: #04342c;
+  color: #9fe1cb;
+  font-size: 0.9rem;
 }
 
-.site-footer .container {
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr 1fr;
+  gap: 32px;
+  padding-top: 40px;
+  padding-bottom: 32px;
+}
+
+.site-footer h2 {
+  margin: 0 0 12px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.site-footer ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer li + li {
+  margin-top: 6px;
+}
+
+.site-footer a:hover {
+  color: #fff;
+}
+
+.footer-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.logo-icon-small {
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+}
+
+/* <address> tarayıcıda varsayılan olarak italik yazılır */
+.site-footer address {
+  font-style: normal;
+  line-height: 1.8;
+  color: #e1f5ee;
+}
+
+/* Gün adı üstte, saat altında */
+.footer-hours {
+  margin: 0;
+}
+
+.footer-hours dd {
+  margin: 2px 0 10px;
+  color: #fff;
+}
+
+.footer-emergency {
+  margin: 16px 0 0;
+  line-height: 1.5;
+}
+
+.footer-emergency a {
+  font-weight: 700;
+  color: #fff;
+}
+
+.footer-bottom {
+  border-top: 1px solid #0f6e56;
+  color: #5dcaa5;
+  font-size: 0.8rem;
+}
+
+.footer-bottom-inner {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 8px;
-}
-
-.site-footer a {
-  text-decoration: underline;
+  padding-top: 16px;
+  padding-bottom: 16px;
 }
 
 /* Hekim özgeçmiş sayfası */
@@ -553,6 +629,10 @@ a.doctor-card:hover {
   .profile-pair {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  .footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* Telefon: her şey tek sütun */
@@ -583,6 +663,11 @@ a.doctor-card:hover {
 
   .two-column-list {
     columns: 1;
+  }
+
+  .footer-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
   }
 
   .hero {
