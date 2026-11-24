@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Defne Poliklinik · Online Randevu</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/site.css}" href="/css/site.css">
+</head>
+<body>
+
+<header class="site-header">
+    <div class="container site-header-inner">
+        <a class="logo" th:href="@{/}" href="/">
+            <span class="logo-icon">
+                <!--/* Tabler Icons "stethoscope" (MIT), React'teki logoyla aynı */-->
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M6 4h-1a2 2 0 0 0 -2 2v3.5a5.5 5.5 0 0 0 11 0v-3.5a2 2 0 0 0 -2 -2h-1"/>
+                    <path d="M8 15a6 6 0 1 0 12 0v-3"/>
+                    <path d="M11 3v2"/>
+                    <path d="M6 3v2"/>
+                    <circle cx="20" cy="10" r="2"/>
+                </svg>
+            </span>
+            <span class="logo-text">Defne Poliklinik</span>
+        </a>
+        <nav class="site-nav">
+            <a href="#bolumler">Bölümler</a>
+            <a href="#hekimler">Hekimler</a>
+            <a href="#iletisim">İletişim</a>
+        </nav>
+        <div class="header-actions">
+            <a class="button secondary" th:href="@{/login}" href="/login">Giriş yap</a>
+            <a class="button primary" th:href="@{/register}" href="/register">Kayıt ol</a>
+        </div>
+    </div>
+</header>
+
+<main>
+    <section class="hero">
+        <div class="container hero-inner">
+            <div>
+                <h1>Sağlığınız için doğru hekim, doğru saatte</h1>
+                <p>Randevunuzu birkaç adımda online alın; bölümünüzü, hekiminizi ve size uyan saati siz seçin.</p>
+                <a class="button primary large" th:href="${frontendUrl}" href="http://localhost:5173">Online randevu al →</a>
+                <ul class="hero-stats">
+                    <li><strong th:text="${departments.size()}">8</strong> bölüm</li>
+                    <li><strong th:text="${doctorCount}">16</strong> uzman hekim</li>
+                    <li><strong>7/24</strong> online randevu</li>
+                </ul>
+            </div>
+            <!--/* width/height: resim yüklenmeden yeri ayrılır, sayfa zıplamaz */-->
+            <img class="hero-image" src="/images/hero.jpg" th:src="@{/images/hero.jpg}" width="1600" height="900"
+                 alt="Muayene odasında hekim ve hasta konuşuyor">
+        </div>
+    </section>
+
+    <section id="bolumler" class="section">
+        <div class="container">
+            <h2>Bölümlerimiz</h2>
+            <div class="grid grid-4">
+                <article class="card" th:each="department : ${departments}">
+                    <h3 th:text="${department.name}">Kardiyoloji</h3>
+                    <p class="muted" th:text="${department.description}">Kalp ve damar hastalıkları</p>
+                    <p class="accent" th:text="|${department.doctors.size()} hekim|">2 hekim</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <h2>Kliniğimiz</h2>
+            <div class="grid grid-3">
+                <figure class="photo-card">
+                    <img src="/images/bekleme-salonu.jpg" th:src="@{/images/bekleme-salonu.jpg}" width="800" height="519"
+                         loading="lazy" alt="Turkuaz koltuklu bekleme salonu">
+                    <figcaption>
+                        <strong>Ferah bekleme salonu</strong>
+                        <span class="muted">Randevu saatinize kadar rahatça bekleyin.</span>
+                    </figcaption>
+                </figure>
+                <figure class="photo-card">
+                    <img src="/images/danisma.jpg" th:src="@{/images/danisma.jpg}" width="800" height="544"
+                         loading="lazy" alt="Klinik girişindeki danışma bankosu">
+                    <figcaption>
+                        <strong>Danışma</strong>
+                        <span class="muted">Girişte sizi karşılayıp yönlendiriyoruz.</span>
+                    </figcaption>
+                </figure>
+                <figure class="photo-card">
+                    <img src="/images/muayene.jpg" th:src="@{/images/muayene.jpg}" width="800" height="521"
+                         loading="lazy" alt="Hekim muayene odasında hastayla konuşuyor">
+                    <figcaption>
+                        <strong>Muayene odaları</strong>
+                        <span class="muted">Her hekimin kendi odası, sakin bir ortam.</span>
+                    </figcaption>
+                </figure>
+            </div>
+        </div>
+    </section>
+
+    <section id="hekimler" class="section">
+        <div class="container">
+            <h2>Hekimlerimiz</h2>
+            <div class="grid grid-4">
+                <!--/* th:block HTML'e çıkmaz; sadece dış döngü için kullanılır */-->
+                <th:block th:each="department : ${departments}">
+                    <article class="card doctor-card" th:each="doctor : ${department.doctors}">
+                        <span class="avatar" th:text="${doctor.initials}">MK</span>
+                        <div>
+                            <strong th:text="${doctor.displayName}">Doç. Dr. Mehmet Kaya</strong>
+                            <span class="muted" th:text="${department.name}">Kardiyoloji</span>
+                        </div>
+                    </article>
+                </th:block>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container grid grid-2">
+            <div>
+                <h2>Çalışma saatleri</h2>
+                <p>Hafta içi <strong>08:30 – 17:00</strong></p>
+                <p class="muted">Cumartesi ve pazar kapalı</p>
+                <!--/* Nager.Date'ten gelen tatil; bulunamazsa kutu hiç çizilmez */-->
+                <p class="notice" th:if="${nextHoliday != null}">
+                    Yaklaşan resmî tatil:
+                    <strong th:text="|${#temporals.format(nextHoliday.date, 'd MMMM yyyy EEEE')}, ${nextHoliday.localName}|">
+                        1 Ocak 2027 Cuma, Yılbaşı
+                    </strong>.
+                    Bu gün poliklinik kapalıdır.
+                </p>
+            </div>
+
+            <div id="iletisim">
+                <h2>İletişim</h2>
+                <dl class="contact-list">
+                    <dt>Adres</dt>
+                    <dd>Defne Sok. No: 12, Çankaya / Ankara</dd>
+                    <dt>Telefon</dt>
+                    <dd>0312 555 00 00</dd>
+                    <dt>E-posta</dt>
+                    <dd>iletisim@defnepoliklinik.test</dd>
+                </dl>
+                <div class="map-placeholder">Harita alanı</div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer class="site-footer">
+    <div class="container">
+        <span th:text="|© ${#temporals.year(#temporals.createToday())} Defne Poliklinik · Ders projesi örneğidir|">
+            © 2026 Defne Poliklinik · Ders projesi örneğidir
+        </span>
+        <span>Fotoğraflar: <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a></span>
+    </div>
+</footer>
+
+</body>
+</html>

@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 // Tatiller ilk istendiğinde Nager.Date'ten çekilip veritabanına kaydedilir, sonra oradan okunur
@@ -31,6 +32,16 @@ public class HolidayService {
                 .stream()
                 .map(HolidayDto::from)
                 .toList();
+    }
+
+    // Ana sayfa: bugünden sonraki ilk resmî tatil. Aralık ayında sıradaki tatil seneye düşebilir,
+    // bu yüzden gelecek yılın tatilleri de yüklenir.
+    @Transactional
+    public Optional<HolidayDto> findNextHoliday(LocalDate today) {
+        ensureYearLoaded(today.getYear());
+        ensureYearLoaded(today.getYear() + 1);
+        return holidayRepository.findFirstByDateGreaterThanEqualOrderByDateAsc(today)
+                .map(HolidayDto::from);
     }
 
     private void ensureYearLoaded(int year) {

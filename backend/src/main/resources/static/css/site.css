@@ -1,0 +1,406 @@
+/* Thymeleaf sayfalarının stili. Renkler React'teki index.css ile aynı */
+:root {
+  --color-primary: #0f766e;
+  --color-primary-dark: #115e59;
+  --color-primary-light: #ccfbf1;
+  --color-primary-faint: #f0fdfa;
+  --color-bg: #f5f7f8;
+  --color-surface: #ffffff;
+  --color-text: #1f2937;
+  --color-muted: #6b7280;
+  --color-border: #e5e7eb;
+  --color-border-strong: #d1d5db;
+  --radius: 8px;
+  --page-width: 960px;
+
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+/* Menüdeki bölüm linklerine tıklayınca sayfa kayarak insin */
+html {
+  scroll-behavior: smooth;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 2px solid #5dcaa5;
+  outline-offset: 2px;
+}
+
+.container {
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.muted {
+  color: var(--color-muted);
+}
+
+/* Üst çubuk */
+.site-header {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.site-header-inner {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  height: 64px;
+}
+
+.logo {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.logo-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--color-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.site-nav {
+  display: flex;
+  gap: 20px;
+  font-size: 0.9rem;
+}
+
+.site-nav a {
+  opacity: 0.8;
+}
+
+.site-nav a:hover {
+  opacity: 1;
+}
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* Butonlar (burada <a> etiketi buton gibi görünür) */
+.button {
+  display: inline-block;
+  padding: 7px 14px;
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.button.primary {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.button.primary:hover {
+  background: var(--color-primary-dark);
+}
+
+.button.large {
+  padding: 12px 22px;
+  font-size: 1rem;
+}
+
+/* Teal üst çubuğun içinde renkler ters çevrilir */
+.site-header .button.primary {
+  background: #fff;
+  color: var(--color-primary);
+}
+
+.site-header .button.primary:hover {
+  background: var(--color-primary-light);
+}
+
+.site-header .button.secondary {
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  color: #fff;
+}
+
+.site-header .button.secondary:hover {
+  border-color: #fff;
+}
+
+/* Karşılama bölümü */
+.hero {
+  padding: 56px 0;
+  background: var(--color-primary-faint);
+  border-bottom: 1px solid var(--color-primary-light);
+}
+
+.hero h1 {
+  margin: 0 0 10px;
+  font-size: 2rem;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--color-primary-dark);
+}
+
+.hero p {
+  margin: 0 0 24px;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--color-primary-dark);
+}
+
+/* Solda yazı, sağda fotoğraf */
+.hero-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 40px;
+  align-items: center;
+}
+
+.hero-image {
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+  object-fit: cover;
+}
+
+.hero-stats {
+  display: flex;
+  gap: 28px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-primary-dark);
+  font-size: 0.9rem;
+}
+
+.hero-stats strong {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+/* Fotoğraflı kart: üstte resim, altta yazı */
+.photo-card {
+  margin: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  overflow: hidden; /* resmin köşeleri de kartla birlikte yuvarlansın */
+}
+
+.photo-card img {
+  display: block;
+  width: 100%;
+  height: 180px;
+  object-fit: cover; /* oranı bozmadan kutuyu doldurur, taşan kısım kırpılır */
+}
+
+.photo-card figcaption {
+  padding: 12px 16px 16px;
+  font-size: 0.9rem;
+}
+
+.photo-card strong {
+  display: block;
+  margin-bottom: 2px;
+  font-weight: 600;
+}
+
+/* İçerik bölümleri */
+.section {
+  padding: 40px 0 8px;
+}
+
+.section h2 {
+  margin: 0 0 16px;
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+
+.grid {
+  display: grid;
+  gap: 14px;
+}
+
+.grid-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
+}
+
+.grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.grid-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  padding: 16px 18px;
+}
+
+.card h3 {
+  margin: 0 0 4px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.card p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.card .accent {
+  margin-top: 10px;
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+.doctor-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.doctor-card strong {
+  display: block;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.doctor-card .muted {
+  font-size: 0.85rem;
+}
+
+.avatar {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--color-primary-light);
+  color: var(--color-primary-dark);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* Tatil uyarısı */
+.notice {
+  margin-top: 16px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: #fef3c7;
+  color: #78350f;
+  font-size: 0.9rem;
+}
+
+/* İletişim bilgileri: solda etiket, sağda değer */
+.contact-list {
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  gap: 8px 12px;
+  margin: 0 0 14px;
+  font-size: 0.95rem;
+}
+
+.contact-list dt {
+  color: var(--color-muted);
+}
+
+.contact-list dd {
+  margin: 0;
+}
+
+.map-placeholder {
+  height: 120px;
+  border-radius: var(--radius);
+  background: #e5e7eb;
+  color: var(--color-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+}
+
+.site-footer {
+  margin-top: 40px;
+  padding: 20px 0;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+
+.site-footer .container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.site-footer a {
+  text-decoration: underline;
+}
+
+/* Tablet: 4'lü ızgara 2'ye iner, menü linkleri gizlenir */
+@media (max-width: 860px) {
+  .grid-4,
+  .grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .site-nav {
+    display: none;
+  }
+
+  .hero-inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Telefon: her şey tek sütun */
+@media (max-width: 560px) {
+  .grid-4,
+  .grid-3,
+  .grid-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .logo-text {
+    display: none;
+  }
+
+  .hero {
+    padding: 36px 0;
+  }
+
+  .hero h1 {
+    font-size: 1.5rem;
+  }
+}

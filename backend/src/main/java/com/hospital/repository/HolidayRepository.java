@@ -16,4 +16,7 @@ public interface HolidayRepository extends JpaRepository<Holiday, Long> {
     List<Holiday> findByDateBetweenOrderByDateAsc(LocalDate from, LocalDate to);
 
     boolean existsByYear(int year);
+
+    // Verilen günden itibaren ilk tatil (bugün tatilse bugün)
+    Optional<Holiday> findFirstByDateGreaterThanEqualOrderByDateAsc(LocalDate date);
 }

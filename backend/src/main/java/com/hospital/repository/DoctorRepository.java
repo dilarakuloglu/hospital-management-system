@@ -16,6 +16,10 @@ public interface DoctorRepository extends JpaRepository<Doctor, Long> {
     @EntityGraph(attributePaths = {"user", "department"})
     List<Doctor> findAllByOrderByIdAsc();
 
+    // Ana sayfa: hesabı aktif tüm hekimler
+    @EntityGraph(attributePaths = {"user", "department"})
+    List<Doctor> findByUserEnabledTrue();
+
     Optional<Doctor> findByUserEmail(String email);
 
     long countByDepartmentId(Long departmentId);
