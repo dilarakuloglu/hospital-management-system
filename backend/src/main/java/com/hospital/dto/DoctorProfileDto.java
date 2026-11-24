@@ -6,7 +6,6 @@ import com.hospital.entity.DoctorExperience;
 import com.hospital.entity.DoctorPublication;
 import com.hospital.entity.DoctorSchedule;
 
-import java.time.LocalDate;
 import java.time.format.TextStyle;
 import java.util.Comparator;
 import java.util.List;
@@ -19,8 +18,6 @@ public record DoctorProfileDto(
         String initials,
         Long departmentId,
         String departmentName,
-        String roomNumber,
-        Integer yearsOfExperience,
         String biography,
         List<String> expertiseAreas,
         List<Period> educations,
@@ -66,19 +63,13 @@ public record DoctorProfileDto(
         }
     }
 
-    public static DoctorProfileDto from(Doctor doctor, LocalDate today) {
-        Integer years = doctor.getCareerStartYear() == null
-                ? null
-                : today.getYear() - doctor.getCareerStartYear();
-
+    public static DoctorProfileDto from(Doctor doctor) {
         return new DoctorProfileDto(
                 doctor.getId(),
                 doctor.getDisplayName(),
                 doctor.getInitials(),
                 doctor.getDepartment().getId(),
                 doctor.getDepartment().getName(),
-                doctor.getRoomNumber(),
-                years,
                 doctor.getBiography(),
                 List.copyOf(doctor.getExpertiseAreas()),
                 doctor.getEducations().stream().map(Period::from).toList(),

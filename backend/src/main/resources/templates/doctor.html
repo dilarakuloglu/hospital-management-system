@@ -16,12 +16,7 @@
         <span class="avatar avatar-large" th:text="${doctor.initials}">MK</span>
         <div class="profile-card-text">
             <h1 th:text="${doctor.displayName}">Doç. Dr. Mehmet Kaya</h1>
-            <p class="muted">
-                <span th:text="${doctor.departmentName}">Kardiyoloji</span>
-                <span th:if="${doctor.roomNumber != null}" th:text="| · Oda ${doctor.roomNumber}|"> · Oda 210</span>
-                <span th:if="${doctor.yearsOfExperience != null}"
-                      th:text="| · ${doctor.yearsOfExperience} yıllık deneyim|"> · 19 yıllık deneyim</span>
-            </p>
+            <p class="muted" th:text="${doctor.departmentName}">Kardiyoloji</p>
         </div>
         <!--/* React bu iki parametreyi okuyup bölümü ve hekimi seçili açar */-->
         <a class="button primary"
@@ -106,10 +101,6 @@
             </section>
         </aside>
     </div>
-
-    <p class="muted small disclaimer">
-        Bu sayfadaki hekimler ve yayınlar ders projesi için oluşturulmuş hayalî örneklerdir.
-    </p>
 </main>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>

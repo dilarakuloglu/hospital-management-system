@@ -275,12 +275,6 @@ a {
   font-size: 0.9rem;
 }
 
-.card .accent {
-  margin-top: 10px;
-  color: var(--color-primary);
-  font-weight: 500;
-}
-
 .doctor-card {
   display: flex;
   align-items: center;
@@ -519,14 +513,6 @@ a.doctor-card:hover {
 .working-days dd {
   margin: 0;
   text-align: right;
-}
-
-.small {
-  font-size: 0.8rem;
-}
-
-.disclaimer {
-  margin-top: 20px;
 }
 
 /* 404 sayfası */

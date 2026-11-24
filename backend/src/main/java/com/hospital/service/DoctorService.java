@@ -10,7 +10,6 @@ import com.hospital.repository.ReviewRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -54,6 +53,6 @@ public class DoctorService {
         Doctor doctor = doctorRepository.findById(id)
                 .filter(d -> d.getUser().isEnabled()) // pasif hekimin sayfası da yokmuş gibi davranır
                 .orElseThrow(() -> NotFoundException.of("Hekim", id));
-        return DoctorProfileDto.from(doctor, LocalDate.now());
+        return DoctorProfileDto.from(doctor);
     }
 }

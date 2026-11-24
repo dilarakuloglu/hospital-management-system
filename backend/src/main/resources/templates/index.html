@@ -31,7 +31,6 @@
                 <article class="card" th:each="department : ${departments}">
                     <h3 th:text="${department.name}">Kardiyoloji</h3>
                     <p class="muted" th:text="${department.description}">Kalp ve damar hastalıkları</p>
-                    <p class="accent" th:text="|${department.doctors.size()} hekim|">2 hekim</p>
                 </article>
             </div>
         </div>
@@ -112,7 +111,7 @@
                     <dt>Telefon</dt>
                     <dd>0312 555 00 00</dd>
                     <dt>E-posta</dt>
-                    <dd>iletisim@defnepoliklinik.test</dd>
+                    <dd>info@defnepoliklinik.com.tr</dd>
                 </dl>
                 <div class="map-placeholder">Harita alanı</div>
             </div>
