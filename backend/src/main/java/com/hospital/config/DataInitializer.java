@@ -1,5 +1,7 @@
 package com.hospital.config;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hospital.entity.*;
 import com.hospital.entity.enums.Gender;
 import com.hospital.entity.enums.Role;
@@ -10,10 +12,14 @@ import com.hospital.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -38,15 +44,17 @@ public class DataInitializer implements CommandLineRunner {
     private final DoctorRepository doctorRepository;
     private final PatientRepository patientRepository;
     private final PasswordEncoder passwordEncoder;
+    private final ObjectMapper objectMapper;
 
     public DataInitializer(UserRepository userRepository, DepartmentRepository departmentRepository,
                            DoctorRepository doctorRepository, PatientRepository patientRepository,
-                           PasswordEncoder passwordEncoder) {
+                           PasswordEncoder passwordEncoder, ObjectMapper objectMapper) {
         this.userRepository = userRepository;
         this.departmentRepository = departmentRepository;
         this.doctorRepository = doctorRepository;
         this.patientRepository = patientRepository;
         this.passwordEncoder = passwordEncoder;
+        this.objectMapper = objectMapper;
     }
 
     @Override
@@ -123,6 +131,75 @@ public class DataInitializer implements CommandLineRunner {
         if (added > 0) {
             log.info("Örnek veri: {} yeni kullanıcı eklendi ({} bölüm, {} hekim)",
                     added, departmentRepository.count(), doctorRepository.count());
+        }
+
+        // 5) Hekim özgeçmişleri (JSON dosyasından)
+        loadDoctorProfiles();
+    }
+
+    // Özgeçmişi henüz boş olan hekimlere JSON'daki bilgileri yükler
+    private void loadDoctorProfiles() {
+        List<DoctorProfileSeed> profiles = readProfilesJson();
+        int loaded = 0;
+        for (DoctorProfileSeed profile : profiles) {
+            Doctor doctor = doctorRepository.findByUserEmail(profile.email()).orElse(null);
+            if (doctor == null || doctor.getBiography() != null) {
+                continue; // hekim yok ya da özgeçmişi zaten yüklü
+            }
+            applyProfile(doctor, profile);
+            loaded++;
+        }
+        if (loaded > 0) {
+            log.info("Örnek veri: {} hekimin özgeçmişi yüklendi", loaded);
+        }
+    }
+
+    private List<DoctorProfileSeed> readProfilesJson() {
+        // src/main/resources altındaki dosyalar "classpath"tedir
+        try (InputStream in = new ClassPathResource("seed/doctor-profiles.json").getInputStream()) {
+            // TypeReference: "List<DoctorProfileSeed>" tipini Jackson'a çalışma anında söylemenin yolu
+            return objectMapper.readValue(in, new TypeReference<>() {
+            });
+        } catch (IOException e) {
+            throw new UncheckedIOException("seed/doctor-profiles.json okunamadı", e);
+        }
+    }
+
+    // Hekim bu transaction içinde yönetilen (managed) bir nesne: save() çağırmaya gerek yok,
+    // değişiklikler ve cascade sayesinde yeni eğitim/deneyim/yayın satırları commit'te yazılır
+    private void applyProfile(Doctor doctor, DoctorProfileSeed profile) {
+        doctor.setBiography(profile.biography());
+        doctor.setCareerStartYear(profile.careerStartYear());
+        doctor.getExpertiseAreas().addAll(profile.expertiseAreas());
+        doctor.getMemberships().addAll(profile.memberships());
+        doctor.getLanguages().addAll(profile.languages());
+
+        for (DoctorProfileSeed.Education e : profile.educations()) {
+            DoctorEducation education = new DoctorEducation();
+            education.setDoctor(doctor);
+            education.setDegree(e.degree());
+            education.setInstitution(e.institution());
+            education.setStartYear(e.startYear());
+            education.setEndYear(e.endYear());
+            doctor.getEducations().add(education);
+        }
+        for (DoctorProfileSeed.Experience e : profile.experiences()) {
+            DoctorExperience experience = new DoctorExperience();
+            experience.setDoctor(doctor);
+            experience.setPosition(e.position());
+            experience.setInstitution(e.institution());
+            experience.setStartYear(e.startYear());
+            experience.setEndYear(e.endYear());
+            doctor.getExperiences().add(experience);
+        }
+        for (DoctorProfileSeed.Publication p : profile.publications()) {
+            DoctorPublication publication = new DoctorPublication();
+            publication.setDoctor(doctor);
+            publication.setTitle(p.title());
+            publication.setAuthors(p.authors());
+            publication.setJournal(p.journal());
+            publication.setYear(p.year());
+            doctor.getPublications().add(publication);
         }
     }
 

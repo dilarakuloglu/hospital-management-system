@@ -1,0 +1,354 @@
+[
+  {
+    "email": "ayse.yilmaz@hastane.test",
+    "careerStartYear": 2012,
+    "biography": "Kardiyoloji uzmanlığını Gazi Üniversitesi'nde tamamladı. Hipertansiyon, kalp yetmezliği ve kadınlarda kalp hastalıkları üzerine çalışıyor. Ekokardiyografi ve efor testi değerlendirmelerinde deneyimlidir. Hastalarının yaşam tarzı değişikliklerini düzenli kontrollerle takip etmeye önem verir.",
+    "expertiseAreas": ["Hipertansiyon", "Kalp yetmezliği", "Kadınlarda kalp hastalıkları", "Ekokardiyografi", "Efor testi", "Kardiyovasküler risk değerlendirmesi"],
+    "educations": [
+      {"degree": "Kardiyoloji uzmanlığı", "institution": "Gazi Üniversitesi Tıp Fakültesi", "startYear": 2013, "endYear": 2017},
+      {"degree": "Tıp doktoru", "institution": "Ankara Üniversitesi Tıp Fakültesi", "startYear": 2006, "endYear": 2012}
+    ],
+    "experiences": [
+      {"position": "Kardiyoloji uzmanı", "institution": "Defne Poliklinik", "startYear": 2022, "endYear": null},
+      {"position": "Kardiyoloji uzmanı", "institution": "Etlik Şehir Hastanesi", "startYear": 2019, "endYear": 2022},
+      {"position": "Zorunlu hizmet, kardiyoloji uzmanı", "institution": "Kırıkkale Yüksek İhtisas Hastanesi", "startYear": 2017, "endYear": 2019}
+    ],
+    "publications": [
+      {"title": "Premenopozal kadınlarda maskeli hipertansiyon sıklığı ve ilişkili faktörler", "authors": "Yılmaz A., Kaya M.", "journal": "Türk Kardiyoloji Derneği Arşivi", "year": 2023},
+      {"title": "Korunmuş ejeksiyon fraksiyonlu kalp yetmezliğinde diyastolik parametrelerin prognostik değeri", "authors": "Yılmaz A., Demir Z., Kaya M.", "journal": "Anatolian Journal of Cardiology", "year": 2020},
+      {"title": "Efor testinde kronotropik yetersizliğin koroner arter hastalığı ile ilişkisi", "authors": "Yılmaz A. ve ark.", "journal": "Turkish Journal of Medical Sciences", "year": 2018}
+    ],
+    "memberships": ["Türk Kardiyoloji Derneği", "Türk Hipertansiyon ve Böbrek Hastalıkları Derneği"],
+    "languages": ["Türkçe", "İngilizce"]
+  },
+  {
+    "email": "mehmet.kaya@hastane.test",
+    "careerStartYear": 2007,
+    "biography": "Girişimsel kardiyoloji alanında 18 yılı aşkın deneyime sahiptir. Koroner arter hastalığı, ritim bozuklukları ve kalp yetmezliği hastalarının tanı ve uzun dönem takibi üzerine çalışıyor. 2016 yılında doçent unvanını aldı; uzmanlık öğrencilerinin eğitiminde de görev aldı.",
+    "expertiseAreas": ["Koroner arter hastalığı", "Kalp yetmezliği", "Ritim bozuklukları", "Ekokardiyografi", "Holter ve ritim takibi", "Göğüs ağrısı değerlendirmesi"],
+    "educations": [
+      {"degree": "Doçentlik", "institution": "Üniversitelerarası Kurul", "startYear": null, "endYear": 2016},
+      {"degree": "Kardiyoloji uzmanlığı", "institution": "Hacettepe Üniversitesi Tıp Fakültesi", "startYear": 2008, "endYear": 2012},
+      {"degree": "Tıp doktoru", "institution": "Ankara Üniversitesi Tıp Fakültesi", "startYear": 2001, "endYear": 2007}
+    ],
+    "experiences": [
+      {"position": "Kardiyoloji uzmanı", "institution": "Defne Poliklinik", "startYear": 2019, "endYear": null},
+      {"position": "Öğretim üyesi", "institution": "Ankara Yıldırım Beyazıt Üniversitesi Tıp Fakültesi", "startYear": 2014, "endYear": 2019},
+      {"position": "Uzman hekim", "institution": "Ankara Eğitim ve Araştırma Hastanesi", "startYear": 2012, "endYear": 2014}
+    ],
+    "publications": [
+      {"title": "Kalp yetmezliği hastalarında egzersiz kapasitesinin altı dakika yürüme testi ile değerlendirilmesi", "authors": "Kaya M., Yılmaz A.", "journal": "Türk Kardiyoloji Derneği Arşivi", "year": 2021},
+      {"title": "Stabil koroner arter hastalığında nötrofil/lenfosit oranının prognostik önemi", "authors": "Kaya M., Çelik A.", "journal": "Anatolian Journal of Cardiology", "year": 2018},
+      {"title": "Paroksismal atriyal fibrilasyonda 24 saatlik Holter kaydının tanısal değeri", "authors": "Kaya M. ve ark.", "journal": "Turkish Journal of Medical Sciences", "year": 2015},
+      {"title": "Hipertansif hastalarda sol ventrikül hipertrofisinin ekokardiyografik değerlendirmesi", "authors": "Kaya M., Erdem N.", "journal": "Türk Kardiyoloji Derneği Arşivi", "year": 2013}
+    ],
+    "memberships": ["Türk Kardiyoloji Derneği", "Avrupa Kardiyoloji Derneği (ESC)"],
+    "languages": ["Türkçe", "İngilizce"]
+  },
+  {
+    "email": "zeynep.demir@hastane.test",
+    "careerStartYear": 2014,
+    "biography": "İç hastalıkları uzmanıdır. Diyabet, tiroid hastalıkları ve kronik hastalıkların takibi üzerine çalışıyor. Check-up değerlendirmeleri ve koruyucu hekimlik konularında hastalarına kişiye özel takip planları hazırlar.",
+    "expertiseAreas": ["Diyabet", "Tiroid hastalıkları", "Hipertansiyon", "Kolesterol yüksekliği", "Check-up", "Kansızlık (anemi)"],
+    "educations": [
+      {"degree": "İç hastalıkları uzmanlığı", "institution": "Ankara Üniversitesi Tıp Fakültesi", "startYear": 2015, "endYear": 2019},
+      {"degree": "Tıp doktoru", "institution": "Hacettepe Üniversitesi Tıp Fakültesi", "startYear": 2008, "endYear": 2014}
+    ],
+    "experiences": [
+      {"position": "İç hastalıkları uzmanı", "institution": "Defne Poliklinik", "startYear": 2023, "endYear": null},
+      {"position": "İç hastalıkları uzmanı", "institution": "Keçiören Eğitim ve Araştırma Hastanesi", "startYear": 2019, "endYear": 2023}
+    ],
+    "publications": [
+      {"title": "Tip 2 diyabetli hastalarda HbA1c düzeyi ile D vitamini eksikliği arasındaki ilişki", "authors": "Demir Z., Çelik A.", "journal": "Turkish Journal of Internal Medicine", "year": 2022},
+      {"title": "Hashimoto tiroiditinde ötiroid hastalarda yorgunluk ve yaşam kalitesi", "authors": "Demir Z. ve ark.", "journal": "Turkish Journal of Medical Sciences", "year": 2020}
+    ],
+    "memberships": ["Türk İç Hastalıkları Uzmanlık Derneği", "Türkiye Diyabet Vakfı"],
+    "languages": ["Türkçe", "İngilizce", "Almanca"]
+  },
+  {
+    "email": "ali.celik@hastane.test",
+    "careerStartYear": 1998,
+    "biography": "İç hastalıkları alanında 25 yılı aşkın deneyime sahiptir. Uzun yıllar üniversite hastanesinde öğretim üyesi olarak görev yaptı, 2017 yılında profesör oldu. Metabolik hastalıklar, hipertansiyon ve yaşlı hastalarda çoklu ilaç kullanımı üzerine çok sayıda çalışması bulunuyor.",
+    "expertiseAreas": ["Metabolik sendrom", "Hipertansiyon", "Diyabet", "Yaşlı hastalarda ilaç yönetimi", "Karaciğer yağlanması", "Böbrek fonksiyon bozuklukları"],
+    "educations": [
+      {"degree": "Profesörlük", "institution": "Hacettepe Üniversitesi", "startYear": null, "endYear": 2017},
+      {"degree": "Doçentlik", "institution": "Üniversitelerarası Kurul", "startYear": null, "endYear": 2011},
+      {"degree": "İç hastalıkları uzmanlığı", "institution": "Hacettepe Üniversitesi Tıp Fakültesi", "startYear": 1999, "endYear": 2003},
+      {"degree": "Tıp doktoru", "institution": "Gazi Üniversitesi Tıp Fakültesi", "startYear": 1992, "endYear": 1998}
+    ],
+    "experiences": [
+      {"position": "İç hastalıkları uzmanı", "institution": "Defne Poliklinik", "startYear": 2021, "endYear": null},
+      {"position": "Öğretim üyesi", "institution": "Hacettepe Üniversitesi Tıp Fakültesi", "startYear": 2006, "endYear": 2021},
+      {"position": "Uzman hekim", "institution": "Ankara Numune Eğitim ve Araştırma Hastanesi", "startYear": 2003, "endYear": 2006}
+    ],
+    "publications": [
+      {"title": "65 yaş üstü hastalarda uygunsuz ilaç kullanımı ve hastaneye yatışla ilişkisi", "authors": "Çelik A., Demir Z.", "journal": "Turkish Journal of Internal Medicine", "year": 2021},
+      {"title": "Alkole bağlı olmayan yağlı karaciğer hastalığında metabolik sendrom bileşenlerinin rolü", "authors": "Çelik A. ve ark.", "journal": "Turkish Journal of Gastroenterology", "year": 2016},
+      {"title": "Dirençli hipertansiyonda ambulatuvar kan basıncı izleminin yeri", "authors": "Çelik A., Kaya M.", "journal": "Turkish Journal of Medical Sciences", "year": 2012},
+      {"title": "Tip 2 diyabette mikroalbüminüri taramasının erken tanıdaki önemi", "authors": "Çelik A. ve ark.", "journal": "Turkish Journal of Medical Sciences", "year": 2008}
+    ],
+    "memberships": ["Türk İç Hastalıkları Uzmanlık Derneği", "Türk Geriatri Derneği", "Türk Tabipleri Birliği"],
+    "languages": ["Türkçe", "İngilizce"]
+  },
+  {
+    "email": "elif.sahin@hastane.test",
+    "careerStartYear": 2013,
+    "biography": "Göz hastalıkları uzmanıdır. Glokom (göz tansiyonu), kuru göz ve diyabete bağlı göz hastalıklarının tanı ve takibiyle ilgileniyor. Çocuklarda görme taramaları ve gözlük reçetelendirmesi de çalışma alanları arasındadır.",
+    "expertiseAreas": ["Glokom (göz tansiyonu)", "Kuru göz", "Diyabetik retinopati", "Çocuklarda görme taraması", "Gözlük ve lens muayenesi"],
+    "educations": [
+      {"degree": "Göz hastalıkları uzmanlığı", "institution": "Ankara Üniversitesi Tıp Fakültesi", "startYear": 2014, "endYear": 2018},
+      {"degree": "Tıp doktoru", "institution": "Ege Üniversitesi Tıp Fakültesi", "startYear": 2007, "endYear": 2013}
+    ],
+    "experiences": [
+      {"position": "Göz hastalıkları uzmanı", "institution": "Defne Poliklinik", "startYear": 2021, "endYear": null},
+      {"position": "Göz hastalıkları uzmanı", "institution": "Ulucanlar Göz Eğitim ve Araştırma Hastanesi", "startYear": 2018, "endYear": 2021}
+    ],
+    "publications": [
+      {"title": "Ofis çalışanlarında kuru göz semptomları ve ekran süresi ilişkisi", "authors": "Şahin E., Öztürk C.", "journal": "Türk Oftalmoloji Dergisi", "year": 2022},
+      {"title": "Primer açık açılı glokomda optik koherens tomografi ile sinir lifi tabakası takibi", "authors": "Şahin E. ve ark.", "journal": "Türk Oftalmoloji Dergisi", "year": 2019}
+    ],
+    "memberships": ["Türk Oftalmoloji Derneği"],
+    "languages": ["Türkçe", "İngilizce"]
+  },
+  {
+    "email": "can.ozturk@hastane.test",
+    "careerStartYear": 2009,
+    "biography": "Katarakt ve kırma kusurları cerrahisi alanında deneyimli bir göz hastalıkları uzmanıdır. Katarakt ameliyatı öncesi ve sonrası değerlendirme, şaşılık ve göz kapağı hastalıkları ile ilgileniyor.",
+    "expertiseAreas": ["Katarakt", "Kırma kusurları (miyop, hipermetrop)", "Şaşılık", "Göz kapağı hastalıkları", "Göz enfeksiyonları"],
+    "educations": [
+      {"degree": "Göz hastalıkları uzmanlığı", "institution": "Hacettepe Üniversitesi Tıp Fakültesi", "startYear": 2010, "endYear": 2014},
+      {"degree": "Tıp doktoru", "institution": "Ankara Üniversitesi Tıp Fakültesi", "startYear": 2003, "endYear": 2009}
+    ],
+    "experiences": [
+      {"position": "Göz hastalıkları uzmanı", "institution": "Defne Poliklinik", "startYear": 2024, "endYear": null},
+      {"position": "Göz hastalıkları uzmanı", "institution": "Ankara Şehir Hastanesi", "startYear": 2017, "endYear": 2024},
+      {"position": "Zorunlu hizmet, göz hastalıkları uzmanı", "institution": "Çorum Erol Olçok Eğitim ve Araştırma Hastanesi", "startYear": 2014, "endYear": 2017}
+    ],
+    "publications": [
+      {"title": "Fakoemülsifikasyon sonrası kistoid maküla ödemi sıklığı: retrospektif bir değerlendirme", "authors": "Öztürk C., Şahin E.", "journal": "Türk Oftalmoloji Dergisi", "year": 2021},
+      {"title": "Çocukluk çağı akomodatif özotropyada gözlük tedavisinin uzun dönem sonuçları", "authors": "Öztürk C. ve ark.", "journal": "Turkish Journal of Ophthalmology", "year": 2017}
+    ],
+    "memberships": ["Türk Oftalmoloji Derneği", "Avrupa Katarakt ve Refraktif Cerrahlar Derneği (ESCRS)"],
+    "languages": ["Türkçe", "İngilizce"]
+  },
+  {
+    "email": "burak.aydin@hastane.test",
+    "careerStartYear": 2008,
+    "biography": "Kulak burun boğaz ve baş boyun cerrahisi uzmanıdır. Sinüzit, burun tıkanıklığı, horlama ve uyku apnesi ile çocuklarda geniz eti ve bademcik sorunları üzerine çalışıyor. Endoskopik sinüs cerrahisinde deneyimlidir.",
+    "expertiseAreas": ["Sinüzit", "Burun tıkanıklığı ve septum eğriliği", "Horlama ve uyku apnesi", "Geniz eti ve bademcik", "Endoskopik sinüs cerrahisi"],
+    "educations": [
+      {"degree": "Kulak burun boğaz uzmanlığı", "institution": "Gazi Üniversitesi Tıp Fakültesi", "startYear": 2009, "endYear": 2014},
+      {"degree": "Tıp doktoru", "institution": "Selçuk Üniversitesi Tıp Fakültesi", "startYear": 2002, "endYear": 2008}
+    ],
+    "experiences": [
+      {"position": "KBB uzmanı", "institution": "Defne Poliklinik", "startYear": 2020, "endYear": null},
+      {"position": "KBB uzmanı", "institution": "Dışkapı Yıldırım Beyazıt Eğitim ve Araştırma Hastanesi", "startYear": 2016, "endYear": 2020},
+      {"position": "Zorunlu hizmet, KBB uzmanı", "institution": "Yozgat Şehir Hastanesi", "startYear": 2014, "endYear": 2016}
+    ],
+    "publications": [
+      {"title": "Kronik rinosinüzitte endoskopik sinüs cerrahisi sonrası yaşam kalitesi değişimi", "authors": "Aydın B., Kurt S.", "journal": "Turkish Archives of Otorhinolaryngology", "year": 2022},
+      {"title": "Obstrüktif uyku apnesi şüpheli hastalarda STOP-Bang anketinin tanısal başarısı", "authors": "Aydın B. ve ark.", "journal": "KBB ve Baş Boyun Cerrahisi Dergisi", "year": 2019},
+      {"title": "Septoplasti sonrası nazal tampon kullanımının hasta konforuna etkisi", "authors": "Aydın B. ve ark.", "journal": "Turkish Archives of Otorhinolaryngology", "year": 2016}
+    ],
+    "memberships": ["Türk KBB ve Baş Boyun Cerrahisi Derneği", "Türk Rinoloji Derneği"],
+    "languages": ["Türkçe", "İngilizce"]
+  },
+  {
+    "email": "selin.kurt@hastane.test",
+    "careerStartYear": 2015,
+    "biography": "Kulak burun boğaz uzmanıdır. İşitme kaybı, kulak çınlaması, baş dönmesi ve ses kısıklığı şikâyetleri olan hastaların değerlendirilmesiyle ilgileniyor. Odyometri ve denge testlerinin yorumlanmasında deneyimlidir.",
+    "expertiseAreas": ["İşitme kaybı", "Kulak çınlaması (tinnitus)", "Baş dönmesi ve denge bozuklukları", "Ses kısıklığı", "Alerjik rinit"],
+    "educations": [
+      {"degree": "Kulak burun boğaz uzmanlığı", "institution": "Ankara Üniversitesi Tıp Fakültesi", "startYear": 2016, "endYear": 2021},
+      {"degree": "Tıp doktoru", "institution": "Dokuz Eylül Üniversitesi Tıp Fakültesi", "startYear": 2009, "endYear": 2015}
+    ],
+    "experiences": [
+      {"position": "KBB uzmanı", "institution": "Defne Poliklinik", "startYear": 2024, "endYear": null},
+      {"position": "KBB uzmanı", "institution": "Etlik Şehir Hastanesi", "startYear": 2021, "endYear": 2024}
+    ],
+    "publications": [
+      {"title": "Ani işitme kaybında tedaviye başlama süresinin işitme kazancına etkisi", "authors": "Kurt S., Aydın B.", "journal": "Turkish Archives of Otorhinolaryngology", "year": 2023},
+      {"title": "Benign paroksismal pozisyonel vertigoda tekrarlama sıklığı ve D vitamini düzeyi", "authors": "Kurt S. ve ark.", "journal": "KBB ve Baş Boyun Cerrahisi Dergisi", "year": 2021}
+    ],
+    "memberships": ["Türk KBB ve Baş Boyun Cerrahisi Derneği", "Odyoloji ve Konuşma Bozuklukları Derneği"],
+    "languages": ["Türkçe", "İngilizce"]
+  },
+  {
+    "email": "murat.yildiz@hastane.test",
+    "careerStartYear": 2010,
+    "biography": "Ortopedi ve travmatoloji uzmanıdır. Spor yaralanmaları, diz ve omuz problemleri ile kırık tedavisi üzerine çalışıyor. Artroskopik (kapalı) cerrahi yöntemlerinde deneyimlidir; amatör sporculara yönelik sakatlık önleme programlarında görev aldı.",
+    "expertiseAreas": ["Spor yaralanmaları", "Diz bağ ve menisküs yaralanmaları", "Omuz ağrısı ve sıkışma sendromu", "Kırık tedavisi", "Artroskopik cerrahi"],
+    "educations": [
+      {"degree": "Ortopedi ve travmatoloji uzmanlığı", "institution": "Hacettepe Üniversitesi Tıp Fakültesi", "startYear": 2011, "endYear": 2016},
+      {"degree": "Tıp doktoru", "institution": "Gazi Üniversitesi Tıp Fakültesi", "startYear": 2004, "endYear": 2010}
+    ],
+    "experiences": [
+      {"position": "Ortopedi uzmanı", "institution": "Defne Poliklinik", "startYear": 2022, "endYear": null},
+      {"position": "Ortopedi uzmanı", "institution": "Gülhane Eğitim ve Araştırma Hastanesi", "startYear": 2018, "endYear": 2022},
+      {"position": "Zorunlu hizmet, ortopedi uzmanı", "institution": "Kırşehir Eğitim ve Araştırma Hastanesi", "startYear": 2016, "endYear": 2018}
+    ],
+    "publications": [
+      {"title": "Amatör futbolcularda ön çapraz bağ yaralanmasından sonra spora dönüş süresi", "authors": "Yıldız M., Aksoy G.", "journal": "Acta Orthopaedica et Traumatologica Turcica", "year": 2023},
+      {"title": "Artroskopik menisküs onarımında iki farklı tekniğin orta dönem sonuçları", "authors": "Yıldız M. ve ark.", "journal": "Acta Orthopaedica et Traumatologica Turcica", "year": 2020},
+      {"title": "Omuz sıkışma sendromunda egzersiz tedavisinin etkinliği", "authors": "Yıldız M. ve ark.", "journal": "Turkish Journal of Medical Sciences", "year": 2018}
+    ],
+    "memberships": ["Türk Ortopedi ve Travmatoloji Derneği", "Türk Spor Yaralanmaları, Artroskopi ve Diz Cerrahisi Derneği"],
+    "languages": ["Türkçe", "İngilizce"]
+  },
+  {
+    "email": "gizem.aksoy@hastane.test",
+    "careerStartYear": 2006,
+    "biography": "Ortopedi ve travmatoloji alanında doçenttir. Kalça ve diz kireçlenmesi, osteoporoz ve el cerrahisi üzerine çalışıyor. Eklem protezi ameliyatı öncesi değerlendirme ve ameliyat sonrası rehabilitasyon takibinde deneyimlidir.",
+    "expertiseAreas": ["Kalça ve diz kireçlenmesi", "Eklem protezi değerlendirmesi", "Osteoporoz", "El ve el bileği cerrahisi", "Karpal tünel sendromu", "Bel ve boyun ağrısı"],
+    "educations": [
+      {"degree": "Doçentlik", "institution": "Üniversitelerarası Kurul", "startYear": null, "endYear": 2018},
+      {"degree": "Ortopedi ve travmatoloji uzmanlığı", "institution": "Ankara Üniversitesi Tıp Fakültesi", "startYear": 2007, "endYear": 2012},
+      {"degree": "Tıp doktoru", "institution": "Hacettepe Üniversitesi Tıp Fakültesi", "startYear": 2000, "endYear": 2006}
+    ],
+    "experiences": [
+      {"position": "Ortopedi uzmanı", "institution": "Defne Poliklinik", "startYear": 2021, "endYear": null},
+      {"position": "Öğretim üyesi", "institution": "Ankara Yıldırım Beyazıt Üniversitesi Tıp Fakültesi", "startYear": 2015, "endYear": 2021},
+      {"position": "Uzman hekim", "institution": "Ankara Eğitim ve Araştırma Hastanesi", "startYear": 2012, "endYear": 2015}
+    ],
+    "publications": [
+      {"title": "Total diz artroplastisi sonrası erken mobilizasyonun hastanede kalış süresine etkisi", "authors": "Aksoy G., Yıldız M.", "journal": "Acta Orthopaedica et Traumatologica Turcica", "year": 2022},
+      {"title": "Postmenopozal kadınlarda kalça kırığı riskinin FRAX ile değerlendirilmesi", "authors": "Aksoy G. ve ark.", "journal": "Turkish Journal of Medical Sciences", "year": 2019},
+      {"title": "Karpal tünel sendromunda açık ve endoskopik gevşetmenin karşılaştırılması", "authors": "Aksoy G. ve ark.", "journal": "Acta Orthopaedica et Traumatologica Turcica", "year": 2016},
+      {"title": "Diz osteoartritinde intraartiküler enjeksiyon tedavilerinin kısa dönem sonuçları", "authors": "Aksoy G. ve ark.", "journal": "Turkish Journal of Medical Sciences", "year": 2013}
+    ],
+    "memberships": ["Türk Ortopedi ve Travmatoloji Derneği", "Türk El ve Üst Ekstremite Cerrahisi Derneği", "Türkiye Osteoporoz Derneği"],
+    "languages": ["Türkçe", "İngilizce", "Fransızca"]
+  },
+  {
+    "email": "okan.polat@hastane.test",
+    "careerStartYear": 2014,
+    "biography": "Nöroloji uzmanıdır. Baş ağrısı ve migren, baş dönmesi, uyku bozuklukları ve periferik sinir hastalıklarının tanı ve tedavisiyle ilgileniyor. EMG (sinir iletim testi) değerlendirmelerinde deneyimlidir.",
+    "expertiseAreas": ["Migren ve baş ağrısı", "Baş dönmesi", "Uyku bozuklukları", "Periferik nöropati", "EMG (sinir iletim testi)"],
+    "educations": [
+      {"degree": "Nöroloji uzmanlığı", "institution": "Gazi Üniversitesi Tıp Fakültesi", "startYear": 2015, "endYear": 2019},
+      {"degree": "Tıp doktoru", "institution": "Ondokuz Mayıs Üniversitesi Tıp Fakültesi", "startYear": 2008, "endYear": 2014}
+    ],
+    "experiences": [
+      {"position": "Nöroloji uzmanı", "institution": "Defne Poliklinik", "startYear": 2023, "endYear": null},
+      {"position": "Nöroloji uzmanı", "institution": "Ankara Şehir Hastanesi", "startYear": 2019, "endYear": 2023}
+    ],
+    "publications": [
+      {"title": "Kronik migren hastalarında uyku kalitesi ve atak sıklığı ilişkisi", "authors": "Polat O., Erdem N.", "journal": "Türk Nöroloji Dergisi", "year": 2022},
+      {"title": "Tip 2 diyabetli hastalarda sinir iletim çalışmalarıyla erken nöropati tespiti", "authors": "Polat O., Demir Z.", "journal": "Noro Psikiyatri Arşivi", "year": 2020}
+    ],
+    "memberships": ["Türk Nöroloji Derneği", "Türk Baş Ağrısı Derneği"],
+    "languages": ["Türkçe", "İngilizce"]
+  },
+  {
+    "email": "nur.erdem@hastane.test",
+    "careerStartYear": 1996,
+    "biography": "Nöroloji alanında profesördür. Otuz yıla yakın meslek hayatında epilepsi, multipl skleroz (MS) ve unutkanlık (demans) hastalarının takibi üzerine çalıştı. Uzun yıllar üniversite hastanesinde epilepsi polikliniğini yönetti.",
+    "expertiseAreas": ["Epilepsi", "Multipl skleroz (MS)", "Demans ve unutkanlık", "Parkinson hastalığı", "EEG değerlendirmesi"],
+    "educations": [
+      {"degree": "Profesörlük", "institution": "Ankara Üniversitesi", "startYear": null, "endYear": 2015},
+      {"degree": "Doçentlik", "institution": "Üniversitelerarası Kurul", "startYear": null, "endYear": 2009},
+      {"degree": "Nöroloji uzmanlığı", "institution": "Ankara Üniversitesi Tıp Fakültesi", "startYear": 1997, "endYear": 2001},
+      {"degree": "Tıp doktoru", "institution": "İstanbul Üniversitesi İstanbul Tıp Fakültesi", "startYear": 1990, "endYear": 1996}
+    ],
+    "experiences": [
+      {"position": "Nöroloji uzmanı", "institution": "Defne Poliklinik", "startYear": 2022, "endYear": null},
+      {"position": "Öğretim üyesi, epilepsi polikliniği sorumlusu", "institution": "Ankara Üniversitesi Tıp Fakültesi", "startYear": 2004, "endYear": 2022},
+      {"position": "Uzman hekim", "institution": "Ankara Numune Eğitim ve Araştırma Hastanesi", "startYear": 2001, "endYear": 2004}
+    ],
+    "publications": [
+      {"title": "İlaca dirençli epilepside yeni nesil antiepileptiklerin uzun dönem etkinliği", "authors": "Erdem N. ve ark.", "journal": "Türk Nöroloji Dergisi", "year": 2021},
+      {"title": "Hafif bilişsel bozuklukta Montreal Bilişsel Değerlendirme Ölçeği'nin tanısal değeri", "authors": "Erdem N., Polat O.", "journal": "Noro Psikiyatri Arşivi", "year": 2018},
+      {"title": "Relapsing-remitting MS hastalarında yorgunluk ve depresyon ilişkisi", "authors": "Erdem N. ve ark.", "journal": "Noro Psikiyatri Arşivi", "year": 2012},
+      {"title": "Erişkin başlangıçlı epilepsilerde EEG bulgularının etiyolojiyle ilişkisi", "authors": "Erdem N. ve ark.", "journal": "Türk Nöroloji Dergisi", "year": 2007}
+    ],
+    "memberships": ["Türk Nöroloji Derneği", "Türk Epilepsi ile Savaş Derneği", "Avrupa Nöroloji Akademisi (EAN)"],
+    "languages": ["Türkçe", "İngilizce"]
+  },
+  {
+    "email": "derya.gunes@hastane.test",
+    "careerStartYear": 2013,
+    "biography": "Dermatoloji uzmanıdır. Akne (sivilce), egzama, sedef hastalığı ve saç dökülmesi tedavisiyle ilgileniyor. Ben (nevüs) taraması ve dermatoskopik muayenede deneyimlidir; cilt kanserlerinin erken tanısına önem verir.",
+    "expertiseAreas": ["Akne (sivilce)", "Egzama (atopik dermatit)", "Sedef hastalığı (psoriazis)", "Saç dökülmesi", "Ben taraması ve dermatoskopi"],
+    "educations": [
+      {"degree": "Dermatoloji uzmanlığı", "institution": "Hacettepe Üniversitesi Tıp Fakültesi", "startYear": 2014, "endYear": 2018},
+      {"degree": "Tıp doktoru", "institution": "Ankara Üniversitesi Tıp Fakültesi", "startYear": 2007, "endYear": 2013}
+    ],
+    "experiences": [
+      {"position": "Dermatoloji uzmanı", "institution": "Defne Poliklinik", "startYear": 2022, "endYear": null},
+      {"position": "Dermatoloji uzmanı", "institution": "Dışkapı Yıldırım Beyazıt Eğitim ve Araştırma Hastanesi", "startYear": 2018, "endYear": 2022}
+    ],
+    "publications": [
+      {"title": "Akne vulgaris hastalarında beslenme alışkanlıkları ve hastalık şiddeti", "authors": "Güneş D., Taş K.", "journal": "Türkderm-Türk Dermatoloji ve Venereoloji Arşivi", "year": 2023},
+      {"title": "Dermatoskopi eğitiminin pratisyen hekimlerin melanom tanı başarısına etkisi", "authors": "Güneş D. ve ark.", "journal": "Türkderm-Türk Dermatoloji ve Venereoloji Arşivi", "year": 2020},
+      {"title": "Kadınlarda telogen effluvium nedenleri: 200 hastanın değerlendirilmesi", "authors": "Güneş D. ve ark.", "journal": "Turkish Journal of Medical Sciences", "year": 2018}
+    ],
+    "memberships": ["Türk Dermatoloji Derneği", "Dermatoskopi Derneği"],
+    "languages": ["Türkçe", "İngilizce"]
+  },
+  {
+    "email": "kerem.tas@hastane.test",
+    "careerStartYear": 2016,
+    "biography": "Dermatoloji uzmanıdır. Mantar enfeksiyonları, siğiller, ürtiker (kurdeşen) ve cilt alerjileri üzerine çalışıyor. Kriyoterapi (dondurma tedavisi) ve küçük cilt işlemlerini poliklinik ortamında uyguluyor.",
+    "expertiseAreas": ["Ürtiker (kurdeşen)", "Cilt alerjileri", "Mantar enfeksiyonları", "Siğil tedavisi ve kriyoterapi", "Tırnak hastalıkları"],
+    "educations": [
+      {"degree": "Dermatoloji uzmanlığı", "institution": "Gazi Üniversitesi Tıp Fakültesi", "startYear": 2017, "endYear": 2021},
+      {"degree": "Tıp doktoru", "institution": "Erciyes Üniversitesi Tıp Fakültesi", "startYear": 2010, "endYear": 2016}
+    ],
+    "experiences": [
+      {"position": "Dermatoloji uzmanı", "institution": "Defne Poliklinik", "startYear": 2024, "endYear": null},
+      {"position": "Dermatoloji uzmanı", "institution": "Sincan Eğitim ve Araştırma Hastanesi", "startYear": 2021, "endYear": 2024}
+    ],
+    "publications": [
+      {"title": "Kronik spontan ürtikerde hastalık aktivite skoru ile yaşam kalitesi ilişkisi", "authors": "Taş K., Güneş D.", "journal": "Türkderm-Türk Dermatoloji ve Venereoloji Arşivi", "year": 2023},
+      {"title": "El siğillerinde kriyoterapi seans sayısını etkileyen faktörler", "authors": "Taş K. ve ark.", "journal": "Turkish Journal of Medical Sciences", "year": 2021}
+    ],
+    "memberships": ["Türk Dermatoloji Derneği"],
+    "languages": ["Türkçe", "İngilizce", "Arapça"]
+  },
+  {
+    "email": "esra.cinar@hastane.test",
+    "careerStartYear": 2011,
+    "biography": "Kadın hastalıkları ve doğum uzmanıdır. Gebelik takibi, yüksek riskli gebelikler, polikistik over sendromu ve menopoz dönemi sorunları üzerine çalışıyor. Kadın sağlığı taramalarına (smear, HPV) ve doğum öncesi bilgilendirmeye önem verir.",
+    "expertiseAreas": ["Gebelik takibi", "Yüksek riskli gebelik", "Polikistik over sendromu", "Menopoz", "Rahim ağzı kanseri taraması (smear, HPV)", "Adet düzensizlikleri"],
+    "educations": [
+      {"degree": "Kadın hastalıkları ve doğum uzmanlığı", "institution": "Hacettepe Üniversitesi Tıp Fakültesi", "startYear": 2012, "endYear": 2016},
+      {"degree": "Tıp doktoru", "institution": "Gazi Üniversitesi Tıp Fakültesi", "startYear": 2005, "endYear": 2011}
+    ],
+    "experiences": [
+      {"position": "Kadın hastalıkları ve doğum uzmanı", "institution": "Defne Poliklinik", "startYear": 2021, "endYear": null},
+      {"position": "Kadın hastalıkları ve doğum uzmanı", "institution": "Etlik Zübeyde Hanım Kadın Hastalıkları Eğitim ve Araştırma Hastanesi", "startYear": 2018, "endYear": 2021},
+      {"position": "Zorunlu hizmet, kadın doğum uzmanı", "institution": "Aksaray Eğitim ve Araştırma Hastanesi", "startYear": 2016, "endYear": 2018}
+    ],
+    "publications": [
+      {"title": "İlk trimester tarama testlerinde yüksek risk saptanan gebelerde gebelik sonuçları", "authors": "Çınar E., Şen H.", "journal": "Turkish Journal of Obstetrics and Gynecology", "year": 2022},
+      {"title": "Polikistik over sendromlu kadınlarda insülin direnci ve kilo kaybının adet düzenine etkisi", "authors": "Çınar E. ve ark.", "journal": "Journal of the Turkish-German Gynecological Association", "year": 2019},
+      {"title": "Gestasyonel diyabet tanısında tek ve iki aşamalı yöntemlerin karşılaştırılması", "authors": "Çınar E. ve ark.", "journal": "Turkish Journal of Obstetrics and Gynecology", "year": 2017}
+    ],
+    "memberships": ["Türk Jinekoloji ve Obstetrik Derneği", "Türkiye Maternal Fetal Tıp ve Perinatoloji Derneği"],
+    "languages": ["Türkçe", "İngilizce"]
+  },
+  {
+    "email": "hakan.sen@hastane.test",
+    "careerStartYear": 2005,
+    "biography": "Kadın hastalıkları ve doğum alanında doçenttir. Jinekolojik onkoloji tarama ve takibi, miyom ve endometriozis tedavisi ile laparoskopik (kapalı) cerrahi üzerine çalışıyor. Kısırlık değerlendirmesi ve ileri tetkik planlamasında da deneyimlidir.",
+    "expertiseAreas": ["Miyom", "Endometriozis", "Laparoskopik cerrahi", "Jinekolojik kanser taraması", "Kısırlık (infertilite) değerlendirmesi", "Yumurtalık kistleri"],
+    "educations": [
+      {"degree": "Doçentlik", "institution": "Üniversitelerarası Kurul", "startYear": null, "endYear": 2017},
+      {"degree": "Kadın hastalıkları ve doğum uzmanlığı", "institution": "Ankara Üniversitesi Tıp Fakültesi", "startYear": 2006, "endYear": 2010},
+      {"degree": "Tıp doktoru", "institution": "Hacettepe Üniversitesi Tıp Fakültesi", "startYear": 1999, "endYear": 2005}
+    ],
+    "experiences": [
+      {"position": "Kadın hastalıkları ve doğum uzmanı", "institution": "Defne Poliklinik", "startYear": 2020, "endYear": null},
+      {"position": "Öğretim üyesi", "institution": "Ankara Üniversitesi Tıp Fakültesi", "startYear": 2013, "endYear": 2020},
+      {"position": "Uzman hekim", "institution": "Zekai Tahir Burak Kadın Sağlığı Eğitim ve Araştırma Hastanesi", "startYear": 2010, "endYear": 2013}
+    ],
+    "publications": [
+      {"title": "Semptomatik miyomlarda laparoskopik ve açık miyomektominin karşılaştırılması", "authors": "Şen H., Çınar E.", "journal": "Journal of the Turkish-German Gynecological Association", "year": 2021},
+      {"title": "Endometrioma cerrahisi sonrası over rezervinin AMH ile değerlendirilmesi", "authors": "Şen H. ve ark.", "journal": "Turkish Journal of Obstetrics and Gynecology", "year": 2018},
+      {"title": "Postmenopozal kanamada endometrial kalınlık eşik değerinin tanısal başarısı", "authors": "Şen H. ve ark.", "journal": "Turkish Journal of Obstetrics and Gynecology", "year": 2015},
+      {"title": "Açıklanamayan infertilitede histeroskopi bulguları", "authors": "Şen H. ve ark.", "journal": "Journal of the Turkish-German Gynecological Association", "year": 2012}
+    ],
+    "memberships": ["Türk Jinekoloji ve Obstetrik Derneği", "Türk Jinekolojik Endoskopi Derneği", "Avrupa Jinekolojik Endoskopi Derneği (ESGE)"],
+    "languages": ["Türkçe", "İngilizce"]
+  }
+]
