@@ -18,13 +18,12 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Optional;
 
-/**
- * Uygulama ilk açıldığında (users tablosu boşsa) örnek veri ekler.
- * CommandLineRunner: Spring, uygulama ayağa kalktıktan sonra run() metodunu otomatik çağırır.
- *
- * Tüm örnek hesapların şifresi: Test1234!  (sadece geliştirme/deneme amaçlı)
- */
+// Uygulama her açıldığında örnek verideki eksikleri ekler; var olan kayıtlara dokunmaz.
+// Böylece listeye yeni bölüm/hekim eklenince veritabanını silmeye gerek kalmaz.
+// CommandLineRunner: Spring, uygulama ayağa kalktıktan sonra run() metodunu otomatik çağırır.
+// Tüm örnek hesapların şifresi: Test1234! (sadece geliştirme/deneme amaçlı)
 @Component
 public class DataInitializer implements CommandLineRunner {
 
@@ -53,45 +52,78 @@ public class DataInitializer implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) {
-        if (userRepository.count() > 0) {
-            return; // veri zaten var, tekrar ekleme
-        }
+        long usersBefore = userRepository.count();
 
         // 1) Yönetici
-        createUser("admin@hastane.test", "Sistem", "Yöneticisi", Role.ADMIN);
+        if (!userRepository.existsByEmail("admin@hastane.test")) {
+            createUser("admin@hastane.test", "Sistem", "Yöneticisi", Role.ADMIN);
+        }
 
-        // 2) Bölümler
-        Department kardiyoloji = createDepartment("Kardiyoloji", "Kalp ve damar hastalıkları");
-        Department dahiliye = createDepartment("Dahiliye", "İç hastalıkları");
-        Department goz = createDepartment("Göz Hastalıkları", "Görme ve göz sağlığı");
-        Department kbb = createDepartment("Kulak Burun Boğaz", "KBB hastalıkları");
+        // 2) Bölümler (varsa veritabanındaki kullanılır)
+        Department kardiyoloji = department("Kardiyoloji", "Kalp ve damar hastalıkları");
+        Department dahiliye = department("Dahiliye", "İç hastalıkları");
+        Department goz = department("Göz Hastalıkları", "Görme ve göz sağlığı");
+        Department kbb = department("Kulak Burun Boğaz", "KBB hastalıkları");
+        Department ortopedi = department("Ortopedi", "Kemik, eklem ve kas sistemi");
+        Department noroloji = department("Nöroloji", "Beyin ve sinir sistemi hastalıkları");
+        Department dermatoloji = department("Dermatoloji", "Cilt, saç ve tırnak hastalıkları");
+        Department kadinDogum = department("Kadın Hastalıkları ve Doğum", "Kadın sağlığı ve gebelik takibi");
 
-        // 3) Hekimler + haftalık çalışma takvimleri
-        Doctor ayse = createDoctor("ayse.yilmaz@hastane.test", "Ayşe", "Yılmaz", "Uzm. Dr.", "204", kardiyoloji);
-        addSchedule(ayse, WEEKDAYS, "09:00", "12:00", 20);
+        // 3) Hekimler + haftalık çalışma takvimleri (e-postası zaten kayıtlıysa atlanır)
+        createDoctorIfMissing("ayse.yilmaz@hastane.test", "Ayşe", "Yılmaz", "Uzm. Dr.", "204", kardiyoloji)
+                .ifPresent(d -> addSchedule(d, WEEKDAYS, "09:00", "12:00", 20));
+        createDoctorIfMissing("mehmet.kaya@hastane.test", "Mehmet", "Kaya", "Doç. Dr.", "210", kardiyoloji)
+                .ifPresent(d -> addSchedule(d, List.of(DayOfWeek.TUESDAY, DayOfWeek.THURSDAY), "13:00", "17:00", 30));
 
-        Doctor mehmet = createDoctor("mehmet.kaya@hastane.test", "Mehmet", "Kaya", "Doç. Dr.", "210", kardiyoloji);
-        addSchedule(mehmet, List.of(DayOfWeek.TUESDAY, DayOfWeek.THURSDAY), "13:00", "17:00", 30);
+        createDoctorIfMissing("zeynep.demir@hastane.test", "Zeynep", "Demir", "Uzm. Dr.", "101", dahiliye)
+                .ifPresent(d -> addSchedule(d, WEEKDAYS, "09:00", "16:00", 15));
+        createDoctorIfMissing("ali.celik@hastane.test", "Ali", "Çelik", "Prof. Dr.", "105", dahiliye)
+                .ifPresent(d -> addSchedule(d, List.of(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY),
+                        "10:00", "14:00", 20));
 
-        Doctor zeynep = createDoctor("zeynep.demir@hastane.test", "Zeynep", "Demir", "Uzm. Dr.", "101", dahiliye);
-        addSchedule(zeynep, WEEKDAYS, "09:00", "16:00", 15);
+        createDoctorIfMissing("elif.sahin@hastane.test", "Elif", "Şahin", "Uzm. Dr.", "305", goz)
+                .ifPresent(d -> addSchedule(d, WEEKDAYS, "08:30", "12:30", 15));
+        createDoctorIfMissing("can.ozturk@hastane.test", "Can", "Öztürk", "Op. Dr.", "308", goz)
+                .ifPresent(d -> addSchedule(d, List.of(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY),
+                        "13:00", "17:00", 20));
 
-        Doctor ali = createDoctor("ali.celik@hastane.test", "Ali", "Çelik", "Prof. Dr.", "105", dahiliye);
-        addSchedule(ali, List.of(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY), "10:00", "14:00", 20);
+        createDoctorIfMissing("burak.aydin@hastane.test", "Burak", "Aydın", "Op. Dr.", "312", kbb)
+                .ifPresent(d -> addSchedule(d, WEEKDAYS, "13:00", "17:00", 20));
+        createDoctorIfMissing("selin.kurt@hastane.test", "Selin", "Kurt", "Uzm. Dr.", "315", kbb)
+                .ifPresent(d -> addSchedule(d, WEEKDAYS, "09:00", "12:00", 20));
 
-        Doctor elif = createDoctor("elif.sahin@hastane.test", "Elif", "Şahin", "Uzm. Dr.", "305", goz);
-        addSchedule(elif, WEEKDAYS, "08:30", "12:30", 15);
+        createDoctorIfMissing("murat.yildiz@hastane.test", "Murat", "Yıldız", "Op. Dr.", "402", ortopedi)
+                .ifPresent(d -> addSchedule(d, WEEKDAYS, "09:00", "12:00", 20));
+        createDoctorIfMissing("gizem.aksoy@hastane.test", "Gizem", "Aksoy", "Doç. Dr.", "405", ortopedi)
+                .ifPresent(d -> addSchedule(d, List.of(DayOfWeek.TUESDAY, DayOfWeek.THURSDAY), "13:00", "17:00", 30));
 
-        Doctor burak = createDoctor("burak.aydin@hastane.test", "Burak", "Aydın", "Op. Dr.", "312", kbb);
-        addSchedule(burak, WEEKDAYS, "13:00", "17:00", 20);
+        createDoctorIfMissing("okan.polat@hastane.test", "Okan", "Polat", "Uzm. Dr.", "410", noroloji)
+                .ifPresent(d -> addSchedule(d, WEEKDAYS, "13:00", "16:00", 20));
+        createDoctorIfMissing("nur.erdem@hastane.test", "Nur", "Erdem", "Prof. Dr.", "412", noroloji)
+                .ifPresent(d -> addSchedule(d, List.of(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY), "09:00", "12:00", 30));
+
+        createDoctorIfMissing("derya.gunes@hastane.test", "Derya", "Güneş", "Uzm. Dr.", "501", dermatoloji)
+                .ifPresent(d -> addSchedule(d, WEEKDAYS, "09:00", "12:00", 15));
+        createDoctorIfMissing("kerem.tas@hastane.test", "Kerem", "Taş", "Uzm. Dr.", "503", dermatoloji)
+                .ifPresent(d -> addSchedule(d, List.of(DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY),
+                        "13:00", "17:00", 15));
+
+        createDoctorIfMissing("esra.cinar@hastane.test", "Esra", "Çınar", "Op. Dr.", "510", kadinDogum)
+                .ifPresent(d -> addSchedule(d, WEEKDAYS, "09:00", "13:00", 20));
+        createDoctorIfMissing("hakan.sen@hastane.test", "Hakan", "Şen", "Doç. Dr.", "512", kadinDogum)
+                .ifPresent(d -> addSchedule(d, List.of(DayOfWeek.MONDAY, DayOfWeek.THURSDAY), "13:00", "17:00", 20));
 
         // 4) Hastalar
-        createPatient("hasta1@hastane.test", "Deniz", "Arslan", "10000000146",
+        createPatientIfMissing("hasta1@hastane.test", "Deniz", "Arslan", "10000000146",
                 LocalDate.of(1995, 4, 12), Gender.FEMALE, "A Rh+", "05551112233");
-        createPatient("hasta2@hastane.test", "Emre", "Koç", "10000000210",
+        createPatientIfMissing("hasta2@hastane.test", "Emre", "Koç", "10000000210",
                 LocalDate.of(1988, 9, 3), Gender.MALE, "0 Rh-", "05554445566");
 
-        log.info("Örnek veri eklendi: 1 yönetici, 4 bölüm, 6 hekim, 2 hasta");
+        long added = userRepository.count() - usersBefore;
+        if (added > 0) {
+            log.info("Örnek veri: {} yeni kullanıcı eklendi ({} bölüm, {} hekim)",
+                    added, departmentRepository.count(), doctorRepository.count());
+        }
     }
 
     // Yardımcı metotlar
@@ -106,6 +138,12 @@ public class DataInitializer implements CommandLineRunner {
         return userRepository.save(user);
     }
 
+    // Bölüm varsa onu döner, yoksa oluşturur
+    private Department department(String name, String description) {
+        return departmentRepository.findByName(name)
+                .orElseGet(() -> createDepartment(name, description));
+    }
+
     private Department createDepartment(String name, String description) {
         Department d = new Department();
         d.setName(name);
@@ -113,14 +151,18 @@ public class DataInitializer implements CommandLineRunner {
         return departmentRepository.save(d);
     }
 
-    private Doctor createDoctor(String email, String firstName, String lastName,
-                                String title, String room, Department department) {
+    // Yeni hekim oluşturulduysa döner; e-posta zaten kayıtlıysa boş döner (takvimi tekrar eklenmesin diye)
+    private Optional<Doctor> createDoctorIfMissing(String email, String firstName, String lastName,
+                                                   String title, String room, Department department) {
+        if (userRepository.existsByEmail(email)) {
+            return Optional.empty();
+        }
         Doctor doctor = new Doctor();
         doctor.setUser(createUser(email, firstName, lastName, Role.DOCTOR));
         doctor.setTitle(title);
         doctor.setRoomNumber(room);
         doctor.setDepartment(department);
-        return doctorRepository.save(doctor);
+        return Optional.of(doctorRepository.save(doctor));
     }
 
     // Takvimler doctor.schedules listesine eklenir; cascade = ALL sayesinde kendiliğinden kaydedilir.
@@ -136,8 +178,11 @@ public class DataInitializer implements CommandLineRunner {
         }
     }
 
-    private void createPatient(String email, String firstName, String lastName, String tcNo,
-                               LocalDate birthDate, Gender gender, String bloodType, String phone) {
+    private void createPatientIfMissing(String email, String firstName, String lastName, String tcNo,
+                                        LocalDate birthDate, Gender gender, String bloodType, String phone) {
+        if (userRepository.existsByEmail(email)) {
+            return;
+        }
         Patient p = new Patient();
         p.setUser(createUser(email, firstName, lastName, Role.PATIENT));
         p.setTcNo(tcNo);
