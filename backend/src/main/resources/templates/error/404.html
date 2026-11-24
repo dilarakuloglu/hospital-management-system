@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sayfa bulunamadı · Defne Poliklinik')}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<!--/* Spring Boot bilinmeyen adreslerde de (ör. /yok) bu şablonu kendiliğinden kullanır */-->
+<main class="container page not-found">
+    <p class="not-found-code">404</p>
+    <h1>Sayfa bulunamadı</h1>
+    <p class="muted" th:text="${notFoundMessage} ?: 'Aradığınız sayfa taşınmış ya da hiç var olmamış olabilir.'">
+        Aradığınız sayfa taşınmış ya da hiç var olmamış olabilir.
+    </p>
+    <a class="button primary" th:href="@{/}" href="/">Ana sayfaya dön</a>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

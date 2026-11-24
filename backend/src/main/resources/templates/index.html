@@ -1,44 +1,9 @@
 <!DOCTYPE html>
 <html lang="tr" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Defne Poliklinik · Online Randevu</title>
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" th:href="@{/css/site.css}" href="/css/site.css">
-</head>
+<head th:replace="~{fragments/layout :: head('Defne Poliklinik · Online Randevu')}"></head>
 <body>
 
-<header class="site-header">
-    <div class="container site-header-inner">
-        <a class="logo" th:href="@{/}" href="/">
-            <span class="logo-icon">
-                <!--/* Tabler Icons "stethoscope" (MIT), React'teki logoyla aynı */-->
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M6 4h-1a2 2 0 0 0 -2 2v3.5a5.5 5.5 0 0 0 11 0v-3.5a2 2 0 0 0 -2 -2h-1"/>
-                    <path d="M8 15a6 6 0 1 0 12 0v-3"/>
-                    <path d="M11 3v2"/>
-                    <path d="M6 3v2"/>
-                    <circle cx="20" cy="10" r="2"/>
-                </svg>
-            </span>
-            <span class="logo-text">Defne Poliklinik</span>
-        </a>
-        <nav class="site-nav">
-            <a href="#bolumler">Bölümler</a>
-            <a href="#hekimler">Hekimler</a>
-            <a href="#iletisim">İletişim</a>
-        </nav>
-        <div class="header-actions">
-            <a class="button secondary" th:href="@{/login}" href="/login">Giriş yap</a>
-            <a class="button primary" th:href="@{/register}" href="/register">Kayıt ol</a>
-        </div>
-    </div>
-</header>
+<header th:replace="~{fragments/layout :: header}"></header>
 
 <main>
     <section class="hero">
@@ -110,13 +75,14 @@
             <div class="grid grid-4">
                 <!--/* th:block HTML'e çıkmaz; sadece dış döngü için kullanılır */-->
                 <th:block th:each="department : ${departments}">
-                    <article class="card doctor-card" th:each="doctor : ${department.doctors}">
+                    <a class="card doctor-card" th:each="doctor : ${department.doctors}"
+                       th:href="@{/hekimler/{id}(id=${doctor.id})}" href="/hekimler/2">
                         <span class="avatar" th:text="${doctor.initials}">MK</span>
                         <div>
                             <strong th:text="${doctor.displayName}">Doç. Dr. Mehmet Kaya</strong>
                             <span class="muted" th:text="${department.name}">Kardiyoloji</span>
                         </div>
-                    </article>
+                    </a>
                 </th:block>
             </div>
         </div>
@@ -154,14 +120,7 @@
     </section>
 </main>
 
-<footer class="site-footer">
-    <div class="container">
-        <span th:text="|© ${#temporals.year(#temporals.createToday())} Defne Poliklinik · Ders projesi örneğidir|">
-            © 2026 Defne Poliklinik · Ders projesi örneğidir
-        </span>
-        <span>Fotoğraflar: <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a></span>
-    </div>
-</footer>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
 
 </body>
 </html>

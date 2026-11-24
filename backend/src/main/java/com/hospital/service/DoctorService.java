@@ -1,12 +1,16 @@
 package com.hospital.service;
 
 import com.hospital.dto.DoctorDto;
+import com.hospital.dto.DoctorProfileDto;
+import com.hospital.entity.Doctor;
+import com.hospital.exception.NotFoundException;
 import com.hospital.repository.DoctorRatingSummary;
 import com.hospital.repository.DoctorRepository;
 import com.hospital.repository.ReviewRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -41,5 +45,15 @@ public class DoctorService {
                 })
                 .sorted(Comparator.comparing(DoctorDto::displayName))
                 .toList();
+    }
+
+    // Özgeçmiş sayfası. Listeler LAZY; transaction açıkken DTO'ya kopyalanır,
+    // her biri ilk okunduğunda kendi küçük sorgusuyla gelir.
+    @Transactional(readOnly = true)
+    public DoctorProfileDto getProfile(Long id) {
+        Doctor doctor = doctorRepository.findById(id)
+                .filter(d -> d.getUser().isEnabled()) // pasif hekimin sayfası da yokmuş gibi davranır
+                .orElseThrow(() -> NotFoundException.of("Hekim", id));
+        return DoctorProfileDto.from(doctor, LocalDate.now());
     }
 }

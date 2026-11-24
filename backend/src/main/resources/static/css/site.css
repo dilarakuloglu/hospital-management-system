@@ -287,6 +287,11 @@ a {
   gap: 12px;
 }
 
+/* Hekim kartı artık özgeçmiş sayfasına giden bir link */
+a.doctor-card:hover {
+  border-color: var(--color-primary);
+}
+
 .doctor-card strong {
   display: block;
   font-weight: 600;
@@ -368,6 +373,184 @@ a {
   text-decoration: underline;
 }
 
+/* Hekim özgeçmiş sayfası */
+.page {
+  padding-top: 24px;
+}
+
+.breadcrumb {
+  margin-bottom: 16px;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+.breadcrumb a:hover {
+  color: var(--color-primary);
+}
+
+.profile-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 16px;
+}
+
+.profile-card-text {
+  flex: 1;
+}
+
+.profile-card h1 {
+  margin: 0 0 4px;
+  font-size: 1.5rem;
+  letter-spacing: -0.01em;
+}
+
+.profile-card p {
+  margin: 0;
+}
+
+.avatar-large {
+  width: 64px;
+  height: 64px;
+  font-size: 1.2rem;
+}
+
+/* Solda özgeçmiş, sağda dar bilgi sütunu */
+.profile-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 16px;
+  align-items: start;
+}
+
+.profile-main,
+.profile-side {
+  display: grid;
+  gap: 16px;
+}
+
+.profile-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.profile-layout h2 {
+  margin: 0 0 12px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.profile-layout p {
+  margin: 0;
+}
+
+.biography {
+  line-height: 1.7;
+}
+
+/* Uzmanlık alanları: sade madde listesi, iki sütun */
+.two-column-list {
+  margin: 0;
+  padding-left: 18px;
+  columns: 2;
+  column-gap: 32px;
+  line-height: 1.9;
+}
+
+.plain-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  line-height: 1.7;
+}
+
+/* Eğitim ve deneyim: soldaki çizgi zaman çizelgesi gibi görünür */
+.timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline li {
+  padding: 0 0 14px 14px;
+  border-left: 2px solid var(--color-primary-light);
+}
+
+.timeline li:last-child {
+  padding-bottom: 0;
+}
+
+.timeline-years {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.timeline strong,
+.publication-list strong {
+  display: block;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.timeline .muted,
+.publication-list .muted {
+  font-size: 0.85rem;
+}
+
+.publication-list {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.publication-list li + li {
+  margin-top: 12px;
+}
+
+.working-days {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 12px;
+  margin: 0;
+}
+
+.working-days dd {
+  margin: 0;
+  text-align: right;
+}
+
+.small {
+  font-size: 0.8rem;
+}
+
+.disclaimer {
+  margin-top: 20px;
+}
+
+/* 404 sayfası */
+.not-found {
+  padding-top: 64px;
+  padding-bottom: 32px;
+  text-align: center;
+}
+
+.not-found-code {
+  margin: 0;
+  font-size: 3rem;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.not-found h1 {
+  margin: 0 0 8px;
+}
+
+.not-found .muted {
+  margin: 0 0 24px;
+}
+
 /* Tablet: 4'lü ızgara 2'ye iner, menü linkleri gizlenir */
 @media (max-width: 860px) {
   .grid-4,
@@ -379,7 +562,9 @@ a {
     display: none;
   }
 
-  .hero-inner {
+  .hero-inner,
+  .profile-layout,
+  .profile-pair {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -394,6 +579,24 @@ a {
 
   .logo-text {
     display: none;
+  }
+
+  /* Telefonda buton isim satırının altına iner ve tam genişlik olur */
+  .profile-card {
+    flex-wrap: wrap;
+  }
+
+  .profile-card-text {
+    flex-basis: calc(100% - 82px);
+  }
+
+  .profile-card .button {
+    width: 100%;
+    text-align: center;
+  }
+
+  .two-column-list {
+    columns: 1;
   }
 
   .hero {

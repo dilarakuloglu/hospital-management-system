@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${doctor.displayName} + ' · Defne Poliklinik')}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="container page">
+    <nav class="breadcrumb" aria-label="Konum">
+        <a th:href="@{/}" href="/">Ana sayfa</a> ›
+        <a th:href="@{/#hekimler}" href="/#hekimler">Hekimlerimiz</a> ›
+        <span th:text="${doctor.displayName}">Doç. Dr. Mehmet Kaya</span>
+    </nav>
+
+    <section class="card profile-card">
+        <span class="avatar avatar-large" th:text="${doctor.initials}">MK</span>
+        <div class="profile-card-text">
+            <h1 th:text="${doctor.displayName}">Doç. Dr. Mehmet Kaya</h1>
+            <p class="muted">
+                <span th:text="${doctor.departmentName}">Kardiyoloji</span>
+                <span th:if="${doctor.roomNumber != null}" th:text="| · Oda ${doctor.roomNumber}|"> · Oda 210</span>
+                <span th:if="${doctor.yearsOfExperience != null}"
+                      th:text="| · ${doctor.yearsOfExperience} yıllık deneyim|"> · 19 yıllık deneyim</span>
+            </p>
+        </div>
+        <!--/* React bu iki parametreyi okuyup bölümü ve hekimi seçili açar */-->
+        <a class="button primary"
+           th:href="@{${frontendUrl}(departmentId=${doctor.departmentId},doctorId=${doctor.id})}"
+           href="http://localhost:5173?departmentId=1&amp;doctorId=2">Randevu al</a>
+    </section>
+
+    <div class="profile-layout">
+        <div class="profile-main">
+            <section class="card" th:if="${doctor.biography != null}">
+                <h2>Hakkında</h2>
+                <p class="biography" th:text="${doctor.biography}">Girişimsel kardiyoloji alanında...</p>
+            </section>
+
+            <section class="card" th:unless="${doctor.expertiseAreas.isEmpty()}">
+                <h2>Uzmanlık alanları</h2>
+                <ul class="two-column-list">
+                    <li th:each="area : ${doctor.expertiseAreas}" th:text="${area}">Koroner arter hastalığı</li>
+                </ul>
+            </section>
+
+            <div class="profile-pair">
+                <section class="card" th:unless="${doctor.educations.isEmpty()}">
+                    <h2>Eğitim</h2>
+                    <ol class="timeline">
+                        <li th:each="item : ${doctor.educations}">
+                            <span class="timeline-years" th:text="${item.years}">2008 – 2012</span>
+                            <strong th:text="${item.title}">Kardiyoloji uzmanlığı</strong>
+                            <span class="muted" th:text="${item.institution}">Hacettepe Üniversitesi Tıp Fakültesi</span>
+                        </li>
+                    </ol>
+                </section>
+
+                <section class="card" th:unless="${doctor.experiences.isEmpty()}">
+                    <h2>Deneyim</h2>
+                    <ol class="timeline">
+                        <li th:each="item : ${doctor.experiences}">
+                            <span class="timeline-years" th:text="${item.years}">2019 – halen</span>
+                            <strong th:text="${item.title}">Kardiyoloji uzmanı</strong>
+                            <span class="muted" th:text="${item.institution}">Defne Poliklinik</span>
+                        </li>
+                    </ol>
+                </section>
+            </div>
+
+            <section class="card" th:unless="${doctor.publications.isEmpty()}">
+                <h2 th:text="|Yayınlar (${doctor.publications.size()})|">Yayınlar (4)</h2>
+                <ol class="publication-list">
+                    <li th:each="publication : ${doctor.publications}">
+                        <strong th:text="${publication.title}">Kalp yetmezliği hastalarında...</strong>
+                        <span class="muted"
+                              th:text="|${publication.authors} · ${publication.journal} · ${publication.year}|">
+                            Kaya M., Yılmaz A. · Türk Kardiyoloji Derneği Arşivi · 2021
+                        </span>
+                    </li>
+                </ol>
+            </section>
+        </div>
+
+        <aside class="profile-side">
+            <section class="card">
+                <h2>Çalışma günleri</h2>
+                <dl class="working-days" th:unless="${doctor.workingDays.isEmpty()}">
+                    <th:block th:each="workingDay : ${doctor.workingDays}">
+                        <dt th:text="${workingDay.day}">Salı</dt>
+                        <dd th:text="${workingDay.hours}">13:00 – 17:00</dd>
+                    </th:block>
+                </dl>
+                <p class="muted" th:if="${doctor.workingDays.isEmpty()}">Çalışma takvimi henüz girilmedi.</p>
+            </section>
+
+            <section class="card" th:unless="${doctor.memberships.isEmpty()}">
+                <h2>Üyelikler</h2>
+                <ul class="plain-list">
+                    <li th:each="membership : ${doctor.memberships}" th:text="${membership}">Türk Kardiyoloji Derneği</li>
+                </ul>
+            </section>
+
+            <section class="card" th:unless="${doctor.languages.isEmpty()}">
+                <h2>Diller</h2>
+                <p th:text="${#strings.listJoin(doctor.languages, ', ')}">Türkçe, İngilizce</p>
+            </section>
+        </aside>
+    </div>
+
+    <p class="muted small disclaimer">
+        Bu sayfadaki hekimler ve yayınlar ders projesi için oluşturulmuş hayalî örneklerdir.
+    </p>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>
