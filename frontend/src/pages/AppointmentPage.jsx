@@ -9,6 +9,12 @@ import { longDate, nextDays, toIsoDate } from '../utils/date'
 
 const MAX_WEEK_OFFSET = 4 // 5 hafta ≈ 30 gün ileriye kadar randevu
 
+// Adresteki sayı parametresini okur: "?doctorId=2" → 2. Yoksa ya da geçersizse null
+function readIdParam(name) {
+  const value = Number(new URLSearchParams(window.location.search).get(name))
+  return Number.isInteger(value) && value > 0 ? value : null
+}
+
 // "Randevu al" ekranı. Kullanıcının seçimlerini state'te tutar ve
 // her seçime göre bir sonraki adımın verisini hesaplar.
 function AppointmentPage() {
@@ -26,8 +32,10 @@ function AppointmentPage() {
   }, [])
 
   // State: kullanıcının seçimleri
-  const [departmentId, setDepartmentId] = useState(null)
-  const [doctorId, setDoctorId] = useState(null)
+  // Hekim sayfasından gelindiyse (?departmentId=1&doctorId=2) bölüm ve hekim seçili başlar.
+  // useState'e fonksiyon verince sadece ilk çizimde çalışır, sonraki çizimlerde tekrar okunmaz.
+  const [departmentId, setDepartmentId] = useState(() => readIdParam('departmentId'))
+  const [doctorId, setDoctorId] = useState(() => readIdParam('doctorId'))
   const [weekOffset, setWeekOffset] = useState(0)
   const [date, setDate] = useState(null) // "2026-12-07"
   const [time, setTime] = useState(null) // "09:40"
@@ -38,7 +46,7 @@ function AppointmentPage() {
 
   // Seçilen bölümün hekimleri (backend'den)
   const [doctors, setDoctors] = useState([])
-  const [doctorsLoading, setDoctorsLoading] = useState(false)
+  const [doctorsLoading, setDoctorsLoading] = useState(departmentId !== null) // bölüm hazır geldiyse hemen yüklenir
   const [doctorsError, setDoctorsError] = useState(null)
 
   // departmentId her değiştiğinde yeniden çalışır
@@ -65,7 +73,7 @@ function AppointmentPage() {
 
   // Seçilen hekimin şeritteki 7 günü ve saatleri (backend'den)
   const [availability, setAvailability] = useState([])
-  const [availabilityLoading, setAvailabilityLoading] = useState(false)
+  const [availabilityLoading, setAvailabilityLoading] = useState(doctorId !== null)
   const [availabilityError, setAvailabilityError] = useState(null)
   const [refreshKey, setRefreshKey] = useState(0) // artırınca takvim yeniden istenir
 
