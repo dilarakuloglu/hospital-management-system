@@ -3,8 +3,10 @@ package com.hospital.config;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hospital.entity.*;
+import com.hospital.entity.enums.AppointmentStatus;
 import com.hospital.entity.enums.Gender;
 import com.hospital.entity.enums.Role;
+import com.hospital.repository.AppointmentRepository;
 import com.hospital.repository.DepartmentRepository;
 import com.hospital.repository.DoctorRepository;
 import com.hospital.repository.PatientRepository;
@@ -23,8 +25,12 @@ import java.io.UncheckedIOException;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 // Uygulama her açıldığında örnek verideki eksikleri ekler; var olan kayıtlara dokunmaz.
 // Böylece listeye yeni bölüm/hekim eklenince veritabanını silmeye gerek kalmaz.
@@ -43,16 +49,19 @@ public class DataInitializer implements CommandLineRunner {
     private final DepartmentRepository departmentRepository;
     private final DoctorRepository doctorRepository;
     private final PatientRepository patientRepository;
+    private final AppointmentRepository appointmentRepository;
     private final PasswordEncoder passwordEncoder;
     private final ObjectMapper objectMapper;
 
     public DataInitializer(UserRepository userRepository, DepartmentRepository departmentRepository,
                            DoctorRepository doctorRepository, PatientRepository patientRepository,
+                           AppointmentRepository appointmentRepository,
                            PasswordEncoder passwordEncoder, ObjectMapper objectMapper) {
         this.userRepository = userRepository;
         this.departmentRepository = departmentRepository;
         this.doctorRepository = doctorRepository;
         this.patientRepository = patientRepository;
+        this.appointmentRepository = appointmentRepository;
         this.passwordEncoder = passwordEncoder;
         this.objectMapper = objectMapper;
     }
@@ -121,11 +130,26 @@ public class DataInitializer implements CommandLineRunner {
         createDoctorIfMissing("hakan.sen@hastane.test", "Hakan", "Şen", "Doç. Dr.", "512", kadinDogum)
                 .ifPresent(d -> addSchedule(d, List.of(DayOfWeek.MONDAY, DayOfWeek.THURSDAY), "13:00", "17:00", 20));
 
+        // Örnek muayeneler yeni hastalarla birlikte bir kez eklenir (bkz. adım 6)
+        boolean firstVisitSeed = !userRepository.existsByEmail("hasta3@hastane.test");
+
         // 4) Hastalar
         createPatientIfMissing("hasta1@hastane.test", "Deniz", "Arslan", "10000000146",
                 LocalDate.of(1995, 4, 12), Gender.FEMALE, "A Rh+", "05551112233");
         createPatientIfMissing("hasta2@hastane.test", "Emre", "Koç", "10000000210",
                 LocalDate.of(1988, 9, 3), Gender.MALE, "0 Rh-", "05554445566");
+        createPatientIfMissing("hasta3@hastane.test", "Selma", "Yurt", "10000000382",
+                LocalDate.of(1968, 3, 21), Gender.FEMALE, "A Rh+", "05321234501");
+        createPatientIfMissing("hasta4@hastane.test", "Ahmet", "Er", "10000000450",
+                LocalDate.of(1963, 11, 2), Gender.MALE, "B Rh+", "05321234502");
+        createPatientIfMissing("hasta5@hastane.test", "Merve", "Tunç", "10000000528",
+                LocalDate.of(1999, 7, 15), Gender.FEMALE, "0 Rh+", "05321234503");
+        createPatientIfMissing("hasta6@hastane.test", "Kemal", "Arı", "10000000696",
+                LocalDate.of(1975, 1, 28), Gender.MALE, "A Rh-", "05321234504");
+        createPatientIfMissing("hasta7@hastane.test", "Fatma", "Bulut", "10000000764",
+                LocalDate.of(1957, 5, 9), Gender.FEMALE, "AB Rh+", "05321234505");
+        createPatientIfMissing("hasta8@hastane.test", "Oğuz", "Kara", "10000000832",
+                LocalDate.of(1992, 10, 30), Gender.MALE, "0 Rh+", "05321234506");
 
         long added = userRepository.count() - usersBefore;
         if (added > 0) {
@@ -135,11 +159,96 @@ public class DataInitializer implements CommandLineRunner {
 
         // 5) Hekim özgeçmişleri (JSON dosyasından)
         loadDoctorProfiles();
+
+        // 6) Örnek muayeneler: hekim ekranları boş görünmesin diye
+        if (firstVisitSeed) {
+            loadSampleVisits();
+        }
+    }
+
+    // Tarihler JSON'da sabit yazılmaz; uygulamanın ilk açıldığı güne göre hesaplanır
+    private void loadSampleVisits() {
+        SampleVisitSeed seed = readJson("seed/sample-visits.json", new TypeReference<>() {
+        });
+        Doctor doctor = doctorRepository.findByUserEmail(seed.doctorEmail()).orElse(null);
+        if (doctor == null || doctor.getSchedules().isEmpty()) {
+            return; // çalışma günü yoksa tarih hesaplanamaz
+        }
+        Set<DayOfWeek> workingDays = doctor.getSchedules().stream()
+                .map(DoctorSchedule::getDayOfWeek)
+                .collect(Collectors.toSet());
+        Map<String, Patient> patients = new HashMap<>();
+
+        int added = 0;
+        for (SampleVisitSeed.Visit visit : seed.visits()) {
+            LocalDate date = workingDay(LocalDate.now(), workingDays, visit.day());
+            // O saati daha önce elle alınmış bir randevu varsa örnek randevu eklenmez
+            if (appointmentRepository.existsByDoctorIdAndDateAndTimeAndStatus(
+                    doctor.getId(), date, visit.time(), AppointmentStatus.ACTIVE)) {
+                continue;
+            }
+            Patient patient = patients.computeIfAbsent(visit.patientEmail(),
+                    email -> patientRepository.findByUserEmail(email).orElseThrow());
+            appointmentRepository.save(sampleAppointment(doctor, patient, date, visit));
+            added++;
+        }
+        log.info("Örnek veri: {} hekimine {} randevu eklendi", doctor.getDisplayName(), added);
+    }
+
+    // offset 0: bugün ya da sonraki ilk çalışma günü; 1, 2...: ondan sonrakiler; -1, -2...: bugünden öncekiler
+    private LocalDate workingDay(LocalDate today, Set<DayOfWeek> workingDays, int offset) {
+        LocalDate date = today;
+        if (offset >= 0) {
+            int found = -1;
+            while (true) {
+                if (workingDays.contains(date.getDayOfWeek()) && ++found == offset) {
+                    return date;
+                }
+                date = date.plusDays(1);
+            }
+        }
+        int found = 0;
+        while (true) {
+            date = date.minusDays(1);
+            if (workingDays.contains(date.getDayOfWeek()) && --found == offset) {
+                return date;
+            }
+        }
+    }
+
+    // Randevu, muayene kaydı ve değerlendirme birlikte oluşturulur; cascade sayesinde tek save() yeter
+    private Appointment sampleAppointment(Doctor doctor, Patient patient, LocalDate date,
+                                          SampleVisitSeed.Visit visit) {
+        Appointment appointment = new Appointment();
+        appointment.setDoctor(doctor);
+        appointment.setPatient(patient);
+        appointment.setDate(date);
+        appointment.setTime(visit.time());
+        appointment.setComplaint(visit.complaint());
+        appointment.setStatus(visit.status());
+
+        if (visit.record() != null) {
+            MedicalRecord record = new MedicalRecord();
+            record.setAppointment(appointment);
+            record.setDiagnosis(visit.record().diagnosis());
+            record.setFindings(visit.record().findings());
+            record.setTreatment(visit.record().treatment());
+            appointment.setMedicalRecord(record);
+        }
+        if (visit.review() != null) {
+            Review review = new Review();
+            review.setAppointment(appointment);
+            review.setRating(visit.review().rating());
+            review.setComment(visit.review().comment());
+            appointment.setReview(review);
+        }
+        return appointment;
     }
 
     // Özgeçmişi henüz boş olan hekimlere JSON'daki bilgileri yükler
     private void loadDoctorProfiles() {
-        List<DoctorProfileSeed> profiles = readProfilesJson();
+        List<DoctorProfileSeed> profiles = readJson("seed/doctor-profiles.json", new TypeReference<>() {
+        });
         int loaded = 0;
         for (DoctorProfileSeed profile : profiles) {
             Doctor doctor = doctorRepository.findByUserEmail(profile.email()).orElse(null);
@@ -154,14 +263,13 @@ public class DataInitializer implements CommandLineRunner {
         }
     }
 
-    private List<DoctorProfileSeed> readProfilesJson() {
-        // src/main/resources altındaki dosyalar "classpath"tedir
-        try (InputStream in = new ClassPathResource("seed/doctor-profiles.json").getInputStream()) {
-            // TypeReference: "List<DoctorProfileSeed>" tipini Jackson'a çalışma anında söylemenin yolu
-            return objectMapper.readValue(in, new TypeReference<>() {
-            });
+    // src/main/resources altındaki dosyalar "classpath"tedir.
+    // TypeReference: "List<DoctorProfileSeed>" gibi bir tipi Jackson'a çalışma anında söylemenin yolu
+    private <T> T readJson(String path, TypeReference<T> type) {
+        try (InputStream in = new ClassPathResource(path).getInputStream()) {
+            return objectMapper.readValue(in, type);
         } catch (IOException e) {
-            throw new UncheckedIOException("seed/doctor-profiles.json okunamadı", e);
+            throw new UncheckedIOException(path + " okunamadı", e);
         }
     }
 

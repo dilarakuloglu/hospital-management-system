@@ -37,7 +37,7 @@ public class Patient {
     @Column(length = 10)
     private Gender gender;
 
-    @Column(name = "blood_type", length = 5)
+    @Column(name = "blood_type", length = 6) // en uzun değer: "AB Rh+"
     private String bloodType;
 
     @Column(length = 20)
