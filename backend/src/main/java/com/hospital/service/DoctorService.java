@@ -19,12 +19,20 @@ import java.util.stream.Collectors;
 @Service
 public class DoctorService {
 
+    // Giriş sistemi gelene kadar hekim ekranları bu hekim adına çalışır
+    private static final String TEMP_DOCTOR_EMAIL = "mehmet.kaya@hastane.test";
+
     private final DoctorRepository doctorRepository;
     private final ReviewRepository reviewRepository;
 
     public DoctorService(DoctorRepository doctorRepository, ReviewRepository reviewRepository) {
         this.doctorRepository = doctorRepository;
         this.reviewRepository = reviewRepository;
+    }
+
+    public Doctor currentDoctor() {
+        return doctorRepository.findByUserEmail(TEMP_DOCTOR_EMAIL)
+                .orElseThrow(() -> new NotFoundException("Hekim bulunamadı"));
     }
 
     // Bölümdeki aktif hekimler, puan bilgileriyle birlikte

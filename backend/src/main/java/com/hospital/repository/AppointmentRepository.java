@@ -16,9 +16,10 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
     @EntityGraph(attributePaths = {"doctor", "doctor.user", "doctor.department", "medicalRecord", "review"})
     List<Appointment> findByPatientIdOrderByDateDescTimeDesc(Long patientId);
 
-    /** Hekimin belirli bir gündeki randevu listesi. */
+    // Hekimin günlük listesi: iptal edilenler hariç, saate göre sıralı
     @EntityGraph(attributePaths = {"patient", "patient.user", "medicalRecord"})
-    List<Appointment> findByDoctorIdAndDateOrderByTimeAsc(Long doctorId, LocalDate date);
+    List<Appointment> findByDoctorIdAndDateAndStatusNotOrderByTimeAsc(Long doctorId, LocalDate date,
+                                                                     AppointmentStatus status);
 
     /** Boş saat hesabı için: o gün dolu olan (iptal edilmemiş) randevular. */
     List<Appointment> findByDoctorIdAndDateAndStatusIn(Long doctorId, LocalDate date,
