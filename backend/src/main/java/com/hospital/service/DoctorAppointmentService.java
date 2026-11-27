@@ -1,15 +1,22 @@
 package com.hospital.service;
 
 import com.hospital.dto.DoctorAppointmentDto;
+import com.hospital.dto.ExaminationDto;
+import com.hospital.dto.MedicalRecordRequest;
+import com.hospital.entity.Appointment;
+import com.hospital.entity.MedicalRecord;
 import com.hospital.entity.enums.AppointmentStatus;
+import com.hospital.exception.BusinessException;
+import com.hospital.exception.NotFoundException;
 import com.hospital.repository.AppointmentRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
-// Hekim ekranlarının iş kuralları: günlük liste (sonra muayene kaydı ve "gelmedi")
+// Hekim ekranlarının iş kuralları: günlük liste, muayene kaydı ve "gelmedi"
 @Service
 public class DoctorAppointmentService {
 
@@ -31,5 +38,68 @@ public class DoctorAppointmentService {
                 .stream()
                 .map(appointment -> DoctorAppointmentDto.from(appointment, today))
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public ExaminationDto getExamination(Long appointmentId) {
+        return ExaminationDto.from(findOwnAppointment(appointmentId), LocalDate.now());
+    }
+
+    // Kayıt yoksa oluşturulur, varsa güncellenir (hekim sonradan düzeltebilir)
+    @Transactional
+    public ExaminationDto saveRecord(Long appointmentId, MedicalRecordRequest request) {
+        Appointment appointment = findOwnAppointment(appointmentId);
+        LocalDate today = LocalDate.now();
+
+        if (appointment.getStatus() == AppointmentStatus.CANCELLED
+                || appointment.getStatus() == AppointmentStatus.NO_SHOW) {
+            throw new BusinessException("İptal edilen ya da gelinmeyen randevuya muayene kaydı girilemez");
+        }
+        // Hasta erken gelebilir diye saate değil güne bakılır
+        if (appointment.getDate().isAfter(today)) {
+            throw new BusinessException("Günü gelmemiş randevuya muayene kaydı girilemez");
+        }
+
+        MedicalRecord record = appointment.getMedicalRecord();
+        if (record == null) {
+            record = new MedicalRecord();
+            record.setAppointment(appointment);
+            appointment.setMedicalRecord(record); // cascade: transaction sonunda kaydedilir
+        }
+        record.setDiagnosis(request.diagnosis().trim());
+        record.setFindings(blankToNull(request.findings()));
+        record.setTreatment(blankToNull(request.treatment()));
+        appointment.setStatus(AppointmentStatus.COMPLETED);
+
+        return ExaminationDto.from(appointment, today);
+    }
+
+    @Transactional
+    public void markNoShow(Long appointmentId) {
+        Appointment appointment = findOwnAppointment(appointmentId);
+
+        if (appointment.getStatus() != AppointmentStatus.ACTIVE) {
+            throw new BusinessException("Sadece bekleyen randevular \"gelmedi\" olarak işaretlenebilir");
+        }
+        // Saati gelmeden "gelmedi" denemez
+        LocalDateTime start = LocalDateTime.of(appointment.getDate(), appointment.getTime());
+        if (start.isAfter(LocalDateTime.now())) {
+            throw new BusinessException("Randevu saati gelmeden \"gelmedi\" olarak işaretlenemez");
+        }
+        appointment.setStatus(AppointmentStatus.NO_SHOW);
+    }
+
+    // Başka hekimin randevusu "yok" sayılır, varlığı bile belli edilmez
+    private Appointment findOwnAppointment(Long appointmentId) {
+        Appointment appointment = appointmentRepository.findById(appointmentId)
+                .orElseThrow(() -> NotFoundException.of("Randevu", appointmentId));
+        if (!appointment.getDoctor().getId().equals(doctorService.currentDoctor().getId())) {
+            throw NotFoundException.of("Randevu", appointmentId);
+        }
+        return appointment;
+    }
+
+    private String blankToNull(String text) {
+        return text == null || text.isBlank() ? null : text.trim();
     }
 }
