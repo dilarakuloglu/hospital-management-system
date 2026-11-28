@@ -652,6 +652,118 @@ button.danger:hover:not(:disabled) {
   margin-top: 12px;
 }
 
+/* Hekim: günlük liste */
+.day-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.day-nav-title {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.day-nav button.secondary {
+  min-width: 36px;
+  padding: 6px 10px;
+}
+
+.patient-list {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+.patient-row {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) 96px auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+}
+
+.patient-row + .patient-row {
+  border-top: 1px solid var(--color-border);
+}
+
+.patient-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+/* Durum etiket kutusu değil, renkli düz yazı */
+.status-text {
+  font-size: 0.85rem;
+}
+
+.status-active {
+  color: var(--color-muted);
+}
+
+.status-completed {
+  color: var(--color-primary-dark);
+}
+
+.status-no_show {
+  color: #991b1b;
+}
+
+/* Hekim: muayene kaydı formu */
+.exam-patient {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.exam-patient h3 {
+  margin: 0 0 2px;
+}
+
+.exam-when {
+  text-align: right;
+}
+
+.exam-complaint {
+  margin: 12px 0 4px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.exam-form label {
+  display: block;
+  margin: 14px 0 6px;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.exam-form input {
+  width: 100%;
+  font: inherit;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+}
+
+.exam-form input[aria-invalid='true'] {
+  border-color: #dc2626;
+}
+
+.field-error {
+  margin-top: 4px;
+  color: #991b1b;
+  font-size: 0.85rem;
+}
+
+.exam-form .actions {
+  gap: 8px;
+  margin-top: 18px;
+}
+
 /* Dar ekranlar (telefon) */
 @media (max-width: 760px) {
   .app-header-inner {
@@ -696,6 +808,27 @@ button.danger:hover:not(:disabled) {
     align-items: center;
     width: 100%;
     justify-content: flex-end;
+  }
+
+  .patient-row {
+    grid-template-columns: 44px minmax(0, 1fr) auto; /* işlemler alt satıra iner */
+  }
+
+  .patient-actions {
+    grid-column: 2 / -1;
+    justify-content: flex-start;
+  }
+
+  .exam-patient {
+    flex-direction: column;
+  }
+
+  .exam-when {
+    text-align: left;
+  }
+
+  .patient-actions:empty {
+    display: none;
   }
 
   .info-grid {

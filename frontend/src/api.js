@@ -55,3 +55,27 @@ export function updateProfile(profile) {
     body: JSON.stringify(profile),
   })
 }
+
+// Hekim ekranları
+
+// date "2026-12-08" biçiminde
+export function getDoctorDay(date) {
+  return request(`/api/doctor/appointments?date=${date}`)
+}
+
+export function markNoShow(id) {
+  return request(`/api/doctor/appointments/${id}/no-show`, { method: 'PATCH' })
+}
+
+export function getExamination(id) {
+  return request(`/api/doctor/appointments/${id}/record`)
+}
+
+// record: { diagnosis, findings, treatment }
+export function saveExamination(id, record) {
+  return request(`/api/doctor/appointments/${id}/record`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(record),
+  })
+}

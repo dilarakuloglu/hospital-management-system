@@ -34,3 +34,15 @@ export function longDate(date) {
 export function fullDate(date) {
   return date.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })
 }
+
+// "8 Aralık 2026 Salı" gibi
+export function fullDateWithDay(date) {
+  return date.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' })
+}
+
+// Verilen günden `days` gün sonrası (eksi değer: önce)
+export function addDays(date, days) {
+  const d = new Date(date)
+  d.setDate(d.getDate() + days)
+  return d
+}

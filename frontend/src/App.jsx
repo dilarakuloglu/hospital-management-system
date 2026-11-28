@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import StethoscopeIcon from './components/StethoscopeIcon'
 import AppointmentPage from './pages/AppointmentPage'
+import DoctorDayPage from './pages/DoctorDayPage'
 import MyAppointmentsPage from './pages/MyAppointmentsPage'
 import ProfilePage from './pages/ProfilePage'
 
@@ -8,8 +9,16 @@ import ProfilePage from './pages/ProfilePage'
 // yayında React ve ana sayfa aynı sunucuda olacağı için "/" yeterli
 const HOME_URL = import.meta.env.VITE_HOME_URL ?? '/'
 
-// Uygulamanın ana bileşeni: üst menü + aktif sayfa
+// Giriş sistemi gelene kadar hangi ekranların açılacağı adresten anlaşılır:
+// localhost:5173 → hasta, localhost:5173/?rol=hekim → hekim
+const IS_DOCTOR = new URLSearchParams(window.location.search).get('rol') === 'hekim'
+
 function App() {
+  return IS_DOCTOR ? <DoctorApp /> : <PatientApp />
+}
+
+// Hasta ekranları (giriş gelene kadar Deniz Arslan adına)
+function PatientApp() {
   const [page, setPage] = useState('book') // 'book' | 'mine' | 'profile'
 
   return (
@@ -31,6 +40,23 @@ function App() {
         {page === 'mine' && <MyAppointmentsPage onBookClick={() => setPage('book')} />}
         {page === 'profile' && <ProfilePage />}
       </main>
+    </div>
+  )
+}
+
+// Hekim ekranları (giriş gelene kadar Mehmet Kaya adına)
+function DoctorApp() {
+  const [page, setPage] = useState('day') // 'day'
+
+  return (
+    <div className="app">
+      <AppHeader avatar="MK" userName="Doç. Dr. Mehmet Kaya">
+        <NavButton active={page === 'day'} onClick={() => setPage('day')}>
+          Randevularım
+        </NavButton>
+      </AppHeader>
+
+      <main className="container app-main">{page === 'day' && <DoctorDayPage />}</main>
     </div>
   )
 }
