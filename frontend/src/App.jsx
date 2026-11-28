@@ -14,33 +14,17 @@ function App() {
 
   return (
     <div className="app">
-      <header className="app-header">
-        <div className="container app-header-inner">
-          <h1 className="logo">
-            <a className="logo-link" href={HOME_URL}>
-              <span className="logo-icon">
-                <StethoscopeIcon />
-              </span>
-              <span className="logo-text">Defne Poliklinik</span>
-            </a>
-          </h1>
-          <nav className="app-nav">
-            <NavButton active={page === 'book'} onClick={() => setPage('book')}>
-              Randevu al
-            </NavButton>
-            <NavButton active={page === 'mine'} onClick={() => setPage('mine')}>
-              Randevularım
-            </NavButton>
-            <NavButton active={page === 'profile'} onClick={() => setPage('profile')}>
-              Profilim
-            </NavButton>
-          </nav>
-          {/* Giriş sistemi gelene kadar hasta sabit */}
-          <span className="avatar avatar-small" title="Deniz Arslan">
-            DA
-          </span>
-        </div>
-      </header>
+      <AppHeader avatar="DA" userName="Deniz Arslan">
+        <NavButton active={page === 'book'} onClick={() => setPage('book')}>
+          Randevu al
+        </NavButton>
+        <NavButton active={page === 'mine'} onClick={() => setPage('mine')}>
+          Randevularım
+        </NavButton>
+        <NavButton active={page === 'profile'} onClick={() => setPage('profile')}>
+          Profilim
+        </NavButton>
+      </AppHeader>
 
       <main className="container app-main">
         {page === 'book' && <AppointmentPage />}
@@ -48,6 +32,28 @@ function App() {
         {page === 'profile' && <ProfilePage />}
       </main>
     </div>
+  )
+}
+
+// Üst çubuk: logo, menü (children) ve kullanıcının baş harfleri
+function AppHeader({ avatar, userName, children }) {
+  return (
+    <header className="app-header">
+      <div className="container app-header-inner">
+        <h1 className="logo">
+          <a className="logo-link" href={HOME_URL}>
+            <span className="logo-icon">
+              <StethoscopeIcon />
+            </span>
+            <span className="logo-text">Defne Poliklinik</span>
+          </a>
+        </h1>
+        <nav className="app-nav">{children}</nav>
+        <span className="avatar avatar-small" title={userName}>
+          {avatar}
+        </span>
+      </div>
+    </header>
   )
 }
 
