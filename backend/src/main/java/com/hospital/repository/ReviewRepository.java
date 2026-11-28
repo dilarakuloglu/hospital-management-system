@@ -10,8 +10,9 @@ import java.util.List;
 
 public interface ReviewRepository extends JpaRepository<Review, Long> {
 
+    // Değerlendirmelerim: muayene tarihi en yeni olan önce
     @EntityGraph(attributePaths = {"appointment", "appointment.patient", "appointment.patient.user"})
-    List<Review> findByAppointmentDoctorIdOrderByCreatedAtDesc(Long doctorId);
+    List<Review> findByAppointmentDoctorIdOrderByAppointmentDateDescAppointmentTimeDesc(Long doctorId);
 
     /** Hekimin ortalama puanı (hiç yorum yoksa null döner). */
     @Query("SELECT AVG(r.rating) FROM Review r WHERE r.appointment.doctor.id = :doctorId")
