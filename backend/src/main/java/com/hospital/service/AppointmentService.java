@@ -3,6 +3,7 @@ package com.hospital.service;
 import com.hospital.dto.AppointmentConfirmationDto;
 import com.hospital.dto.CreateAppointmentRequest;
 import com.hospital.dto.DayAvailabilityDto;
+import com.hospital.dto.MedicalRecordDto;
 import com.hospital.dto.MyAppointmentsDto;
 import com.hospital.entity.Appointment;
 import com.hospital.entity.Doctor;
@@ -90,13 +91,8 @@ public class AppointmentService {
 
     @Transactional
     public void cancel(Long appointmentId) {
-        Appointment appointment = appointmentRepository.findById(appointmentId)
-                .orElseThrow(() -> NotFoundException.of("Randevu", appointmentId));
+        Appointment appointment = findOwnAppointment(appointmentId);
 
-        // Başkasının randevusu "yok" sayılır, varlığı bile belli edilmez
-        if (!appointment.getPatient().getId().equals(patientService.currentPatient().getId())) {
-            throw NotFoundException.of("Randevu", appointmentId);
-        }
         if (appointment.getStatus() != AppointmentStatus.ACTIVE) {
             throw new BusinessException("Sadece aktif randevular iptal edilebilir");
         }
@@ -105,6 +101,26 @@ public class AppointmentService {
         }
 
         appointment.setStatus(AppointmentStatus.CANCELLED); // save gerekmez, transaction sonunda kaydedilir
+    }
+
+    // Hasta sadece kendi muayene sonucunu görebilir
+    @Transactional(readOnly = true)
+    public MedicalRecordDto getRecord(Long appointmentId) {
+        Appointment appointment = findOwnAppointment(appointmentId);
+        if (appointment.getMedicalRecord() == null) {
+            throw new NotFoundException("Bu randevu için muayene sonucu henüz girilmedi");
+        }
+        return MedicalRecordDto.from(appointment.getMedicalRecord());
+    }
+
+    // Başkasının randevusu "yok" sayılır, varlığı bile belli edilmez
+    private Appointment findOwnAppointment(Long appointmentId) {
+        Appointment appointment = appointmentRepository.findById(appointmentId)
+                .orElseThrow(() -> NotFoundException.of("Randevu", appointmentId));
+        if (!appointment.getPatient().getId().equals(patientService.currentPatient().getId())) {
+            throw NotFoundException.of("Randevu", appointmentId);
+        }
+        return appointment;
     }
 
     private boolean isUpcoming(Appointment appointment, LocalDateTime now) {

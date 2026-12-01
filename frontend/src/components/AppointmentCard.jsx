@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { dayName, monthName } from '../utils/date'
+import RecordPanel from './RecordPanel'
 
 const STATUS_LABELS = {
   ACTIVE: 'Aktif',
@@ -8,9 +9,10 @@ const STATUS_LABELS = {
   NO_SHOW: 'Gelmedi',
 }
 
-// Randevularım ekranındaki tek bir randevu. İptal sorusu kartın içinde sorulur.
+// Randevularım ekranındaki tek bir randevu. İptal sorusu ve muayene sonucu kartın içinde açılır.
 function AppointmentCard({ appointment, onCancel, cancelling }) {
   const [confirming, setConfirming] = useState(false)
+  const [showRecord, setShowRecord] = useState(false)
   const date = new Date(appointment.date + 'T00:00')
 
   const classes = ['appointment-card']
@@ -57,6 +59,11 @@ function AppointmentCard({ appointment, onCancel, cancelling }) {
                 İptal et
               </button>
             )}
+            {appointment.hasRecord && (
+              <button type="button" className="secondary" onClick={() => setShowRecord((open) => !open)}>
+                {showRecord ? 'Sonucu gizle' : 'Muayene sonucu'}
+              </button>
+            )}
             {appointment.status === 'ACTIVE' && !appointment.cancellable && (
               <>
                 <button type="button" className="secondary" disabled>
@@ -68,6 +75,8 @@ function AppointmentCard({ appointment, onCancel, cancelling }) {
           </>
         )}
       </div>
+
+      {showRecord && <RecordPanel appointmentId={appointment.id} />}
     </div>
   )
 }

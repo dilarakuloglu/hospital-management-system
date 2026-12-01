@@ -56,7 +56,9 @@ function DoctorApp() {
         </NavButton>
       </AppHeader>
 
-      <main className="container app-main">{page === 'day' && <DoctorDayPage />}</main>
+      <main className="container app-main">
+        {page === 'day' && <DoctorDayPage />}
+      </main>
     </div>
   )
 }

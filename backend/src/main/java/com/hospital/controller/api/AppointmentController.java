@@ -2,6 +2,7 @@ package com.hospital.controller.api;
 
 import com.hospital.dto.AppointmentConfirmationDto;
 import com.hospital.dto.CreateAppointmentRequest;
+import com.hospital.dto.MedicalRecordDto;
 import com.hospital.dto.MyAppointmentsDto;
 import com.hospital.service.AppointmentService;
 import jakarta.validation.Valid;
@@ -40,5 +41,10 @@ public class AppointmentController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void cancel(@PathVariable Long id) {
         appointmentService.cancel(id);
+    }
+
+    @GetMapping("/{id}/record")
+    public MedicalRecordDto getRecord(@PathVariable Long id) {
+        return appointmentService.getRecord(id);
     }
 }

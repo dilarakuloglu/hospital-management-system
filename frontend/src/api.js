@@ -79,3 +79,8 @@ export function saveExamination(id, record) {
     body: JSON.stringify(record),
   })
 }
+
+// Hastanın kendi muayene sonucu
+export function getMyRecord(appointmentId) {
+  return request(`/api/appointments/${appointmentId}/record`)
+}
