@@ -5,7 +5,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-// Tablo 11 - doctor_educations: hekimin aldığı eğitimler (tıp fakültesi, uzmanlık, doçentlik...)
+// Tablo 10 - doctor_educations: hekimin aldığı eğitimler (tıp fakültesi, uzmanlık, doçentlik...)
 @Entity
 @Table(name = "doctor_educations")
 @Getter

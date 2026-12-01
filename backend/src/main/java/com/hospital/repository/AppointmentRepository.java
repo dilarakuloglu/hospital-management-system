@@ -13,7 +13,7 @@ import java.util.List;
 public interface AppointmentRepository extends JpaRepository<Appointment, Long> {
 
     /** Hastanın tüm randevuları (en yeni önce). */
-    @EntityGraph(attributePaths = {"doctor", "doctor.user", "doctor.department", "medicalRecord", "review"})
+    @EntityGraph(attributePaths = {"doctor", "doctor.user", "doctor.department", "medicalRecord"})
     List<Appointment> findByPatientIdOrderByDateDescTimeDesc(Long patientId);
 
     // Hekimin günlük listesi: iptal edilenler hariç, saate göre sıralı

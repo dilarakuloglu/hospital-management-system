@@ -18,12 +18,7 @@ function DoctorPicker({ doctors, selectedId, onSelect }) {
           <span className="avatar">{initials(doc.displayName)}</span>
           <span className="doctor-info">
             <span className="doctor-name">{doc.displayName}</span>
-            <span className="muted small">
-              {doc.averageRating != null
-                ? `★ ${doc.averageRating.toFixed(1)} (${doc.reviewCount} değerlendirme)`
-                : 'Henüz değerlendirme yok'}
-              {' · '}Oda {doc.roomNumber}
-            </span>
+            <span className="muted small">Oda {doc.roomNumber}</span>
           </span>
         </button>
       ))}

@@ -1,38 +1,30 @@
 package com.hospital.service;
 
 import com.hospital.dto.DoctorAppointmentDto;
-import com.hospital.dto.DoctorReviewsDto;
 import com.hospital.dto.ExaminationDto;
 import com.hospital.dto.MedicalRecordRequest;
 import com.hospital.entity.Appointment;
 import com.hospital.entity.MedicalRecord;
-import com.hospital.entity.Review;
 import com.hospital.entity.enums.AppointmentStatus;
 import com.hospital.exception.BusinessException;
 import com.hospital.exception.NotFoundException;
 import com.hospital.repository.AppointmentRepository;
-import com.hospital.repository.ReviewRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.stream.IntStream;
 
-// Hekim ekranlarının iş kuralları: günlük liste, muayene kaydı, "gelmedi" ve değerlendirmeler
+// Hekim ekranlarının iş kuralları: günlük liste, muayene kaydı ve "gelmedi"
 @Service
 public class DoctorAppointmentService {
 
     private final AppointmentRepository appointmentRepository;
-    private final ReviewRepository reviewRepository;
     private final DoctorService doctorService;
 
-    public DoctorAppointmentService(AppointmentRepository appointmentRepository,
-                                    ReviewRepository reviewRepository,
-                                    DoctorService doctorService) {
+    public DoctorAppointmentService(AppointmentRepository appointmentRepository, DoctorService doctorService) {
         this.appointmentRepository = appointmentRepository;
-        this.reviewRepository = reviewRepository;
         this.doctorService = doctorService;
     }
 
@@ -95,29 +87,6 @@ public class DoctorAppointmentService {
             throw new BusinessException("Randevu saati gelmeden \"gelmedi\" olarak işaretlenemez");
         }
         appointment.setStatus(AppointmentStatus.NO_SHOW);
-    }
-
-    // Tek sorguyla bütün değerlendirmeler gelir; ortalama ve dağılım bu listeden hesaplanır
-    @Transactional(readOnly = true)
-    public DoctorReviewsDto getReviews() {
-        Long doctorId = doctorService.currentDoctor().getId();
-        List<Review> reviews = reviewRepository
-                .findByAppointmentDoctorIdOrderByAppointmentDateDescAppointmentTimeDesc(doctorId);
-
-        // Hiç değerlendirme yoksa ortalama null: ekranda "henüz yok" yazılır, 0 puan gibi görünmez
-        Double average = reviews.isEmpty()
-                ? null
-                : reviews.stream().mapToInt(Review::getRating).average().orElseThrow();
-
-        // 5, 4, 3, 2, 1 sırasıyla; hiç verilmeyen puan da 0 ile listede olur
-        List<DoctorReviewsDto.RatingCount> distribution = IntStream
-                .iterate(5, rating -> rating >= 1, rating -> rating - 1)
-                .mapToObj(rating -> new DoctorReviewsDto.RatingCount(rating,
-                        reviews.stream().filter(r -> r.getRating() == rating).count()))
-                .toList();
-
-        return new DoctorReviewsDto(average, reviews.size(), distribution,
-                reviews.stream().map(DoctorReviewsDto.Item::from).toList());
     }
 
     // Başka hekimin randevusu "yok" sayılır, varlığı bile belli edilmez

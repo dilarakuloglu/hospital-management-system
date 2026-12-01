@@ -216,7 +216,7 @@ public class DataInitializer implements CommandLineRunner {
         }
     }
 
-    // Randevu, muayene kaydı ve değerlendirme birlikte oluşturulur; cascade sayesinde tek save() yeter
+    // Randevu ve muayene kaydı birlikte oluşturulur; cascade sayesinde tek save() yeter
     private Appointment sampleAppointment(Doctor doctor, Patient patient, LocalDate date,
                                           SampleVisitSeed.Visit visit) {
         Appointment appointment = new Appointment();
@@ -234,13 +234,6 @@ public class DataInitializer implements CommandLineRunner {
             record.setFindings(visit.record().findings());
             record.setTreatment(visit.record().treatment());
             appointment.setMedicalRecord(record);
-        }
-        if (visit.review() != null) {
-            Review review = new Review();
-            review.setAppointment(appointment);
-            review.setRating(visit.review().rating());
-            review.setComment(visit.review().comment());
-            appointment.setReview(review);
         }
         return appointment;
     }

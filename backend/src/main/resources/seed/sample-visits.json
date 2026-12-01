@@ -8,8 +8,7 @@
         "diagnosis": "Esansiyel hipertansiyon",
         "findings": "TA 160/100 mmHg, nabız 78/dk düzenli. EKG normal sinüs ritmi.",
         "treatment": "Tuz kısıtlaması ve günlük yürüyüş önerildi. Tansiyon ilacı başlandı, ev ölçümleri istendi. 2 hafta sonra kontrol."
-      },
-      "review": { "rating": 5, "comment": "Hocam çok sabırlıydı, her şeyi tek tek anlattı." }
+      }
     },
     {
       "patientEmail": "hasta6@hastane.test", "day": -4, "time": "13:30",
@@ -18,8 +17,7 @@
         "diagnosis": "Stabil angina pektoris şüphesi",
         "findings": "Eforla gelen göğüs arkasında baskı tarifliyor. EKG'de belirgin iskemik değişiklik yok. Kolesterol yüksekliği öyküsü var.",
         "treatment": "Efor testi ve ekokardiyografi istendi. Aspirin başlandı. Ağrı 20 dakikadan uzun sürerse acile başvurması söylendi."
-      },
-      "review": { "rating": 4, "comment": "Muayene iyiydi, tetkikler için biraz bekledim." }
+      }
     },
     {
       "patientEmail": "hasta8@hastane.test", "day": -4, "time": "14:30",
@@ -32,8 +30,7 @@
         "diagnosis": "Kalp yetmezliği (NYHA sınıf II)",
         "findings": "İki bacakta ödem. Akciğer tabanlarında ince raller. Ekokardiyografide EF %40.",
         "treatment": "İdrar söktürücü ve beta bloker başlandı. Günlük tartılma ve sıvı kısıtlaması anlatıldı. 1 hafta sonra kontrol."
-      },
-      "review": { "rating": 5, "comment": "Durumumu açıkça anlattı, kendimi güvende hissettim." }
+      }
     },
     {
       "patientEmail": "hasta5@hastane.test", "day": -3, "time": "14:00",
@@ -42,8 +39,7 @@
         "diagnosis": "Sinüs taşikardisi",
         "findings": "Nabız 104/dk düzenli. EKG'de sinüs taşikardisi dışında bulgu yok. Günde 5-6 fincan kahve içiyor.",
         "treatment": "Kafeinin azaltılması önerildi. Tiroid testleri ve 24 saatlik ritim Holter'i istendi."
-      },
-      "review": { "rating": 5, "comment": "Çok ilgiliydi, gereksiz ilaç yazmadı." }
+      }
     },
     {
       "patientEmail": "hasta4@hastane.test", "day": -3, "time": "15:00",
@@ -65,8 +61,7 @@
         "diagnosis": "Esansiyel hipertansiyon, kontrol",
         "findings": "Ev ölçümlerinin ortalaması 135/85 mmHg. Muayenede TA 138/86 mmHg.",
         "treatment": "Mevcut tedaviye devam. 3 ay sonra kontrol."
-      },
-      "review": { "rating": 4, "comment": "Bu sefer daha az bekledim, teşekkürler." }
+      }
     },
     {
       "patientEmail": "hasta2@hastane.test", "day": -2, "time": "15:30",
@@ -75,8 +70,7 @@
         "diagnosis": "Kas-iskelet kaynaklı göğüs ağrısı",
         "findings": "Ağrı göğüs duvarına bastırmakla artıyor. EKG ve troponin normal.",
         "treatment": "Ağrı kesici ve sıcak uygulama önerildi. Kalple ilgili bir sorun saptanmadı."
-      },
-      "review": { "rating": 3, "comment": "Doktor iyiydi ama randevu saatimden 40 dakika sonra girebildim." }
+      }
     },
     {
       "patientEmail": "hasta6@hastane.test", "day": -1, "time": "13:00",
@@ -85,8 +79,7 @@
         "diagnosis": "Koroner arter hastalığı",
         "findings": "Efor testi pozitif. Ekokardiyografide duvar hareket bozukluğu yok.",
         "treatment": "Koroner anjiyografi planlandı. Kolesterol ilacı başlandı. Sigarayı bırakması önerildi."
-      },
-      "review": { "rating": 5, "comment": "Sonuçları sabırla anlattı, yönlendirmesi çok iyiydi." }
+      }
     },
     {
       "patientEmail": "hasta8@hastane.test", "day": -1, "time": "14:30",

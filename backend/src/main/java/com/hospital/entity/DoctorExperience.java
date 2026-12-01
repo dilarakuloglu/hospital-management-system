@@ -5,7 +5,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-// Tablo 12 - doctor_experiences: hekimin çalıştığı yerler
+// Tablo 11 - doctor_experiences: hekimin çalıştığı yerler
 @Entity
 @Table(name = "doctor_experiences")
 @Getter
