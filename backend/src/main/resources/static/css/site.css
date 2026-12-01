@@ -614,6 +614,99 @@ a.doctor-card:hover {
 }
 
 /* Tablet: 4'lü ızgara 2'ye iner, menü linkleri gizlenir */
+/* Giriş ve kayıt sayfaları */
+.auth-page {
+  display: flex;
+  justify-content: center;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 460px;
+  padding: 28px;
+}
+
+.auth-card h1 {
+  margin: 0 0 4px;
+  font-size: 1.5rem;
+}
+
+.auth-card > .muted {
+  margin: 0 0 8px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 12px;
+}
+
+.form-field label {
+  display: block;
+  margin: 14px 0 6px;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.form-field input,
+.form-field select {
+  width: 100%;
+  padding: 9px 11px;
+  font: inherit;
+  color: inherit;
+  background: #fff;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+}
+
+.form-field input:focus,
+.form-field select:focus {
+  border-color: var(--color-primary);
+  outline: none;
+}
+
+.form-field .invalid {
+  border-color: #dc2626;
+}
+
+.field-error {
+  margin: 4px 0 0;
+  color: #991b1b;
+  font-size: 0.85rem;
+}
+
+.form-hint {
+  margin: 6px 0 0;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+
+button.button {
+  border: none;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.button.block {
+  display: block;
+  width: 100%;
+  margin-top: 20px;
+  padding: 11px;
+}
+
+.auth-switch {
+  margin: 16px 0 0;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
+
+.auth-switch a {
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
 @media (max-width: 860px) {
   .grid-4,
   .grid-3 {
@@ -637,6 +730,14 @@ a.doctor-card:hover {
 
 /* Telefon: her şey tek sütun */
 @media (max-width: 560px) {
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-card {
+    padding: 20px;
+  }
+
   .grid-4,
   .grid-3,
   .grid-2 {

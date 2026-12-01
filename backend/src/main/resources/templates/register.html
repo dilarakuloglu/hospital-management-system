@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Kayıt ol · Defne Poliklinik')}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="container page auth-page">
+    <!--/* th:object: formdaki th:field'lar bu nesnenin alanlarına bağlanır (*{...}) */-->
+    <form class="card auth-card" th:action="@{/register}" th:object="${form}" method="post" novalidate>
+        <h1>Kayıt ol</h1>
+        <p class="muted">Online randevu alabilmek için hasta hesabı oluşturun.</p>
+
+        <div class="form-row">
+            <div class="form-field">
+                <label for="firstName">Ad</label>
+                <input th:field="*{firstName}" th:errorclass="invalid" autocomplete="given-name">
+                <p class="field-error" th:errors="*{firstName}">Ad boş olamaz</p>
+            </div>
+            <div class="form-field">
+                <label for="lastName">Soyad</label>
+                <input th:field="*{lastName}" th:errorclass="invalid" autocomplete="family-name">
+                <p class="field-error" th:errors="*{lastName}">Soyad boş olamaz</p>
+            </div>
+        </div>
+
+        <div class="form-field">
+            <label for="tcNo">T.C. kimlik numarası</label>
+            <input th:field="*{tcNo}" th:errorclass="invalid" inputmode="numeric" maxlength="11">
+            <p class="field-error" th:errors="*{tcNo}">Geçerli bir T.C. kimlik numarası girin</p>
+        </div>
+
+        <div class="form-row">
+            <div class="form-field">
+                <label for="birthDate">Doğum tarihi</label>
+                <input type="date" th:field="*{birthDate}" th:errorclass="invalid" autocomplete="bday">
+                <p class="field-error" th:errors="*{birthDate}">Doğum tarihi seçilmedi</p>
+            </div>
+            <div class="form-field">
+                <label for="gender">Cinsiyet</label>
+                <select th:field="*{gender}" th:errorclass="invalid">
+                    <option value="">Seçin</option>
+                    <option value="FEMALE">Kadın</option>
+                    <option value="MALE">Erkek</option>
+                </select>
+                <p class="field-error" th:errors="*{gender}">Cinsiyet seçilmedi</p>
+            </div>
+        </div>
+
+        <div class="form-field">
+            <label for="phone">Cep telefonu</label>
+            <input type="tel" th:field="*{phone}" th:errorclass="invalid" placeholder="05XX XXX XX XX"
+                   autocomplete="tel">
+            <p class="field-error" th:errors="*{phone}">Telefon 05 ile başlayan 11 haneli olmalı</p>
+        </div>
+
+        <div class="form-field">
+            <label for="email">E-posta</label>
+            <input type="email" th:field="*{email}" th:errorclass="invalid" autocomplete="email">
+            <p class="field-error" th:errors="*{email}">Geçerli bir e-posta adresi girin</p>
+        </div>
+
+        <!--/* Şifre alanlarında th:field yok: hata olunca sayfa şifreyi geri yazmasın, kullanıcı tekrar girsin */-->
+        <div class="form-row">
+            <div class="form-field">
+                <label for="password">Şifre</label>
+                <input type="password" id="password" name="password" autocomplete="new-password"
+                       th:classappend="${#fields.hasErrors('password')} ? 'invalid'">
+                <p class="field-error" th:errors="*{password}">Şifre boş olamaz</p>
+            </div>
+            <div class="form-field">
+                <label for="passwordRepeat">Şifre (tekrar)</label>
+                <input type="password" id="passwordRepeat" name="passwordRepeat" autocomplete="new-password"
+                       th:classappend="${#fields.hasErrors('passwordRepeat')} ? 'invalid'">
+                <p class="field-error" th:errors="*{passwordRepeat}">Şifreler aynı değil</p>
+            </div>
+        </div>
+        <p class="form-hint">En az 8 karakter, en az bir harf ve bir rakam.</p>
+
+        <button class="button primary block" type="submit">Kayıt ol</button>
+
+        <p class="auth-switch">
+            Zaten hesabınız var mı? <a th:href="@{/login}" href="/login">Giriş yapın</a>
+        </p>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>
