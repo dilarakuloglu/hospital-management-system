@@ -1,29 +1,46 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { csrfToken, getMe } from './api'
 import StethoscopeIcon from './components/StethoscopeIcon'
+import { HOME_URL, LOGOUT_URL } from './config'
 import AppointmentPage from './pages/AppointmentPage'
 import DoctorDayPage from './pages/DoctorDayPage'
 import MyAppointmentsPage from './pages/MyAppointmentsPage'
 import ProfilePage from './pages/ProfilePage'
+import { initials } from './utils/text'
 
-// Logoya tıklayınca dönülen ana sayfa. Geliştirmede .env.development'tan gelir;
-// yayında React ve ana sayfa aynı sunucuda olacağı için "/" yeterli
-const HOME_URL = import.meta.env.VITE_HOME_URL ?? '/'
-
-// Giriş sistemi gelene kadar hangi ekranların açılacağı adresten anlaşılır:
-// localhost:5173 → hasta, localhost:5173/?rol=hekim → hekim
-const IS_DOCTOR = new URLSearchParams(window.location.search).get('rol') === 'hekim'
-
+// Önce kimin giriş yaptığını sorar, rolüne göre hasta veya hekim ekranlarını açar.
+// Giriş yoksa api.js 401'i görüp giriş sayfasına yönlendirir
 function App() {
-  return IS_DOCTOR ? <DoctorApp /> : <PatientApp />
+  const [me, setMe] = useState(null)
+  const [error, setError] = useState(null)
+
+  useEffect(() => {
+    getMe().then(setMe).catch((e) => setError(e.message))
+  }, [])
+
+  if (error) {
+    return <p className="container app-main error">{error}</p>
+  }
+  if (!me) {
+    return null // birkaç milisaniyelik bekleme, boş sayfa yeterli
+  }
+  if (me.role === 'PATIENT') {
+    return <PatientApp me={me} />
+  }
+  if (me.role === 'DOCTOR') {
+    return <DoctorApp me={me} />
+  }
+  // Yöneticinin React'te ekranı yok
+  window.location.href = HOME_URL
+  return null
 }
 
-// Hasta ekranları (giriş gelene kadar Deniz Arslan adına)
-function PatientApp() {
+function PatientApp({ me }) {
   const [page, setPage] = useState('book') // 'book' | 'mine' | 'profile'
 
   return (
     <div className="app">
-      <AppHeader avatar="DA" userName="Deniz Arslan">
+      <AppHeader me={me}>
         <NavButton active={page === 'book'} onClick={() => setPage('book')}>
           Randevu al
         </NavButton>
@@ -44,13 +61,12 @@ function PatientApp() {
   )
 }
 
-// Hekim ekranları (giriş gelene kadar Mehmet Kaya adına)
-function DoctorApp() {
+function DoctorApp({ me }) {
   const [page, setPage] = useState('day') // 'day'
 
   return (
     <div className="app">
-      <AppHeader avatar="MK" userName="Doç. Dr. Mehmet Kaya">
+      <AppHeader me={me}>
         <NavButton active={page === 'day'} onClick={() => setPage('day')}>
           Randevularım
         </NavButton>
@@ -63,8 +79,8 @@ function DoctorApp() {
   )
 }
 
-// Üst çubuk: logo, menü (children) ve kullanıcının baş harfleri
-function AppHeader({ avatar, userName, children }) {
+// Üst çubuk: logo, menü (children), kullanıcının baş harfleri ve çıkış
+function AppHeader({ me, children }) {
   return (
     <header className="app-header">
       <div className="container app-header-inner">
@@ -77,9 +93,16 @@ function AppHeader({ avatar, userName, children }) {
           </a>
         </h1>
         <nav className="app-nav">{children}</nav>
-        <span className="avatar avatar-small" title={userName}>
-          {avatar}
+        <span className="avatar avatar-small" title={me.displayName}>
+          {initials(me.displayName)}
         </span>
+        {/* Çıkış Spring Security'nin /logout adresine POST; CSRF token'ı gizli alanla gider */}
+        <form className="logout-form" method="post" action={LOGOUT_URL}>
+          <input type="hidden" name="_csrf" value={csrfToken()} />
+          <button type="submit" className="nav-link">
+            Çıkış yap
+          </button>
+        </form>
       </div>
     </header>
   )

@@ -29,9 +29,8 @@ public class RoleRedirectHandler implements AuthenticationSuccessHandler {
 
     public String homeUrl(Role role) {
         return switch (role) {
-            case PATIENT -> frontendUrl;
-            // React giriş yapan kullanıcıyı okuyana kadar hekim ekranı adresten seçiliyor
-            case DOCTOR -> frontendUrl + "/?rol=hekim";
+            // React /api/me ile rolü okuyup hasta veya hekim ekranını kendisi açar
+            case PATIENT, DOCTOR -> frontendUrl;
             // Yönetici paneli henüz yok; gelince "/admin" olacak
             case ADMIN -> "/";
         };

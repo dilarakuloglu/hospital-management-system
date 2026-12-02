@@ -22,5 +22,7 @@ public interface DoctorRepository extends JpaRepository<Doctor, Long> {
 
     Optional<Doctor> findByUserEmail(String email);
 
+    Optional<Doctor> findByUserId(Long userId);
+
     long countByDepartmentId(Long departmentId);
 }

@@ -106,6 +106,15 @@ body {
   border-bottom-color: #fff;
 }
 
+.logout-form {
+  display: flex;
+  margin: 0;
+}
+
+.logout-form .nav-link {
+  font-size: 0.9rem;
+}
+
 .app-main {
   padding-top: 28px;
   padding-bottom: 40px;

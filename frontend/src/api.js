@@ -1,7 +1,29 @@
+import { LOGIN_URL } from './config'
+
 // Backend'e atılan tüm istekler bu dosyada
 
-async function request(path, options) {
-  const response = await fetch(path, options)
+// Spring Security'nin XSRF-TOKEN çerezindeki CSRF token'ı
+export function csrfToken() {
+  const cookie = document.cookie.split('; ').find((c) => c.startsWith('XSRF-TOKEN='))
+  return cookie ? decodeURIComponent(cookie.split('=')[1]) : ''
+}
+
+async function request(path, options = {}) {
+  const method = options.method ?? 'GET'
+  const headers = { ...options.headers }
+  // Veri değiştiren isteklerde (POST, PUT, PATCH) CSRF token'ı başlıkla gönderilir
+  if (method !== 'GET') {
+    headers['X-XSRF-TOKEN'] = csrfToken()
+  }
+
+  const response = await fetch(path, { ...options, headers })
+
+  // 401: giriş yapılmamış veya oturum süresi dolmuş → giriş sayfasına
+  if (response.status === 401) {
+    window.location.href = LOGIN_URL
+    return new Promise(() => {}) // sayfa değişene kadar hata mesajı gösterilmesin
+  }
+
   const body = await response.json().catch(() => null) // gövdesi boş cevaplar için
   if (!response.ok) {
     throw new Error(errorMessage(body, response.status))
@@ -13,6 +35,11 @@ async function request(path, options) {
 function errorMessage(body, status) {
   if (body?.errors) return Object.values(body.errors).join(', ')
   return body?.message ?? `İstek başarısız oldu (${status})`
+}
+
+// Giriş yapan kullanıcı: { id, displayName, role }
+export function getMe() {
+  return request('/api/me')
 }
 
 export function getDepartments() {

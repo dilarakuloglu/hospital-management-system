@@ -5,6 +5,7 @@ import com.hospital.dto.DoctorProfileDto;
 import com.hospital.entity.Doctor;
 import com.hospital.exception.NotFoundException;
 import com.hospital.repository.DoctorRepository;
+import com.hospital.security.CurrentUser;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,17 +15,15 @@ import java.util.List;
 @Service
 public class DoctorService {
 
-    // Giriş sistemi gelene kadar hekim ekranları bu hekim adına çalışır
-    private static final String TEMP_DOCTOR_EMAIL = "mehmet.kaya@hastane.test";
-
     private final DoctorRepository doctorRepository;
 
     public DoctorService(DoctorRepository doctorRepository) {
         this.doctorRepository = doctorRepository;
     }
 
+    // Giriş yapan kullanıcının hekim kaydı
     public Doctor currentDoctor() {
-        return doctorRepository.findByUserEmail(TEMP_DOCTOR_EMAIL)
+        return doctorRepository.findByUserId(CurrentUser.id())
                 .orElseThrow(() -> new NotFoundException("Hekim bulunamadı"));
     }
 

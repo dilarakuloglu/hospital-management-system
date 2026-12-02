@@ -5,6 +5,7 @@ import com.hospital.dto.UpdateProfileRequest;
 import com.hospital.entity.Patient;
 import com.hospital.exception.NotFoundException;
 import com.hospital.repository.PatientRepository;
+import com.hospital.security.CurrentUser;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,17 +14,15 @@ import java.time.LocalDate;
 @Service
 public class PatientService {
 
-    // Giriş sistemi gelene kadar işlemler bu hasta adına yapılır
-    private static final String TEMP_PATIENT_EMAIL = "hasta1@hastane.test";
-
     private final PatientRepository patientRepository;
 
     public PatientService(PatientRepository patientRepository) {
         this.patientRepository = patientRepository;
     }
 
+    // Giriş yapan kullanıcının hasta kaydı
     public Patient currentPatient() {
-        return patientRepository.findByUserEmail(TEMP_PATIENT_EMAIL)
+        return patientRepository.findByUserId(CurrentUser.id())
                 .orElseThrow(() -> new NotFoundException("Hasta bulunamadı"));
     }
 
