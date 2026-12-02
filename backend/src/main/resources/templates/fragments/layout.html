@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<html lang="tr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <!--/* Bütün Thymeleaf sayfalarının ortak parçaları. Sayfalar bunları th:replace ile çağırır */-->
 
 <!--/* title parametresi: her sayfa kendi sekme başlığını verir */-->
@@ -37,9 +37,18 @@
             <a th:href="@{/#hekimler}" href="/#hekimler">Hekimler</a>
             <a th:href="@{/#iletisim}" href="/#iletisim">İletişim</a>
         </nav>
-        <div class="header-actions">
+        <!--/* sec:authorize: sadece şart doğruysa çizilir (thymeleaf-extras-springsecurity6) */-->
+        <div class="header-actions" sec:authorize="isAnonymous()">
             <a class="button secondary" th:href="@{/login}" href="/login">Giriş yap</a>
             <a class="button primary" th:href="@{/register}" href="/register">Kayıt ol</a>
+        </div>
+        <div class="header-actions" sec:authorize="isAuthenticated()">
+            <span class="header-user" sec:authentication="principal.fullName">Deniz Arslan</span>
+            <a class="button primary" th:if="${homeUrl != null}" th:href="${homeUrl}" href="#">Randevularım</a>
+            <!--/* Çıkış POST ile yapılır: bir link veya resim yanlışlıkla çıkış yaptıramaz */-->
+            <form th:action="@{/logout}" method="post">
+                <button class="button secondary" type="submit">Çıkış yap</button>
+            </form>
         </div>
     </div>
 </header>
@@ -82,8 +91,8 @@
             <ul>
                 <li th:if="${frontendUrl != null}"><a th:href="${frontendUrl}" href="http://localhost:5173">Online randevu</a></li>
                 <li><a th:href="@{/#hekimler}" href="/#hekimler">Hekimlerimiz</a></li>
-                <li><a th:href="@{/login}" href="/login">Giriş yap</a></li>
-                <li><a th:href="@{/register}" href="/register">Kayıt ol</a></li>
+                <li sec:authorize="isAnonymous()"><a th:href="@{/login}" href="/login">Giriş yap</a></li>
+                <li sec:authorize="isAnonymous()"><a th:href="@{/register}" href="/register">Kayıt ol</a></li>
                 <li><a th:href="@{/#iletisim}" href="/#iletisim">İletişim</a></li>
             </ul>
         </nav>

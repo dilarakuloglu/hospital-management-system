@@ -103,7 +103,14 @@ a {
 
 .header-actions {
   display: flex;
+  align-items: center;
   gap: 8px;
+}
+
+.header-user {
+  margin-right: 4px;
+  font-size: 0.9rem;
+  font-weight: 500;
 }
 
 /* Butonlar (burada <a> etiketi buton gibi görünür) */
@@ -140,6 +147,7 @@ a {
 }
 
 .site-header .button.secondary {
+  background: transparent; /* "Çıkış yap" bir <button>; tarayıcının gri zeminini kaldırır */
   border: 1px solid rgba(255, 255, 255, 0.6);
   color: #fff;
 }
@@ -695,6 +703,25 @@ button.button {
   padding: 11px;
 }
 
+/* Giriş sayfasındaki bilgi / hata kutusu */
+.auth-message {
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: var(--color-primary-light);
+  font-size: 0.9rem;
+}
+
+.auth-message.success {
+  background: #dcfce7;
+  color: #14532d;
+}
+
+.auth-message.error {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
 .auth-switch {
   margin: 16px 0 0;
   text-align: center;
@@ -730,6 +757,10 @@ button.button {
 
 /* Telefon: her şey tek sütun */
 @media (max-width: 560px) {
+  .header-user {
+    display: none;
+  }
+
   .form-row {
     grid-template-columns: 1fr;
   }

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Giriş yap · Defne Poliklinik')}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="container page auth-page">
+    <!--/* POST /login'i Spring Security karşılar. Alan adları SecurityConfig'teki "email" ve "password" */-->
+    <form class="card auth-card" th:action="@{/login}" method="post">
+        <h1>Giriş yap</h1>
+        <p class="muted">Randevularınızı görmek ve yeni randevu almak için giriş yapın.</p>
+
+        <!--/* ${param.x}: adresteki ?x parametresi var mı */-->
+        <p class="auth-message success" th:if="${param.registered}">Hesabınız oluşturuldu. Şimdi giriş yapabilirsiniz.</p>
+        <p class="auth-message" th:if="${param.logout}">Çıkış yaptınız.</p>
+        <!--/* Hangisinin yanlış olduğunu söylemiyoruz: kayıtlı e-postaları tahmin etmeyi zorlaştırır */-->
+        <p class="auth-message error" th:if="${param.error}">E-posta veya şifre hatalı.</p>
+
+        <div class="form-field">
+            <label for="email">E-posta</label>
+            <input type="email" id="email" name="email" autocomplete="username" required autofocus>
+        </div>
+
+        <div class="form-field">
+            <label for="password">Şifre</label>
+            <input type="password" id="password" name="password" autocomplete="current-password" required>
+        </div>
+
+        <button class="button primary block" type="submit">Giriş yap</button>
+
+        <p class="auth-switch">
+            Hesabınız yok mu? <a th:href="@{/register}" href="/register">Kayıt olun</a>
+        </p>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>
