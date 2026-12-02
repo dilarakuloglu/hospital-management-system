@@ -2,8 +2,11 @@ package com.hospital.controller.web;
 
 import com.hospital.dto.RegisterForm;
 import com.hospital.exception.FieldException;
+import com.hospital.security.AppUserDetails;
+import com.hospital.security.RoleRedirectHandler;
 import com.hospital.service.RegistrationService;
 import jakarta.validation.Valid;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -15,13 +18,19 @@ import org.springframework.web.bind.annotation.PostMapping;
 public class RegisterController {
 
     private final RegistrationService registrationService;
+    private final RoleRedirectHandler roleRedirectHandler;
 
-    public RegisterController(RegistrationService registrationService) {
+    public RegisterController(RegistrationService registrationService, RoleRedirectHandler roleRedirectHandler) {
         this.registrationService = registrationService;
+        this.roleRedirectHandler = roleRedirectHandler;
     }
 
     @GetMapping("/register")
-    public String form(Model model) {
+    public String form(@AuthenticationPrincipal AppUserDetails user, Model model) {
+        // Giriş yapmış biri yeni hesap açmaz, kendi ekranına gider
+        if (user != null) {
+            return "redirect:" + roleRedirectHandler.homeUrl(user.getRole());
+        }
         model.addAttribute("form", new RegisterForm());
         return "register";
     }
