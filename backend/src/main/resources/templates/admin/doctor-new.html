@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Yeni hekim · Yönetim · Defne Poliklinik')}"></head>
+<body>
+
+<header th:replace="~{fragments/admin :: header}"></header>
+
+<div class="container admin-layout">
+    <nav th:replace="~{fragments/admin :: menu('doctors')}"></nav>
+
+    <main class="admin-main">
+        <a class="back-link" th:href="@{/admin/hekimler}" href="#">‹ Hekimler</a>
+        <div class="admin-title">
+            <div>
+                <h1>Yeni hekim</h1>
+                <p class="muted">Hekim, bu e-posta ve geçici şifreyle giriş yapacak.</p>
+            </div>
+        </div>
+
+        <form class="card admin-card" th:action="@{/admin/hekimler/yeni}" th:object="${form}" method="post" novalidate>
+            <div class="form-grid">
+                <div class="form-field">
+                    <label for="firstName">Ad</label>
+                    <input th:field="*{firstName}" th:errorclass="invalid">
+                    <p class="field-error" th:errors="*{firstName}">Ad boş olamaz</p>
+                </div>
+                <div class="form-field">
+                    <label for="lastName">Soyad</label>
+                    <input th:field="*{lastName}" th:errorclass="invalid">
+                    <p class="field-error" th:errors="*{lastName}">Soyad boş olamaz</p>
+                </div>
+                <div class="form-field">
+                    <label for="email">E-posta</label>
+                    <input type="email" th:field="*{email}" th:errorclass="invalid" autocomplete="off">
+                    <p class="field-error" th:errors="*{email}">Geçerli bir e-posta adresi girin</p>
+                </div>
+                <div class="form-field">
+                    <label for="password">Geçici şifre</label>
+                    <!--/* Şifre hata sonrası geri yazılmaz */-->
+                    <input type="text" id="password" name="password" autocomplete="off"
+                           th:classappend="${#fields.hasErrors('password')} ? 'invalid'">
+                    <p class="field-error" th:errors="*{password}">Geçici şifre boş olamaz</p>
+                </div>
+            </div>
+
+            <th:block th:replace="~{fragments/admin :: doctorFields}"></th:block>
+
+            <div class="form-actions">
+                <a class="button secondary" th:href="@{/admin/hekimler}" href="#">Vazgeç</a>
+                <button class="button primary" type="submit">Hekimi ekle</button>
+            </div>
+        </form>
+    </main>
+</div>
+
+</body>
+</html>

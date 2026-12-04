@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Hekimler · Yönetim · Defne Poliklinik')}"></head>
+<body>
+
+<header th:replace="~{fragments/admin :: header}"></header>
+
+<div class="container admin-layout">
+    <nav th:replace="~{fragments/admin :: menu('doctors')}"></nav>
+
+    <main class="admin-main">
+        <div class="admin-title">
+            <div>
+                <h1>Hekimler</h1>
+                <p class="muted" th:text="|${doctors.size()} hekim · ${departments.size()} bölüm|">16 hekim · 7 bölüm</p>
+            </div>
+            <a class="button primary" th:href="@{/admin/hekimler/yeni}" href="#">Yeni hekim</a>
+        </div>
+
+        <div class="card table-card">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>Hekim</th>
+                    <th>Bölüm</th>
+                    <th>Oda</th>
+                    <th>Çalışma günleri</th>
+                    <th>Durum</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="d : ${doctors}">
+                    <td th:text="${d.name}">Doç. Dr. Mehmet Kaya</td>
+                    <td th:text="${d.departmentName}">Kardiyoloji</td>
+                    <td th:text="${d.roomNumber}">210</td>
+                    <td th:text="${d.workingDays}">Sal, Per</td>
+                    <td th:class="${d.enabled} ? 'text-success' : 'muted'" th:text="${d.enabled} ? 'Aktif' : 'Pasif'">Aktif</td>
+                    <td><a class="table-link" th:href="@{/admin/hekimler/{id}(id=${d.id})}" href="#">Düzenle</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+
+</body>
+</html>

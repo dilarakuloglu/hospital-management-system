@@ -35,5 +35,81 @@
     <a class="admin-menu-site" th:href="@{/}" href="/">Siteyi görüntüle</a>
 </nav>
 
+<!--/* Yeni hekim ve hekim detayı formlarının ortak alanları. Çağıran formun th:object'ine (*{...}) bağlanır */-->
+<th:block th:fragment="doctorFields">
+    <div class="form-grid">
+        <div class="form-field">
+            <label for="title">Unvan</label>
+            <select th:field="*{title}" th:errorclass="invalid">
+                <option value="">Seçin</option>
+                <option th:each="t : ${titles}" th:value="${t}" th:text="${t}">Uzm. Dr.</option>
+            </select>
+            <p class="field-error" th:errors="*{title}">Unvan seçin</p>
+        </div>
+        <div class="form-field">
+            <label for="departmentId">Bölüm</label>
+            <select th:field="*{departmentId}" th:errorclass="invalid">
+                <option value="">Seçin</option>
+                <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.name}">Kardiyoloji</option>
+            </select>
+            <p class="field-error" th:errors="*{departmentId}">Bölüm seçin</p>
+        </div>
+        <div class="form-field">
+            <label for="roomNumber">Oda</label>
+            <input th:field="*{roomNumber}" th:errorclass="invalid" maxlength="10">
+            <p class="field-error" th:errors="*{roomNumber}">Oda numarası boş olamaz</p>
+        </div>
+        <div class="form-field">
+            <label for="slotMinutes">Randevu süresi</label>
+            <select th:field="*{slotMinutes}">
+                <option th:each="m : ${slotOptions}" th:value="${m}" th:text="|${m} dk|">15 dk</option>
+            </select>
+        </div>
+    </div>
+
+    <h2 class="form-section-title">Çalışma saatleri</h2>
+    <p class="form-hint">Poliklinik hafta içi 08:30 – 17:00 arası açık.</p>
+    <table class="data-table schedule-table">
+        <thead>
+        <tr>
+            <th>Gün</th>
+            <th>Başlangıç</th>
+            <th>Bitiş</th>
+        </tr>
+        </thead>
+        <tbody>
+        <!--/* __${i.index}__: önce i.index hesaplanır, sonra "schedule[0].start" gibi alan adına yerleşir */-->
+        <th:block th:each="row, i : *{schedule}">
+            <tr>
+                <td>
+                    <input type="hidden" th:field="*{schedule[__${i.index}__].day}">
+                    <label class="check">
+                        <input type="checkbox" th:field="*{schedule[__${i.index}__].working}">
+                        <span th:text="${row.dayName}">Pazartesi</span>
+                    </label>
+                </td>
+                <td><input type="time" th:field="*{schedule[__${i.index}__].start}" th:errorclass="invalid"></td>
+                <td><input type="time" th:field="*{schedule[__${i.index}__].end}"></td>
+            </tr>
+            <tr th:if="${#fields.hasErrors('schedule[__${i.index}__].start')}">
+                <td colspan="3" class="field-error" th:errors="*{schedule[__${i.index}__].start}">Hata</td>
+            </tr>
+        </th:block>
+        </tbody>
+    </table>
+    <p class="field-error" th:errors="*{schedule}">En az bir çalışma günü seçin</p>
+</th:block>
+
+<!--/* data-confirm'lü formlar gönderilmeden önce tarayıcının onay penceresi çıkar */-->
+<script th:fragment="confirmScript">
+    document.querySelectorAll('form[data-confirm]').forEach((form) => {
+        form.addEventListener('submit', (event) => {
+            if (!confirm(form.dataset.confirm)) {
+                event.preventDefault();
+            }
+        });
+    });
+</script>
+
 </body>
 </html>
