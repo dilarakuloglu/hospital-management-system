@@ -43,6 +43,9 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
     List<Appointment> findByDoctorIdAndStatusAndDateGreaterThanEqual(Long doctorId, AppointmentStatus status,
                                                                      LocalDate date);
 
+    // Yönetici tatiller sayfası: tatil günlerine düşen aktif randevular
+    List<Appointment> findByDateInAndStatus(Collection<LocalDate> dates, AppointmentStatus status);
+
     // Yönetici genel bakışı: o günün iptal edilmemiş bütün randevuları
     List<Appointment> findByDateAndStatusNot(LocalDate date, AppointmentStatus status);
 }

@@ -3,6 +3,7 @@ package com.hospital.service;
 import com.hospital.client.NagerDateClient;
 import com.hospital.dto.HolidayDto;
 import com.hospital.entity.Holiday;
+import com.hospital.exception.BusinessException;
 import com.hospital.repository.HolidayRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -51,12 +52,28 @@ public class HolidayService {
         return holidayRepository.findByDate(date).map(HolidayDto::from);
     }
 
+    // Yönetici "Nager.Date'ten güncelle" dedi: yılın tatilleri yeniden çekilip eskilerinin yerine yazılır.
+    // Önce çekilir; servise ulaşılamazsa hiçbir şey silinmez. Döner: kaydedilen tatil sayısı
+    @Transactional
+    public int refreshYear(int year) {
+        List<NagerDateClient.PublicHoliday> fetched = nagerDateClient.fetchPublicHolidays(year);
+        if (fetched.isEmpty()) {
+            throw new BusinessException("Nager.Date servisine ulaşılamadı. Mevcut liste korunuyor.");
+        }
+        holidayRepository.deleteByYear(year);
+        return save(year, fetched);
+    }
+
     private void ensureYearLoaded(int year) {
         if (holidayRepository.existsByYear(year)) {
             return;
         }
+        save(year, nagerDateClient.fetchPublicHolidays(year));
+    }
+
+    private int save(int year, List<NagerDateClient.PublicHoliday> fetched) {
         Set<LocalDate> seen = new HashSet<>(); // aynı güne iki tatil denk gelirse tek kayıt
-        for (NagerDateClient.PublicHoliday ph : nagerDateClient.fetchPublicHolidays(year)) {
+        for (NagerDateClient.PublicHoliday ph : fetched) {
             if (!seen.add(ph.date())) {
                 continue;
             }
@@ -67,5 +84,6 @@ public class HolidayService {
             holiday.setYear(year);
             holidayRepository.save(holiday);
         }
+        return seen.size();
     }
 }

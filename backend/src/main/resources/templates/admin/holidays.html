@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Tatiller · Yönetim · Defne Poliklinik')}"></head>
+<body>
+
+<header th:replace="~{fragments/admin :: header}"></header>
+
+<div class="container admin-layout" th:with="p=${page}">
+    <nav th:replace="~{fragments/admin :: menu('holidays')}"></nav>
+
+    <main class="admin-main">
+        <div class="admin-title">
+            <div>
+                <h1 th:text="|Resmî tatiller · ${p.year}|">Resmî tatiller · 2027</h1>
+                <p class="muted">
+                    Kaynak: <a class="table-link" href="https://date.nager.at" target="_blank" rel="noopener">date.nager.at</a>
+                    <br th:if="${p.lastFetchedAt != null}">
+                    <span th:if="${p.lastFetchedAt != null}"
+                          th:text="|Son güncelleme: ${#temporals.format(p.lastFetchedAt, 'd MMMM yyyy HH:mm')}|">
+                        Son güncelleme: 6 Aralık 2026 20:10</span>
+                </p>
+            </div>
+            <div class="day-switch">
+                <a th:href="@{/admin/tatiller(year=${p.year - 1})}" href="#" aria-label="Önceki yıl">‹</a>
+                <a th:href="@{/admin/tatiller(year=${p.year + 1})}" href="#" aria-label="Sonraki yıl">›</a>
+            </div>
+            <form th:action="@{/admin/tatiller/guncelle}" method="post">
+                <input type="hidden" name="year" th:value="${p.year}">
+                <button class="button secondary" type="submit">Nager.Date'ten güncelle</button>
+            </form>
+        </div>
+
+        <p class="flash" th:if="${message}" th:text="${message}">2027 tatilleri güncellendi.</p>
+        <p class="flash error" th:if="${errorMessage}" th:text="${errorMessage}">Nager.Date servisine ulaşılamadı.</p>
+
+        <p class="form-hint holiday-hint">Bu günlerde poliklinik kapalıdır; hastalar randevu alamaz.</p>
+
+        <div class="card table-card">
+            <table class="data-table" th:unless="${p.holidays.isEmpty()}">
+                <thead>
+                <tr>
+                    <th>Tarih</th>
+                    <th>Tatil</th>
+                    <th class="number">Aktif randevu</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="h : ${p.holidays}" th:classappend="${h.past} ? 'muted'">
+                    <td th:text="${#temporals.format(h.date, 'd MMMM EEEE')}">1 Ocak Cuma</td>
+                    <td>
+                        <span th:text="${h.localName}">Ramazan Bayramı 1. Gün</span>
+                        <span class="muted" th:if="${h.tentative}">· tarih kesinleşmedi</span>
+                    </td>
+                    <td class="number" th:classappend="${h.activeAppointments > 0} ? 'text-warning'"
+                        th:text="${h.activeAppointments}">0</td>
+                </tr>
+                </tbody>
+            </table>
+            <p class="table-empty" th:if="${p.holidays.isEmpty()}">
+                Bu yılın tatilleri alınamadı. Nager.Date'ten güncellemeyi deneyin.
+            </p>
+        </div>
+
+        <!--/* Tatil listesi sonradan değişirse (ör. bayram günü eklendi) o güne alınmış randevular kalabilir */-->
+        <p class="admin-note" th:if="${p.holidays.?[activeAppointments > 0].size() > 0}">
+            Turuncu sayılar: tatil listesi güncellenmeden önce alınmış randevular. Hastalarla iletişime geçin
+            ya da ilgili hekime o gün için izin girip randevuları iptal edin.
+        </p>
+    </main>
+</div>
+
+</body>
+</html>
