@@ -12,4 +12,7 @@ public interface DoctorScheduleRepository extends JpaRepository<DoctorSchedule, 
     List<DoctorSchedule> findByDoctorIdOrderByDayOfWeekAsc(Long doctorId);
 
     Optional<DoctorSchedule> findByDoctorIdAndDayOfWeek(Long doctorId, DayOfWeek dayOfWeek);
+
+    // O hafta gününde çalışan bütün hekimlerin saatleri
+    List<DoctorSchedule> findByDayOfWeek(DayOfWeek dayOfWeek);
 }

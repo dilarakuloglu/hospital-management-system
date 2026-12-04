@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<!--/* Yönetici paneli sayfalarının ortak parçaları. <head> sitenin ortak parçasından gelir */-->
+<body>
+
+<header class="site-header" th:fragment="header">
+    <div class="container site-header-inner">
+        <a class="logo" th:href="@{/admin}" href="/admin">
+            <span class="logo-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M6 4h-1a2 2 0 0 0 -2 2v3.5a5.5 5.5 0 0 0 11 0v-3.5a2 2 0 0 0 -2 -2h-1"/>
+                    <path d="M8 15a6 6 0 1 0 12 0v-3"/>
+                    <path d="M11 3v2"/>
+                    <path d="M6 3v2"/>
+                    <circle cx="20" cy="10" r="2"/>
+                </svg>
+            </span>
+            <span class="logo-text">Defne Poliklinik · Yönetim</span>
+        </a>
+        <div class="header-actions">
+            <span class="header-user" sec:authentication="principal.fullName">Sistem Yöneticisi</span>
+            <form th:action="@{/logout}" method="post">
+                <button class="button secondary" type="submit">Çıkış yap</button>
+            </form>
+        </div>
+    </div>
+</header>
+
+<!--/* active: o an açık sayfa ('overview', 'doctors', 'holidays'); menüde koyu görünür */-->
+<nav class="admin-menu" th:fragment="menu(active)" aria-label="Yönetim menüsü">
+    <a th:href="@{/admin}" href="/admin" th:classappend="${active == 'overview'} ? 'active'">Genel bakış</a>
+    <a th:href="@{/admin/hekimler}" href="/admin/hekimler" th:classappend="${active == 'doctors'} ? 'active'">Hekimler</a>
+    <a th:href="@{/admin/tatiller}" href="/admin/tatiller" th:classappend="${active == 'holidays'} ? 'active'">Tatiller</a>
+    <a class="admin-menu-site" th:href="@{/}" href="/">Siteyi görüntüle</a>
+</nav>
+
+</body>
+</html>

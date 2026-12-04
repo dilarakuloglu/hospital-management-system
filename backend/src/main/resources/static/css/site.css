@@ -691,7 +691,7 @@ a.doctor-card:hover {
 
 button.button {
   border: none;
-  font: inherit;
+  font-family: inherit; /* font-size .button'dan gelsin */
   font-weight: 600;
   cursor: pointer;
 }
@@ -701,6 +701,7 @@ button.button {
   width: 100%;
   margin-top: 20px;
   padding: 11px;
+  font-size: 0.95rem;
 }
 
 /* Giriş sayfasındaki bilgi / hata kutusu */
@@ -808,5 +809,182 @@ button.button {
 
   .hero h1 {
     font-size: 1.5rem;
+  }
+}
+
+/* Yönetici paneli: solda menü, sağda içerik */
+.admin-layout {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 28px;
+  padding-top: 24px;
+  padding-bottom: 48px;
+}
+
+.admin-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.9rem;
+}
+
+.admin-menu a {
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  color: var(--color-muted);
+}
+
+.admin-menu a:hover {
+  color: var(--color-text);
+}
+
+.admin-menu a.active {
+  background: var(--color-primary-faint);
+  color: var(--color-primary-dark);
+  font-weight: 600;
+}
+
+.admin-menu .admin-menu-site {
+  margin-top: 12px;
+  border-top: 1px solid var(--color-border);
+  border-radius: 0;
+  padding-top: 14px;
+}
+
+.admin-main h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.admin-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.admin-title > div {
+  flex: 1;
+}
+
+.admin-title .muted {
+  margin: 2px 0 0;
+}
+
+/* Gün değiştirme: ‹ Bugün › */
+.day-switch {
+  display: flex;
+  gap: 6px;
+}
+
+.day-switch a {
+  padding: 5px 11px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  background: #fff;
+  font-size: 0.9rem;
+}
+
+.day-switch a:hover {
+  border-color: var(--color-primary);
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.stat {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+
+.stat-label {
+  display: block;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+
+.stat-value {
+  display: block;
+  margin-top: 4px;
+  font-size: 1.6rem;
+  font-weight: 600;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.data-table th {
+  padding: 10px 14px;
+  text-align: left;
+  font-weight: 500;
+  color: var(--color-muted);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.data-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--color-border);
+  white-space: nowrap; /* dar ekranda satır kırılmaz, tablo yana kayar */
+}
+
+.data-table tr:last-child td {
+  border-bottom: none;
+}
+
+.data-table .number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.table-card {
+  padding: 4px 0;
+  overflow-x: auto;
+}
+
+.table-empty {
+  margin: 0;
+  padding: 18px;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
+.text-warning {
+  color: #92400e;
+}
+
+.admin-note {
+  margin: 14px 0 0;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 760px) {
+  .admin-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .admin-menu {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .admin-menu .admin-menu-site {
+    margin: 0;
+    border: none;
+    padding-top: 8px;
+  }
+
+  .stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

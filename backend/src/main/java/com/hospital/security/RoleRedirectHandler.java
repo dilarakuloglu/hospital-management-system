@@ -31,8 +31,7 @@ public class RoleRedirectHandler implements AuthenticationSuccessHandler {
         return switch (role) {
             // React /api/me ile rolü okuyup hasta veya hekim ekranını kendisi açar
             case PATIENT, DOCTOR -> frontendUrl;
-            // Yönetici paneli henüz yok; gelince "/admin" olacak
-            case ADMIN -> "/";
+            case ADMIN -> "/admin";
         };
     }
 }

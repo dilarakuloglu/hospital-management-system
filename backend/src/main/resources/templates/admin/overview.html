@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Genel bakış · Yönetim · Defne Poliklinik')}"></head>
+<body>
+
+<header th:replace="~{fragments/admin :: header}"></header>
+
+<div class="container admin-layout" th:with="o=${overview}">
+    <nav th:replace="~{fragments/admin :: menu('overview')}"></nav>
+
+    <main class="admin-main">
+        <div class="admin-title">
+            <div>
+                <h1>Genel bakış</h1>
+                <p class="muted" th:text="${#temporals.format(o.date, 'd MMMM yyyy EEEE')}">7 Aralık 2026 Pazartesi</p>
+            </div>
+            <!--/* Önceki / sonraki gün: aynı sayfa, adreste ?date=... */-->
+            <div class="day-switch">
+                <a th:href="@{/admin(date=${o.date.minusDays(1)})}" href="#" aria-label="Önceki gün">‹</a>
+                <a th:unless="${isToday}" th:href="@{/admin}" href="/admin">Bugün</a>
+                <a th:href="@{/admin(date=${o.date.plusDays(1)})}" href="#" aria-label="Sonraki gün">›</a>
+            </div>
+        </div>
+
+        <p class="notice" th:if="${o.holiday != null}"
+           th:text="|Resmî tatil: ${o.holiday.localName}. Poliklinik kapalı, randevu alınamaz.|">
+            Resmî tatil: Yılbaşı. Poliklinik kapalı, randevu alınamaz.
+        </p>
+
+        <div class="stat-grid">
+            <div class="stat">
+                <span class="stat-label" th:text="${isToday} ? 'Bugünkü randevu' : 'Randevu'">Bugünkü randevu</span>
+                <span class="stat-value" th:text="${o.appointmentCount}">18</span>
+            </div>
+            <div class="stat">
+                <span class="stat-label">Aktif hekim</span>
+                <span class="stat-value" th:text="${o.activeDoctorCount}">14</span>
+            </div>
+            <div class="stat">
+                <span class="stat-label">Kayıtlı hasta</span>
+                <span class="stat-value" th:text="${o.patientCount}">8</span>
+            </div>
+            <div class="stat">
+                <span class="stat-label">İzinli hekim</span>
+                <span class="stat-value" th:text="${o.onLeaveCount}">1</span>
+            </div>
+        </div>
+
+        <div class="card table-card">
+            <table class="data-table" th:unless="${o.doctors.isEmpty()}">
+                <thead>
+                <tr>
+                    <th>Hekim</th>
+                    <th>Bölüm</th>
+                    <th class="number">Randevu</th>
+                    <th class="number">Tamamlanan</th>
+                    <th class="number">Gelmedi</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="d : ${o.doctors}">
+                    <td th:text="${d.doctorName}">Doç. Dr. Mehmet Kaya</td>
+                    <td th:text="${d.departmentName}">Kardiyoloji</td>
+                    <!--/* İzinli hekimde sayılar yerine "İzinli" yazar, diğer iki hücre birleşir */-->
+                    <th:block th:if="${d.onLeave}">
+                        <td class="number text-warning" colspan="3">İzinli</td>
+                    </th:block>
+                    <th:block th:unless="${d.onLeave}">
+                        <td class="number" th:text="${d.total}">6</td>
+                        <td class="number" th:text="${d.completed}">2</td>
+                        <td class="number" th:text="${d.noShow}">0</td>
+                    </th:block>
+                </tr>
+                </tbody>
+            </table>
+            <p class="table-empty" th:if="${o.doctors.isEmpty()}">Bu gün çalışan hekim yok.</p>
+        </div>
+
+        <p class="admin-note" th:if="${o.nextHoliday != null}"
+           th:text="|Sıradaki resmî tatil: ${#temporals.format(o.nextHoliday.date, 'd MMMM yyyy EEEE')} · ${o.nextHoliday.localName}|">
+            Sıradaki resmî tatil: 1 Ocak 2027 Cuma · Yılbaşı
+        </p>
+    </main>
+</div>
+
+</body>
+</html>

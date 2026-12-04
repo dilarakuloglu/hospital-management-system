@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Erişim yok · Defne Poliklinik')}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<!--/* Giriş yapmış biri rolünün girmediği bir sayfayı açarsa (ör. hasta /admin) Spring Boot bunu gösterir */-->
+<main class="container page not-found">
+    <p class="not-found-code">403</p>
+    <h1>Bu sayfaya erişiminiz yok</h1>
+    <p class="muted">Bu sayfa başka bir kullanıcı rolüne ait.</p>
+    <a class="button primary" th:href="@{/}" href="/">Ana sayfaya dön</a>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

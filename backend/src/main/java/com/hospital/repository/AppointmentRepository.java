@@ -38,4 +38,7 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
                                                          AppointmentStatus status);
 
     long countByStatus(AppointmentStatus status);
+
+    // Yönetici genel bakışı: o günün iptal edilmemiş bütün randevuları
+    List<Appointment> findByDateAndStatusNot(LocalDate date, AppointmentStatus status);
 }

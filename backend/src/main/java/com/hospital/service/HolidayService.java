@@ -44,6 +44,13 @@ public class HolidayService {
                 .map(HolidayDto::from);
     }
 
+    // Verilen gün resmî tatil mi? (yönetici genel bakışı)
+    @Transactional
+    public Optional<HolidayDto> findHoliday(LocalDate date) {
+        ensureYearLoaded(date.getYear());
+        return holidayRepository.findByDate(date).map(HolidayDto::from);
+    }
+
     private void ensureYearLoaded(int year) {
         if (holidayRepository.existsByYear(year)) {
             return;

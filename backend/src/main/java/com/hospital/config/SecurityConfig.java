@@ -24,11 +24,13 @@ public class SecurityConfig {
         http
                 // Kurallar yukarıdan aşağı denenir, ilk uyan geçerli olur
                 .authorizeHttpRequests(auth -> auth
+                        // Yönetici paneli (Thymeleaf). Girişsiz gelen giriş sayfasına yönlendirilir
+                        .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/doctor/**").hasRole("DOCTOR")
                         .requestMatchers("/api/appointments/**", "/api/profile/**").hasRole("PATIENT")
                         // Bölüm, hekim, tatil listeleri ve /api/me: giriş yapan herkes
                         .requestMatchers("/api/**").authenticated()
-                        // Thymeleaf sayfaları (ana sayfa, hekim profili, giriş, kayıt), CSS, resimler
+                        // Diğer Thymeleaf sayfaları (ana sayfa, hekim profili, giriş, kayıt), CSS, resimler
                         .anyRequest().permitAll())
                 // CSRF: token XSRF-TOKEN çerezinde. Thymeleaf formlara kendisi gizli alan olarak ekler,
                 // React çerezden okuyup X-XSRF-TOKEN başlığıyla gönderir

@@ -1,7 +1,6 @@
 package com.hospital.controller.web;
 
 import com.hospital.dto.DepartmentDto;
-import com.hospital.entity.enums.Role;
 import com.hospital.security.AppUserDetails;
 import com.hospital.security.RoleRedirectHandler;
 import com.hospital.service.DepartmentService;
@@ -40,13 +39,9 @@ public class SiteModelAdvice {
         return frontendUrl;
     }
 
-    // Üst çubuktaki "Randevularım" linki: hasta ve hekim kendi React ekranına gider.
-    // Giriş yapılmamışsa veya yöneticiyse (paneli henüz yok) link gösterilmez
+    // Üst çubuktaki "Randevularım" / "Yönetim paneli" linki: herkes kendi ekranına gider
     @ModelAttribute("homeUrl")
     public String homeUrl(@AuthenticationPrincipal AppUserDetails user) {
-        if (user == null || user.getRole() == Role.ADMIN) {
-            return null;
-        }
-        return roleRedirectHandler.homeUrl(user.getRole());
+        return user == null ? null : roleRedirectHandler.homeUrl(user.getRole());
     }
 }
