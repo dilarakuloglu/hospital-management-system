@@ -56,7 +56,8 @@ public class AvailabilityService {
     // readOnly değil: tatiller ilk kez istenirse HolidayService veritabanına yazar
     @Transactional
     public List<DayAvailabilityDto> getAvailability(Long doctorId, LocalDate from, LocalDate to) {
-        if (!doctorRepository.existsById(doctorId)) {
+        // Pasif hekime randevu verilmez: yokmuş gibi davranılır
+        if (doctorRepository.findById(doctorId).filter(d -> d.getUser().isEnabled()).isEmpty()) {
             throw NotFoundException.of("Hekim", doctorId);
         }
         if (to.isBefore(from)) {
