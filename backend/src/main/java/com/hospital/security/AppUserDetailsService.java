@@ -1,5 +1,6 @@
 package com.hospital.security;
 
+import java.util.Locale;
 import com.hospital.repository.UserRepository;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -19,7 +20,7 @@ public class AppUserDetailsService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String email) {
-        return userRepository.findByEmail(email.trim().toLowerCase())
+        return userRepository.findByEmail(email.trim().toLowerCase(Locale.ROOT))
                 .map(AppUserDetails::new)
                 .orElseThrow(() -> new UsernameNotFoundException("Kullanıcı bulunamadı"));
     }

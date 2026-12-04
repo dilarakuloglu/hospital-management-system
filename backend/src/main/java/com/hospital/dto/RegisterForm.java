@@ -1,5 +1,6 @@
 package com.hospital.dto;
 
+import java.util.Locale;
 import com.hospital.entity.enums.Gender;
 import com.hospital.validation.ValidTcNo;
 import jakarta.validation.constraints.Email;
@@ -70,6 +71,6 @@ public class RegisterForm {
 
     // E-posta büyük/küçük harf farkı gözetmez: "Deniz@..." ile "deniz@..." aynı hesap
     public void setEmail(String email) {
-        this.email = email == null ? null : email.trim().toLowerCase();
+        this.email = email == null ? null : email.trim().toLowerCase(Locale.ROOT);
     }
 }
