@@ -94,12 +94,9 @@
                 <p>Hafta içi <strong>08:30 – 17:00</strong></p>
                 <p class="muted">Cumartesi ve pazar kapalı</p>
                 <!--/* Nager.Date'ten gelen tatil; bulunamazsa kutu hiç çizilmez */-->
-                <p class="notice" th:if="${nextHoliday != null}">
-                    Yaklaşan resmî tatil:
-                    <strong th:text="|${#temporals.format(nextHoliday.date, 'd MMMM yyyy EEEE')}, ${nextHoliday.localName}|">
-                        1 Ocak 2027 Cuma, Yılbaşı
-                    </strong>.
-                    Bu gün poliklinik kapalıdır.
+                <p class="notice" th:if="${nextHoliday != null}"
+                   th:text="|${#temporals.format(nextHoliday.date, 'd MMMM yyyy EEEE')} (${nextHoliday.localName}) resmî tatil nedeniyle poliklinik kapalıdır.|">
+                    1 Ocak 2027 Cuma (Yılbaşı) resmî tatil nedeniyle poliklinik kapalıdır.
                 </p>
             </div>
 
