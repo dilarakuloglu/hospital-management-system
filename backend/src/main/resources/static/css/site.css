@@ -674,28 +674,135 @@ a.doctor-card:hover {
 }
 
 /* Tablet: 4'lü ızgara 2'ye iner, menü linkleri gizlenir */
-/* Giriş ve kayıt sayfaları */
-.auth-page {
+/* Giriş ve kayıt sayfaları: üst menü yok, koyu zeminde iki parçalı kart */
+.auth-body {
   display: flex;
+  align-items: center;
   justify-content: center;
+  min-height: 100vh;
+  padding: 40px 24px;
+  background: #0b2f2c;
 }
 
-.auth-page {
-  padding-top: 40px;
+.auth-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  width: 100%;
+  max-width: 1040px;
+  min-height: 580px;
+  overflow: hidden;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+}
+
+/* Fotoğrafın üstüne koyu yeşil örtü; yazı okunur, tabela seçilmez */
+.auth-photo {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 36px 40px;
+  color: #fff;
+  background:
+    linear-gradient(rgba(11, 47, 44, 0.15) 30%, rgba(11, 47, 44, 0.88)),
+    url("/images/login-hospital.jpg") 50% 55% / cover;
+}
+
+.auth-photo .footer-logo {
+  align-self: flex-start;
+  margin: 0;
+}
+
+.auth-photo h2 {
+  margin: 0 0 10px;
+  font-size: 2rem;
+  line-height: 1.2;
+}
+
+.auth-photo p {
+  max-width: 360px;
+  margin: 0;
+  color: #e1f5ee;
+  line-height: 1.6;
+}
+
+.auth-side {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 48px 56px 28px;
 }
 
 .auth-card {
   width: 100%;
-  max-width: 460px;
-  padding: 28px;
-  border-top: 4px solid var(--color-primary);
+  margin-bottom: auto;
+  margin-top: auto;
 }
 
 .auth-card h1 {
-  margin: 0 0 4px;
-  font-size: 1.4rem;
+  margin: 0 0 6px;
+  font-size: 1.8rem;
   font-weight: 700;
   color: var(--color-primary-dark);
+}
+
+.auth-card .form-field input,
+.auth-card .form-field select {
+  padding: 11px 12px;
+  background: #f8fafb;
+  border-color: var(--color-border);
+}
+
+.auth-card .form-field input:focus,
+.auth-card .form-field select:focus {
+  background: #fff;
+  border-color: var(--color-primary);
+}
+
+.auth-bottom {
+  margin: 32px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+.auth-bottom a {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+@media (max-width: 760px) {
+  .auth-body {
+    display: block;
+    padding: 0;
+    background: #fff;
+  }
+
+  .auth-shell {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 100vh;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .auth-photo {
+    min-height: 200px;
+    padding: 20px 24px;
+  }
+
+  .auth-photo h2 {
+    font-size: 1.5rem;
+  }
+
+  .auth-photo p {
+    display: none;
+  }
+
+  .auth-side {
+    padding: 28px 24px 20px;
+  }
 }
 
 .auth-card > .muted {
@@ -837,10 +944,6 @@ button.button {
 
   .form-row {
     grid-template-columns: 1fr;
-  }
-
-  .auth-card {
-    padding: 20px;
   }
 
   .grid-4,

@@ -46,6 +46,23 @@
 </header>
 
 <!--/* Hata sayfalarında modelde bölüm listesi olmayabilir; o zaman o sütun gizlenir */-->
+<!--/* Giriş ve kayıt sayfalarının sol tarafı: fotoğraf, logo ve karşılama yazısı */-->
+<aside class="auth-photo" th:fragment="authPhoto(title, text)">
+    <a class="logo footer-logo" th:href="@{/}" href="/">
+        <span class="logo-name">DEFNE</span>
+        <span class="logo-sub">POLİKLİNİĞİ</span>
+    </a>
+    <div>
+        <h2 th:text="${title}">Tekrar hoş geldiniz</h2>
+        <p th:text="${text}">Açıklama</p>
+    </div>
+</aside>
+
+<!--/* Formun altındaki satır; üst menü olmadığı için ana sayfaya dönüş buradan */-->
+<p class="auth-bottom" th:fragment="authBottom">
+    © 2026 Defne Poliklinik · <a th:href="@{/}" href="/">Ana sayfaya dön</a>
+</p>
+
 <footer class="site-footer" th:fragment="footer">
     <div class="container footer-grid">
         <div class="footer-brand">
