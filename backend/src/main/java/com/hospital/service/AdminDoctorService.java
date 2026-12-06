@@ -131,13 +131,8 @@ public class AdminDoctorService {
     @Transactional(readOnly = true)
     public AdminDoctorDetail detail(Long id) {
         Doctor doctor = find(id);
-        LocalDate today = LocalDate.now();
-        List<AdminDoctorDetail.Leave> leaves = leaveRepository.findByDoctorIdOrderByStartDateDesc(id).stream()
-                .map(l -> new AdminDoctorDetail.Leave(l.getId(), l.getStartDate(), l.getEndDate(), l.getReason(),
-                        l.getEndDate().isBefore(today)))
-                .toList();
         return new AdminDoctorDetail(doctor.getId(), doctor.getDisplayName(), doctor.getUser().getEmail(),
-                doctor.getDepartment().getName(), doctor.getUser().isEnabled(), futureActive(id).size(), leaves);
+                doctor.getDepartment().getName(), doctor.getUser().isEnabled(), futureActive(id).size());
     }
 
     // Düzenleme formu, hekimin şu anki bilgileriyle dolu

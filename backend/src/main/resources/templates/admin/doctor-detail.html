@@ -43,77 +43,7 @@
             </div>
         </form>
 
-        <!--/* 2) İzinler */-->
-        <section class="card admin-card">
-            <h2 class="card-title">İzinler</h2>
-            <p class="form-hint">İzinli günlerde hastalar bu hekimden randevu alamaz.</p>
-
-            <table class="data-table leave-table" th:unless="${doctor.leaves.isEmpty()}">
-                <thead>
-                <tr>
-                    <th>Tarih</th>
-                    <th>Neden</th>
-                    <th></th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr th:each="l : ${doctor.leaves}" th:classappend="${l.past} ? 'muted'">
-                    <td th:text="${l.startDate == l.endDate}
-                            ? ${#temporals.format(l.startDate, 'd MMMM yyyy')}
-                            : |${#temporals.format(l.startDate, 'd MMMM')} – ${#temporals.format(l.endDate, 'd MMMM yyyy')}|">
-                        21 Aralık – 25 Aralık 2026
-                    </td>
-                    <td th:text="${l.reason} ?: '–'">Kongre</td>
-                    <td class="number">
-                        <span th:if="${l.past}">Geçti</span>
-                        <form th:unless="${l.past}" th:action="|${base}/izinler/${l.id}/sil|" method="post"
-                              data-confirm="Bu izin silinsin mi? O günler yeniden randevuya açılır.">
-                            <button class="link-button danger" type="submit">Sil</button>
-                        </form>
-                    </td>
-                </tr>
-                </tbody>
-            </table>
-            <p class="table-empty" th:if="${doctor.leaves.isEmpty()}">Kayıtlı izin yok.</p>
-
-            <form class="leave-form" th:action="|${base}/izinler|" th:object="${leaveForm}" method="post" novalidate>
-                <div class="form-field">
-                    <label for="startDate">Başlangıç</label>
-                    <input type="date" th:field="*{startDate}" th:errorclass="invalid">
-                </div>
-                <div class="form-field">
-                    <label for="endDate">Bitiş</label>
-                    <input type="date" th:field="*{endDate}" th:errorclass="invalid">
-                </div>
-                <div class="form-field leave-reason">
-                    <label for="reason">Neden <span class="muted">(isteğe bağlı)</span></label>
-                    <input th:field="*{reason}" maxlength="200" placeholder="Yıllık izin">
-                </div>
-                <button class="button secondary" type="submit" th:if="${leaveConflicts == null}">İzin ekle</button>
-            </form>
-            <!--/* Form dışında hata gösterme: leaveForm'un bütün alanlarının hataları alt alta */-->
-            <p class="field-error" th:errors="${leaveForm.*}">Hata</p>
-
-            <th:block th:if="${leaveConflicts != null}">
-                <p class="notice" th:text="|Bu tarihlerde ${leaveConflicts} aktif randevu var. İzin eklenirse bu randevular iptal edilir; hastalar Randevularım sayfasında iptal edilmiş olarak görür.|">
-                    Bu tarihlerde 3 aktif randevu var...
-                </p>
-                <div class="form-actions">
-                    <a class="button secondary" th:href="${base}" href="#">Vazgeç</a>
-                    <!--/* form="...": buton formun dışında ama o formu gönderir */-->
-                    <button class="button primary" type="submit" form="leave-form-confirm"
-                            th:text="|İzni ekle ve ${leaveConflicts} randevuyu iptal et|">İzni ekle ve 3 randevuyu iptal et</button>
-                </div>
-                <form id="leave-form-confirm" th:action="|${base}/izinler|" th:object="${leaveForm}" method="post" hidden>
-                    <input type="hidden" th:field="*{startDate}">
-                    <input type="hidden" th:field="*{endDate}">
-                    <input type="hidden" th:field="*{reason}">
-                    <input type="hidden" name="confirm" value="true">
-                </form>
-            </th:block>
-        </section>
-
-        <!--/* 3) Hesap durumu */-->
+        <!--/* 2) Hesap durumu */-->
         <section class="card admin-card">
             <h2 class="card-title">Hesap</h2>
             <th:block th:if="${doctor.enabled}">

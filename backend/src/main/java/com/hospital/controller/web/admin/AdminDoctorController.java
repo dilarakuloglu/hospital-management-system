@@ -1,7 +1,6 @@
 package com.hospital.controller.web.admin;
 
 import com.hospital.dto.admin.DoctorForm;
-import com.hospital.dto.admin.LeaveForm;
 import com.hospital.dto.admin.NewDoctorForm;
 import com.hospital.exception.ConfirmationRequiredException;
 import com.hospital.exception.FieldException;
@@ -19,7 +18,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-// Yönetici: hekim listesi, yeni hekim, hekim detayı (bilgiler, çalışma saatleri, izinler, aktif/pasif)
+// Yönetici: hekim listesi, yeni hekim, hekim detayı (bilgiler, çalışma saatleri, aktif/pasif)
 @Controller
 @RequestMapping("/admin/hekimler")
 public class AdminDoctorController {
@@ -76,14 +75,12 @@ public class AdminDoctorController {
     @GetMapping("/{id}")
     public String detail(@PathVariable Long id, Model model) {
         model.addAttribute("form", doctorService.editForm(id));
-        model.addAttribute("leaveForm", new LeaveForm());
         return detailPage(id, model);
     }
 
     @PostMapping("/{id}")
     public String update(@PathVariable Long id, @Valid @ModelAttribute("form") DoctorForm form, BindingResult result,
                          Model model, RedirectAttributes redirect) {
-        model.addAttribute("leaveForm", new LeaveForm());
         if (result.hasErrors()) {
             return detailPage(id, model);
         }
@@ -98,32 +95,6 @@ public class AdminDoctorController {
             model.addAttribute("formConflicts", e.getCount());
         }
         return detailPage(id, model);
-    }
-
-    @PostMapping("/{id}/izinler")
-    public String addLeave(@PathVariable Long id, @Valid @ModelAttribute("leaveForm") LeaveForm leaveForm,
-                           BindingResult result, Model model, RedirectAttributes redirect) {
-        model.addAttribute("form", doctorService.editForm(id));
-        if (result.hasErrors()) {
-            return detailPage(id, model);
-        }
-        try {
-            int cancelled = doctorService.addLeave(id, leaveForm);
-            redirect.addFlashAttribute("message", withCancelled("İzin eklendi.", cancelled));
-            return "redirect:/admin/hekimler/" + id;
-        } catch (FieldException e) {
-            result.rejectValue(e.getField(), "invalid", e.getMessage());
-        } catch (ConfirmationRequiredException e) {
-            model.addAttribute("leaveConflicts", e.getCount());
-        }
-        return detailPage(id, model);
-    }
-
-    @PostMapping("/{id}/izinler/{leaveId}/sil")
-    public String deleteLeave(@PathVariable Long id, @PathVariable Long leaveId, RedirectAttributes redirect) {
-        doctorService.deleteLeave(id, leaveId);
-        redirect.addFlashAttribute("message", "İzin silindi.");
-        return "redirect:/admin/hekimler/" + id;
     }
 
     @PostMapping("/{id}/durum")

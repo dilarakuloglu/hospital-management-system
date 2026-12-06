@@ -27,10 +27,11 @@
     </div>
 </header>
 
-<!--/* active: o an açık sayfa ('overview', 'doctors', 'holidays'); menüde koyu görünür */-->
+<!--/* active: o an açık sayfa ('overview', 'doctors', 'leaves', 'holidays'); menüde koyu görünür */-->
 <nav class="admin-menu" th:fragment="menu(active)" aria-label="Yönetim menüsü">
     <a th:href="@{/admin}" href="/admin" th:classappend="${active == 'overview'} ? 'active'">Genel bakış</a>
     <a th:href="@{/admin/hekimler}" href="/admin/hekimler" th:classappend="${active == 'doctors'} ? 'active'">Hekimler</a>
+    <a th:href="@{/admin/izinler}" href="/admin/izinler" th:classappend="${active == 'leaves'} ? 'active'">İzinler</a>
     <a th:href="@{/admin/tatiller}" href="/admin/tatiller" th:classappend="${active == 'holidays'} ? 'active'">Tatiller</a>
     <a class="admin-menu-site" th:href="@{/}" href="/">Siteyi görüntüle</a>
 </nav>
@@ -99,6 +100,13 @@
     </table>
     <p class="field-error" th:errors="*{schedule}">En az bir çalışma günü seçin</p>
 </th:block>
+
+<!--/* İzin tarihi: tek günse "21 Aralık 2026", aralıksa "21 Aralık – 25 Aralık 2026" */-->
+<span th:fragment="leaveDates(l)" th:text="${l.startDate == l.endDate}
+        ? ${#temporals.format(l.startDate, 'd MMMM yyyy')}
+        : |${#temporals.format(l.startDate, 'd MMMM')} – ${#temporals.format(l.endDate, 'd MMMM yyyy')}|">
+    21 Aralık – 25 Aralık 2026
+</span>
 
 <!--/* data-confirm'lü formlar gönderilmeden önce tarayıcının onay penceresi çıkar */-->
 <script th:fragment="confirmScript">

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('İzinler · Yönetim · Defne Poliklinik')}"></head>
+<body>
+
+<header th:replace="~{fragments/admin :: header}"></header>
+
+<div class="container admin-layout">
+    <nav th:replace="~{fragments/admin :: menu('leaves')}"></nav>
+
+    <main class="admin-main">
+        <div class="admin-title">
+            <h1>İzinler</h1>
+        </div>
+
+        <p class="flash" th:if="${message}" th:text="${message}">İzin eklendi.</p>
+
+        <!--/* 1) İzin ekle */-->
+        <section class="card admin-card">
+            <h2 class="card-title">İzin ekle</h2>
+            <form class="leave-form-wide" th:action="@{/admin/izinler}" th:object="${form}" method="post" novalidate>
+                <div class="form-field">
+                    <label for="doctorId">Hekim</label>
+                    <select th:field="*{doctorId}" th:errorclass="invalid">
+                        <option value="">Seçin</option>
+                        <option th:each="d : ${doctors}" th:value="${d.id}" th:text="|${d.name} · ${d.departmentName}|">
+                            Doç. Dr. Mehmet Kaya · Kardiyoloji
+                        </option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label for="startDate">Başlangıç</label>
+                    <input type="date" th:field="*{startDate}" th:errorclass="invalid">
+                </div>
+                <div class="form-field">
+                    <label for="endDate">Bitiş</label>
+                    <input type="date" th:field="*{endDate}" th:errorclass="invalid">
+                </div>
+                <div class="form-field leave-reason">
+                    <label for="reason">Neden</label>
+                    <input th:field="*{reason}" maxlength="200" placeholder="Yıllık izin">
+                </div>
+                <button class="button primary" type="submit" th:if="${conflicts == null}">İzin ekle</button>
+            </form>
+            <p class="field-error" th:errors="${form.*}">Hata</p>
+
+            <!--/* İzin günlerinde randevu varsa: hekim sayfasındaki gibi önce uyarı, sonra onay */-->
+            <th:block th:if="${conflicts != null}">
+                <p class="notice" th:text="|Bu tarihlerde ${conflicts} aktif randevu var. İzin eklenirse bu randevular iptal edilir; hastalar Randevularım sayfasında iptal edilmiş olarak görür.|">
+                    Bu tarihlerde 3 aktif randevu var...
+                </p>
+                <div class="form-actions">
+                    <a class="button secondary" th:href="@{/admin/izinler}" href="#">Vazgeç</a>
+                    <button class="button primary" type="submit" form="leave-form-confirm"
+                            th:text="|İzni ekle ve ${conflicts} randevuyu iptal et|">İzni ekle ve 3 randevuyu iptal et</button>
+                </div>
+                <form id="leave-form-confirm" th:action="@{/admin/izinler}" th:object="${form}" method="post" hidden>
+                    <input type="hidden" th:field="*{doctorId}">
+                    <input type="hidden" th:field="*{startDate}">
+                    <input type="hidden" th:field="*{endDate}">
+                    <input type="hidden" th:field="*{reason}">
+                    <input type="hidden" name="confirm" value="true">
+                </form>
+            </th:block>
+        </section>
+
+        <!--/* 2) Yaklaşan ve devam eden izinler */-->
+        <section class="card table-card leaves-card">
+            <h2 class="table-title" th:text="|Yaklaşan ve devam eden izinler (${leaves.current.size()})|">
+                Yaklaşan ve devam eden izinler (3)
+            </h2>
+            <table class="data-table" th:unless="${leaves.current.isEmpty()}">
+                <thead>
+                <tr>
+                    <th>Hekim</th>
+                    <th>Bölüm</th>
+                    <th>Tarih</th>
+                    <th class="number">Gün</th>
+                    <th>Neden</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="l : ${leaves.current}">
+                    <td><a class="table-link" th:href="@{/admin/hekimler/{id}(id=${l.doctorId})}" href="#"
+                           th:text="${l.doctorName}">Op. Dr. Burak Aydın</a></td>
+                    <td th:text="${l.departmentName}">Kulak Burun Boğaz</td>
+                    <td>
+                        <span th:replace="~{fragments/admin :: leaveDates(${l})}">7 – 9 Aralık 2026</span>
+                        <span class="text-warning" th:if="${l.ongoing}"> · şu an izinli</span>
+                    </td>
+                    <td class="number" th:text="${l.days}">3</td>
+                    <td th:text="${l.reason} ?: '–'">Yıllık izin</td>
+                    <td class="number">
+                        <form th:action="@{/admin/izinler/{id}/sil(id=${l.id})}" method="post"
+                              data-confirm="Bu izin silinsin mi? O günler yeniden randevuya açılır.">
+                            <button class="link-button danger" type="submit">Sil</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+            <p class="table-empty" th:if="${leaves.current.isEmpty()}">Yaklaşan izin yok.</p>
+        </section>
+
+        <!--/* 3) Geçmiş izinler: sadece ?gecmis=true ile açılır */-->
+        <p class="admin-note" th:unless="${leaves.past.isEmpty()}">
+            <span th:text="|Geçmiş izinler (${leaves.past.size()})|">Geçmiş izinler (12)</span> ·
+            <a class="table-link" th:unless="${showPast}" th:href="@{/admin/izinler(gecmis=true)}" href="#">göster</a>
+            <a class="table-link" th:if="${showPast}" th:href="@{/admin/izinler}" href="#">gizle</a>
+        </p>
+        <section class="card table-card" th:if="${showPast and !leaves.past.isEmpty()}">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>Hekim</th>
+                    <th>Bölüm</th>
+                    <th>Tarih</th>
+                    <th class="number">Gün</th>
+                    <th>Neden</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr class="muted" th:each="l : ${leaves.past}">
+                    <td th:text="${l.doctorName}">Uzm. Dr. Selin Kurt</td>
+                    <td th:text="${l.departmentName}">Kulak Burun Boğaz</td>
+                    <td><span th:replace="~{fragments/admin :: leaveDates(${l})}">2 – 6 Kasım 2026</span></td>
+                    <td class="number" th:text="${l.days}">5</td>
+                    <td th:text="${l.reason} ?: '–'">Kongre</td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
+</div>
+
+<script th:replace="~{fragments/admin :: confirmScript}"></script>
+</body>
+</html>

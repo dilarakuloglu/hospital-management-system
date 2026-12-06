@@ -19,6 +19,14 @@ public interface DoctorLeaveRepository extends JpaRepository<DoctorLeave, Long> 
     // Verilen günü kapsayan bütün izinler: startDate <= gün <= endDate
     List<DoctorLeave> findByStartDateLessThanEqualAndEndDateGreaterThanEqual(LocalDate date1, LocalDate date2);
 
+    // Bütün izinler hekim, kullanıcı ve bölümüyle tek sorguda (her satır için ayrı sorgu atılmaz)
+    @Query("""
+            SELECT l FROM DoctorLeave l
+            JOIN FETCH l.doctor d JOIN FETCH d.user JOIN FETCH d.department
+            ORDER BY l.startDate
+            """)
+    List<DoctorLeave> findAllWithDoctor();
+
     // JPQL ile yazılmış özel sorgu: verilen tarih hekimin bir izin aralığına düşüyor mu?
     @Query("""
             SELECT COUNT(l) > 0 FROM DoctorLeave l
