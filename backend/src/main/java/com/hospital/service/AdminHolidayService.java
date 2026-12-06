@@ -10,11 +10,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Service
@@ -47,11 +44,6 @@ public class AdminHolidayService {
                 .map(h -> new AdminHolidaysDto.Row(h.getDate(), h.getCleanName(), h.isTentative(),
                         counts.getOrDefault(h.getDate(), 0L).intValue(), h.getDate().isBefore(today)))
                 .toList();
-        LocalDateTime lastFetchedAt = holidays.stream()
-                .map(Holiday::getFetchedAt)
-                .filter(Objects::nonNull)
-                .max(Comparator.naturalOrder())
-                .orElse(null);
-        return new AdminHolidaysDto(year, lastFetchedAt, rows);
+        return new AdminHolidaysDto(year, rows);
     }
 }

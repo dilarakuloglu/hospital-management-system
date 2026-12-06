@@ -11,17 +11,12 @@
     <main class="admin-main">
         <div class="admin-title">
             <div>
-                <h1 th:text="|Resmî tatiller · ${p.year}|">Resmî tatiller · 2027</h1>
-                <p class="muted">
-                    Kaynak: <a class="table-link" href="https://date.nager.at" target="_blank" rel="noopener">date.nager.at</a>
-                    <br th:if="${p.lastFetchedAt != null}">
-                    <span th:if="${p.lastFetchedAt != null}"
-                          th:text="|Son güncelleme: ${#temporals.format(p.lastFetchedAt, 'd MMMM yyyy HH:mm')}|">
-                        Son güncelleme: 6 Aralık 2026 20:10</span>
-                </p>
+                <h1>Resmî tatiller</h1>
+                <p class="muted">Bu günlerde poliklinik kapalıdır; hastalar randevu alamaz.</p>
             </div>
             <div class="day-switch">
                 <a th:href="@{/admin/tatiller(year=${p.year - 1})}" href="#" aria-label="Önceki yıl">‹</a>
+                <span class="day-switch-label" th:text="${p.year}">2027</span>
                 <a th:href="@{/admin/tatiller(year=${p.year + 1})}" href="#" aria-label="Sonraki yıl">›</a>
             </div>
             <form th:action="@{/admin/tatiller/guncelle}" method="post">
@@ -32,8 +27,6 @@
 
         <p class="flash" th:if="${message}" th:text="${message}">2027 tatilleri güncellendi.</p>
         <p class="flash error" th:if="${errorMessage}" th:text="${errorMessage}">Nager.Date servisine ulaşılamadı.</p>
-
-        <p class="form-hint holiday-hint">Bu günlerde poliklinik kapalıdır; hastalar randevu alamaz.</p>
 
         <div class="card table-card">
             <table class="data-table" th:unless="${p.holidays.isEmpty()}">

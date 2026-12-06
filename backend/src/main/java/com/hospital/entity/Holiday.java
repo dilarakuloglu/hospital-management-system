@@ -4,10 +4,8 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 
 /**
  * Tablo 7 - holidays
@@ -38,11 +36,6 @@ public class Holiday {
 
     @Column(name = "holiday_year", nullable = false)
     private int year;
-
-    // Nager.Date'ten ne zaman alındı (yönetici panelinde "son güncelleme")
-    @CreationTimestamp
-    @Column(name = "fetched_at")
-    private LocalDateTime fetchedAt;
 
     // Nager.Date dini bayramların henüz kesinleşmemiş tarihlerine İngilizce not ekliyor:
     // "Ramazan Bayramı 1. Gün (Tentative Date)"
