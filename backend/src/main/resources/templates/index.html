@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Defne Poliklinik · Online Randevu')}"></head>
-<body>
+<body class="home">
 
 <header th:replace="~{fragments/layout :: header}"></header>
 
@@ -38,30 +38,58 @@
 
     <section class="section">
         <div class="container">
-            <h2>Kliniğimiz</h2>
-            <div class="grid grid-3">
-                <figure class="photo-card">
-                    <img src="/images/bekleme-salonu.jpg" th:src="@{/images/bekleme-salonu.jpg}" width="800" height="519"
-                         loading="lazy" alt="Turkuaz koltuklu bekleme salonu">
+            <div class="section-head">
+                <h2>Kliniğimiz</h2>
+                <p class="muted">Muayeneden tahlile, ihtiyacınız olan her şey tek çatı altında.</p>
+            </div>
+            <!--/* İlk kare büyük: 2 sütun, 2 satır kaplar (CSS: .facility:first-child) */-->
+            <div class="facility-grid">
+                <figure class="facility">
+                    <img src="/images/login-hospital.jpg" th:src="@{/images/login-hospital.jpg}" width="1400" height="843"
+                         loading="lazy" alt="Akşam üstü ışıkları yanan klinik binası" style="object-position: 50% 72%">
                     <figcaption>
-                        <strong>Ferah bekleme salonu</strong>
-                        <span class="muted">Randevu saatinize kadar rahatça bekleyin.</span>
+                        <strong>Merkezi konum</strong>
+                        <span>Kızılay'a yürüme mesafesinde; otobüs ve metro durakları hemen yanı başımızda.</span>
                     </figcaption>
                 </figure>
-                <figure class="photo-card">
+                <figure class="facility">
                     <img src="/images/danisma.jpg" th:src="@{/images/danisma.jpg}" width="800" height="544"
                          loading="lazy" alt="Klinik girişindeki danışma bankosu">
                     <figcaption>
                         <strong>Danışma</strong>
-                        <span class="muted">Girişte sizi karşılayıp yönlendiriyoruz.</span>
+                        <span>Girişte sizi karşılayıp yönlendiriyoruz.</span>
                     </figcaption>
                 </figure>
-                <figure class="photo-card">
+                <figure class="facility">
                     <img src="/images/muayene.jpg" th:src="@{/images/muayene.jpg}" width="800" height="521"
                          loading="lazy" alt="Hekim muayene odasında hastayla konuşuyor">
                     <figcaption>
                         <strong>Muayene odaları</strong>
-                        <span class="muted">Her hekimin kendi odası, sakin bir ortam.</span>
+                        <span>Her hekimin kendi odası, sakin bir ortam.</span>
+                    </figcaption>
+                </figure>
+                <figure class="facility">
+                    <img src="/images/laboratuvar.jpg" th:src="@{/images/laboratuvar.jpg}" width="1200" height="800"
+                         loading="lazy" alt="Rafta dizili renkli kapaklı kan tüpleri">
+                    <figcaption>
+                        <strong>Laboratuvar</strong>
+                        <span>Kan ve idrar tahlilleri aynı gün sonuçlanır.</span>
+                    </figcaption>
+                </figure>
+                <figure class="facility">
+                    <img src="/images/goruntuleme.jpg" th:src="@{/images/goruntuleme.jpg}" width="1200" height="1800"
+                         loading="lazy" alt="Ultrason cihazı ve ekranı" style="object-position: 50% 35%">
+                    <figcaption>
+                        <strong>Görüntüleme</strong>
+                        <span>Ultrason ve röntgen çekimleri muayeneyle aynı katta.</span>
+                    </figcaption>
+                </figure>
+                <figure class="facility">
+                    <img src="/images/bekleme-salonu.jpg" th:src="@{/images/bekleme-salonu.jpg}" width="800" height="519"
+                         loading="lazy" alt="Turkuaz koltuklu bekleme salonu">
+                    <figcaption>
+                        <strong>Ferah bekleme salonu</strong>
+                        <span>Randevu saatinize kadar rahatça bekleyin.</span>
                     </figcaption>
                 </figure>
             </div>

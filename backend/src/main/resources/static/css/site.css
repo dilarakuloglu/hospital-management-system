@@ -238,33 +238,6 @@ a {
   font-weight: 700;
 }
 
-/* Fotoğraflı kart: üstte resim, altta yazı */
-.photo-card {
-  margin: 0;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 6px;
-  overflow: hidden; /* resmin köşeleri de kartla birlikte yuvarlansın */
-}
-
-.photo-card img {
-  display: block;
-  width: 100%;
-  height: 180px;
-  object-fit: cover; /* oranı bozmadan kutuyu doldurur, taşan kısım kırpılır */
-}
-
-.photo-card figcaption {
-  padding: 12px 16px 16px;
-  font-size: 0.9rem;
-}
-
-.photo-card strong {
-  display: block;
-  margin-bottom: 2px;
-  font-weight: 600;
-}
-
 /* İçerik bölümleri */
 .section {
   padding: 40px 0 8px;
@@ -1371,4 +1344,318 @@ button.button {
 .day-switch-label {
   padding: 0 6px;
   font-weight: 600;
+}
+
+/* ---- Ana sayfa: sıcak İskandinav görünümü ----
+   Sadece <body class="home"> içinde geçerli; diğer sayfalar etkilenmez */
+.home {
+  --home-bg: #f6f1ea;      /* krem zemin */
+  --home-surface: #fffdf9; /* kutular */
+  --home-sage: #dfe9e2;    /* adaçayı yeşili blok */
+  --home-sand: #ece4d8;    /* kum rengi */
+  --home-ink: #173d38;     /* başlıklar */
+  --home-green: #1f4d47;
+  --home-muted: #77706a;
+  background: var(--home-bg);
+}
+
+.home h1,
+.home h2,
+.home h3,
+.home .doctor-card strong {
+  font-family: "Manrope", "Inter", sans-serif;
+  letter-spacing: -0.01em;
+}
+
+.home .muted {
+  color: var(--home-muted);
+}
+
+.home .site-header {
+  background: var(--home-bg);
+  border-bottom: none;
+}
+
+.home .site-header .logo {
+  border-left-color: var(--home-green);
+}
+
+.home .site-header .logo-name {
+  color: var(--home-green);
+}
+
+.home .button {
+  border-radius: 8px;
+}
+
+.home .button.primary {
+  background: var(--home-green);
+}
+
+.home .button.primary:hover {
+  background: var(--home-ink);
+}
+
+.home .button.secondary {
+  background: var(--home-sand);
+  border-color: transparent;
+}
+
+.home .button.secondary:hover {
+  background: #e2d7c7;
+  color: var(--home-ink);
+}
+
+/* Üst alan: solda adaçayı yeşili blok, sağda büyük yuvarlak köşeli fotoğraf */
+.home .hero {
+  padding: 16px 0 8px;
+  background: none;
+  border-bottom: none;
+}
+
+.home .hero-inner {
+  gap: 16px;
+  align-items: stretch;
+}
+
+.home .hero-inner > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 44px 40px;
+  background: var(--home-sage);
+  border-radius: 20px;
+}
+
+.home .hero h1 {
+  font-size: 2.4rem;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: var(--home-ink);
+}
+
+.home .hero p {
+  color: #4b5f58;
+}
+
+.home .button.large {
+  align-self: flex-start;
+  border-radius: 10px;
+}
+
+.home .hero-image {
+  height: 100%;
+  min-height: 340px;
+  border-radius: 20px;
+}
+
+.home .hero-stats li {
+  border-left-color: #bfd2c6;
+  color: #4b5f58;
+}
+
+.home .hero-stats strong {
+  font-family: "Manrope", "Inter", sans-serif;
+  color: var(--home-ink);
+}
+
+/* Bölüm başlıkları: alt çizgi yok, sade ve büyük */
+.home .section {
+  padding-top: 48px;
+}
+
+.home .section h2 {
+  margin-bottom: 18px;
+  padding-bottom: 0;
+  border-bottom: none;
+  font-size: 1.6rem;
+  color: var(--home-ink);
+}
+
+/* Kutular: çerçevesiz, krem üstünde açık zemin, yumuşak köşe */
+.home .card {
+  background: var(--home-surface);
+  border: none;
+  border-radius: 16px;
+  box-shadow: none;
+}
+
+.home .card {
+  padding: 18px 20px;
+}
+
+.home .card h3,
+.home .doctor-card strong {
+  color: var(--home-green);
+}
+
+.home a.doctor-card {
+  transition: background 0.15s;
+}
+
+.home a.doctor-card:hover {
+  background: var(--home-sage);
+}
+
+.home .avatar {
+  background: var(--home-sage);
+  color: var(--home-green);
+  font-weight: 700;
+}
+
+.home a.doctor-card:hover .avatar {
+  background: var(--home-surface);
+}
+
+/* Çalışma saatleri ve iletişim */
+.home .notice {
+  border: none;
+  border-radius: 14px;
+  background: #f3e6d6;
+  color: #5c4530;
+}
+
+.home .contact-list dt {
+  color: var(--home-muted);
+}
+
+.home .map-frame {
+  border: none;
+  border-radius: 16px;
+}
+
+.home .map-link {
+  color: var(--home-green);
+}
+
+.home .site-footer {
+  background: var(--home-ink);
+}
+
+/* Ortalı bölüm başlığı ve altında tek satır açıklama */
+.home .section-head {
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+.home .section-head h2 {
+  margin-bottom: 6px;
+  font-size: 2.2rem;
+}
+
+.home .section-head p {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+/* Kliniğimiz: fotoğraflı imkân kareleri, yazı fotoğrafın üstünde */
+.facility-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 250px;
+  gap: 16px;
+}
+
+/* İlk kare 2 sütun ve 2 satır kaplar */
+.facility:first-child {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+.facility {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--home-sand);
+}
+
+.facility img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s;
+}
+
+.facility:hover img {
+  transform: scale(1.03);
+}
+
+/* Yazının arkası aşağı doğru koyulaşır, fotoğraf açık da olsa beyaz yazı okunur */
+.facility figcaption {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 60px 24px 20px;
+  color: #fff;
+  background: linear-gradient(rgba(12, 32, 29, 0), rgba(12, 32, 29, 0.6) 45%, rgba(12, 32, 29, 0.9));
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.facility strong {
+  display: block;
+  margin-bottom: 4px;
+  font-family: "Manrope", "Inter", sans-serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.facility span {
+  display: block;
+  max-width: 460px;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: #e8efec;
+}
+
+.facility:first-child figcaption {
+  padding: 80px 32px 28px;
+}
+
+.facility:first-child strong {
+  font-size: 1.9rem;
+}
+
+@media (max-width: 860px) {
+  .home .hero-inner > div {
+    padding: 28px 24px;
+  }
+
+  .home .hero h1 {
+    font-size: 1.9rem;
+  }
+
+  .home .hero-image {
+    min-height: 0;
+    height: 220px;
+  }
+
+  .home .section-head h2 {
+    font-size: 1.7rem;
+  }
+
+  .facility-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 200px;
+  }
+
+  .facility:first-child {
+    grid-row: span 1;
+  }
+}
+
+@media (max-width: 560px) {
+  .facility-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: 260px;
+  }
+
+  .facility:first-child {
+    grid-column: auto;
+  }
+
+  .facility:first-child strong {
+    font-size: 1.4rem;
+  }
 }
