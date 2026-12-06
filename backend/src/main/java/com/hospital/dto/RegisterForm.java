@@ -2,7 +2,6 @@ package com.hospital.dto;
 
 import java.util.Locale;
 import com.hospital.entity.enums.Gender;
-import com.hospital.validation.ValidTcNo;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -30,7 +29,8 @@ public class RegisterForm {
     private String lastName;
 
     @NotBlank(message = "T.C. kimlik numarası boş olamaz")
-    @ValidTcNo
+    // "?" boş değeri de kabul eder; boşluk hatası @NotBlank'ten gelsin, aynı alana iki hata yazılmasın
+    @Pattern(regexp = "(\\d{11})?", message = "T.C. kimlik numarası 11 haneli olmalı")
     private String tcNo;
 
     @NotNull(message = "Doğum tarihi seçilmedi")
