@@ -1,13 +1,10 @@
 import { useEffect, useState } from 'react'
-import DepartmentPicker from '../components/DepartmentPicker'
-import DoctorPicker from '../components/DoctorPicker'
-import DateStrip from '../components/DateStrip'
-import TimeSlots from '../components/TimeSlots'
-import PageHeader from '../components/PageHeader'
+import DoctorWeek from '../components/DoctorWeek'
 import { createAppointment, getAvailability, getDepartments, getDoctors } from '../api'
-import { longDate, nextDays, toIsoDate } from '../utils/date'
+import { dayName, longDate, rangeLabel, toIsoDate, workWeek } from '../utils/date'
 
 const MAX_WEEK_OFFSET = 4 // 5 hafta ≈ 30 gün ileriye kadar randevu
+const STEPS = ['Hekim ve saat', 'Şikâyet', 'Onay']
 
 // Adresteki sayı parametresini okur: "?doctorId=2" → 2. Yoksa ya da geçersizse null
 function readIdParam(name) {
@@ -15,15 +12,12 @@ function readIdParam(name) {
   return Number.isInteger(value) && value > 0 ? value : null
 }
 
-// "Randevu al" ekranı. Kullanıcının seçimlerini state'te tutar ve
-// her seçime göre bir sonraki adımın verisini hesaplar.
+// "Randevu al" ekranı: üstte bölüm/hekim seçimi, altta hekimlerin haftalık saatleri, sağda özet
 function AppointmentPage() {
-  // Backend'den gelen veriler
   const [departments, setDepartments] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
-  // Sayfa ilk açıldığında bir kez çalışır
   useEffect(() => {
     getDepartments()
       .then((data) => setDepartments(data))
@@ -31,25 +25,21 @@ function AppointmentPage() {
       .finally(() => setLoading(false))
   }, [])
 
-  // State: kullanıcının seçimleri
-  // Hekim sayfasından gelindiyse (?departmentId=1&doctorId=2) bölüm ve hekim seçili başlar.
-  // useState'e fonksiyon verince sadece ilk çizimde çalışır, sonraki çizimlerde tekrar okunmaz.
+  // Hekim sayfasından gelindiyse (?departmentId=1&doctorId=2) bölüm ve hekim seçili başlar
   const [departmentId, setDepartmentId] = useState(() => readIdParam('departmentId'))
-  const [doctorId, setDoctorId] = useState(() => readIdParam('doctorId'))
+  const [doctorFilter, setDoctorFilter] = useState(() => readIdParam('doctorId')) // null: tüm hekimler
   const [weekOffset, setWeekOffset] = useState(0)
-  const [date, setDate] = useState(null) // "2026-12-07"
-  const [time, setTime] = useState(null) // "09:40"
+  const [selection, setSelection] = useState(null) // { doctorId, date, time }
   const [complaint, setComplaint] = useState('')
   const [message, setMessage] = useState(null)
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState(null)
 
-  // Seçilen bölümün hekimleri (backend'den)
+  // Seçilen bölümün hekimleri
   const [doctors, setDoctors] = useState([])
-  const [doctorsLoading, setDoctorsLoading] = useState(departmentId !== null) // bölüm hazır geldiyse hemen yüklenir
+  const [doctorsLoading, setDoctorsLoading] = useState(departmentId !== null)
   const [doctorsError, setDoctorsError] = useState(null)
 
-  // departmentId her değiştiğinde yeniden çalışır
   useEffect(() => {
     if (departmentId === null) return
 
@@ -71,24 +61,23 @@ function AppointmentPage() {
     }
   }, [departmentId])
 
-  // Seçilen hekimin şeritteki 7 günü ve saatleri (backend'den)
-  const [availability, setAvailability] = useState([])
-  const [availabilityLoading, setAvailabilityLoading] = useState(doctorId !== null)
+  // Bölümdeki her hekimin bu haftası: { [doctorId]: gün listesi }
+  const week = workWeek(weekOffset)
+  const from = toIsoDate(week[0])
+  const to = toIsoDate(week[4])
+  const [availability, setAvailability] = useState({})
+  const [availabilityLoading, setAvailabilityLoading] = useState(true)
   const [availabilityError, setAvailabilityError] = useState(null)
   const [refreshKey, setRefreshKey] = useState(0) // artırınca takvim yeniden istenir
 
-  // Hekim, hafta veya refreshKey değişince yeniden çalışır
+  // Hekimler, hafta veya refreshKey değişince her hekim için ayrı istek atılır, hepsi bitince çizilir
   useEffect(() => {
-    if (doctorId === null) return
-
-    const week = nextDays(7, weekOffset * 7)
-    const from = toIsoDate(week[0])
-    const to = toIsoDate(week[6])
+    if (doctors.length === 0) return
 
     let ignore = false
-    getAvailability(doctorId, from, to)
-      .then((data) => {
-        if (!ignore) setAvailability(data)
+    Promise.all(doctors.map((d) => getAvailability(d.id, from, to).then((days) => [d.id, days])))
+      .then((entries) => {
+        if (!ignore) setAvailability(Object.fromEntries(entries))
       })
       .catch(() => {
         if (!ignore) setAvailabilityError('Takvim yüklenemedi. Lütfen daha sonra tekrar deneyin.')
@@ -100,54 +89,34 @@ function AppointmentPage() {
     return () => {
       ignore = true
     }
-  }, [doctorId, weekOffset, refreshKey])
+  }, [doctors, from, to, refreshKey])
 
   // Seçimlerden türetilen veriler
-  // (State'te saklamıyoruz; her çizimde seçimlerden yeniden hesaplanıyor.)
   const department = departments.find((d) => d.id === departmentId)
-  const doctor = doctors.find((d) => d.id === doctorId)
+  const visibleDoctors = doctorFilter === null ? doctors : doctors.filter((d) => d.id === doctorFilter)
+  const selectedDoctor = doctors.find((d) => d.id === selection?.doctorId)
+  const currentStep = message ? 3 : selection ? 2 : 1
 
-  // Backend'in gün listesini DateStrip'in beklediği biçime çeviriyoruz
-  const days = availability.map((d) => ({
-    date: new Date(d.date + 'T00:00'),
-    closed: !d.open,
-    closedLabel: d.closedReason,
-  }))
-
-  // Seçilen günün saatleri backend'den hazır geliyor
-  const slots = availability.find((d) => d.date === date)?.slots ?? []
-
-  // Olay yöneticileri
-  // Bir üst seçim değişince alttaki seçimler geçersiz olur, onları sıfırlıyoruz.
+  // Bir üst seçim değişince alttaki seçimler geçersiz olur, onları sıfırlıyoruz
   function selectDepartment(id) {
     if (id === departmentId) return
     setDepartmentId(id)
+    setDoctorFilter(null)
     setDoctors([])
     setDoctorsLoading(true)
     setDoctorsError(null)
-    setDoctorId(null)
-    setDate(null)
-    setTime(null)
-    setMessage(null)
-  }
-
-  function selectDoctor(id) {
-    if (id === doctorId) return
-    setDoctorId(id)
     setWeekOffset(0)
     resetAvailability()
     setMessage(null)
   }
 
-  function selectDate(iso) {
-    setDate(iso)
-    setTime(null)
-    setMessage(null)
-    setSubmitError(null)
+  function selectDoctorFilter(id) {
+    setDoctorFilter(id)
+    if (selection && id !== null && selection.doctorId !== id) setSelection(null)
   }
 
-  function selectTime(value) {
-    setTime(value)
+  function selectSlot(doctorId, date, time) {
+    setSelection({ doctorId, date, time })
     setMessage(null)
     setSubmitError(null)
   }
@@ -157,25 +126,24 @@ function AppointmentPage() {
     resetAvailability()
   }
 
-  // Yeni takvim yüklenirken eski haftanın günleri ve seçimleri temizlenir
+  // Yeni takvim yüklenirken eski haftanın saatleri ve seçim temizlenir
   function resetAvailability() {
-    setAvailability([])
+    setAvailability({})
     setAvailabilityLoading(true)
     setAvailabilityError(null)
-    setDate(null)
-    setTime(null)
+    setSelection(null)
   }
 
   async function confirm() {
     setSubmitting(true)
     setSubmitError(null)
     try {
-      const result = await createAppointment({ doctorId, date, time, complaint })
+      const result = await createAppointment({ ...selection, complaint })
       setMessage(
         `Randevunuz oluşturuldu: ${result.doctorName}, ${result.departmentName}, ` +
           `${longDate(new Date(result.date + 'T00:00'))} ${result.time}, Oda ${result.roomNumber}`,
       )
-      setTime(null)
+      setSelection(null)
       setComplaint('')
     } catch (e) {
       setSubmitError(e.message)
@@ -185,106 +153,189 @@ function AppointmentPage() {
     }
   }
 
-  // Ekran
   return (
     <>
-      <PageHeader title="Randevu al" subtitle="Bölüm ve hekim seçin, uygun bir saate randevunuzu oluşturun." />
+      <section className="search-band">
+        <ol className="steps">
+          {STEPS.map((label, i) => (
+            <li key={label} className={i + 1 <= currentStep ? 'current' : undefined}>
+              <span className="step-number">{i + 1}</span>
+              {label}
+            </li>
+          ))}
+        </ol>
+
+        {error && <p className="error">{error}</p>}
+        <div className="search-fields">
+          <label className="search-field">
+            <span>Bölüm</span>
+            <select
+              value={departmentId ?? ''}
+              disabled={loading}
+              onChange={(e) => selectDepartment(Number(e.target.value))}
+            >
+              <option value="" disabled>
+                {loading ? 'Yükleniyor...' : 'Bölüm seçin'}
+              </option>
+              {departments.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="search-field">
+            <span>Hekim</span>
+            <select
+              value={doctorFilter ?? ''}
+              disabled={doctors.length === 0}
+              onChange={(e) => selectDoctorFilter(e.target.value === '' ? null : Number(e.target.value))}
+            >
+              <option value="">Tüm hekimler</option>
+              {doctors.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.displayName}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      </section>
 
       <div className="booking-layout">
         <div>
-          <Step number={1} title="Bölüm" done={department !== undefined}>
-            {loading && <p className="muted">Bölümler yükleniyor...</p>}
-            {error && <p className="error">{error}</p>}
-            {!loading && !error && (
-              <DepartmentPicker departments={departments} selectedId={departmentId} onSelect={selectDepartment} />
-            )}
-          </Step>
+          {departmentId === null && !loading && (
+            <DepartmentList departments={departments} onSelect={selectDepartment} />
+          )}
 
-          {department && (
-            <Step number={2} title="Hekim" done={doctor !== undefined}>
+          {departmentId !== null && (
+            <>
               {doctorsLoading && <p className="muted">Hekimler yükleniyor...</p>}
               {doctorsError && <p className="error">{doctorsError}</p>}
-              {!doctorsLoading && !doctorsError && (
-                <DoctorPicker doctors={doctors} selectedId={doctorId} onSelect={selectDoctor} />
+              {!doctorsLoading && !doctorsError && doctors.length === 0 && (
+                <p className="muted">Bu bölümde şu an hekim bulunmuyor.</p>
               )}
-            </Step>
-          )}
 
-          {doctor && (
-            <Step number={3} title="Tarih ve saat" done={time !== null}>
-              {availabilityLoading && <p className="muted">Takvim yükleniyor...</p>}
-              {availabilityError && <p className="error">{availabilityError}</p>}
-              {!availabilityLoading && !availabilityError && (
-                <DateStrip
-                  days={days}
-                  selectedDate={date}
-                  onSelect={selectDate}
-                  onPrev={() => changeWeek(-1)}
-                  onNext={() => changeWeek(1)}
-                  canGoPrev={weekOffset > 0}
-                  canGoNext={weekOffset < MAX_WEEK_OFFSET}
-                />
-              )}
-              {date && (
-                <div className="time-slots">
-                  <TimeSlots slots={slots} selectedTime={time} onSelect={selectTime} />
-                </div>
-              )}
-            </Step>
-          )}
+              {doctors.length > 0 && (
+                <>
+                  <div className="week-bar">
+                    <p className="muted">
+                      <strong>{visibleDoctors.length} hekim</strong> listeleniyor
+                    </p>
+                    <div>
+                      <div className="week-nav">
+                        <button
+                          type="button"
+                          className="secondary"
+                          onClick={() => changeWeek(-1)}
+                          disabled={weekOffset === 0}
+                          aria-label="Önceki hafta"
+                        >
+                          ‹
+                        </button>
+                        <span>{rangeLabel(week[0], week[4])}</span>
+                        <button
+                          type="button"
+                          className="secondary"
+                          onClick={() => changeWeek(1)}
+                          disabled={weekOffset >= MAX_WEEK_OFFSET}
+                          aria-label="Sonraki hafta"
+                        >
+                          ›
+                        </button>
+                      </div>
+                      <div className="week-grid week-days">
+                        {week.map((d) => (
+                          <span key={d.getTime()}>
+                            <strong>{dayName(d)}</strong> {d.getDate()}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
 
-          {time && (
-            <Step number={4} title="Şikâyetiniz" hint="isteğe bağlı">
-              <textarea
-                rows={2}
-                maxLength={500}
-                value={complaint}
-                onChange={(e) => setComplaint(e.target.value)}
-                placeholder="Göğüs ağrısı, çarpıntı"
-              />
-            </Step>
+                  {availabilityLoading && <p className="muted">Takvim yükleniyor...</p>}
+                  {availabilityError && <p className="error">{availabilityError}</p>}
+                  {!availabilityLoading &&
+                    !availabilityError &&
+                    visibleDoctors.map((doc) => (
+                      <DoctorWeek
+                        key={doc.id}
+                        doctor={doc}
+                        departmentName={department?.name}
+                        days={availability[doc.id] ?? []}
+                        selection={selection}
+                        onSelect={(date, time) => selectSlot(doc.id, date, time)}
+                        onNextWeek={weekOffset < MAX_WEEK_OFFSET ? () => changeWeek(1) : null}
+                      />
+                    ))}
+                </>
+              )}
+            </>
           )}
         </div>
 
         <aside className="card booking-summary">
-          <h3>Randevu özeti</h3>
-          <dl className="summary-list">
-            <dt>Bölüm</dt>
-            <dd>{department?.name ?? '—'}</dd>
-            <dt>Hekim</dt>
-            <dd>{doctor?.displayName ?? '—'}</dd>
-            <dt>Tarih</dt>
-            <dd>{date ? longDate(new Date(date + 'T00:00')) : '—'}</dd>
-            <dt>Saat</dt>
-            <dd>{time ?? '—'}</dd>
-            <dt>Oda</dt>
-            <dd>{doctor?.roomNumber ?? '—'}</dd>
-          </dl>
+          <h3 className="panel-title">Randevu özeti</h3>
+          <div className="panel-body">
+            {message && <p className="success">{message}</p>}
 
-          {submitError && <p className="error">{submitError}</p>}
-          {message && <p className="success">{message}</p>}
+            {!selection && !message && <p className="muted small">Soldaki listeden bir saat seçin.</p>}
 
-          <button type="button" className="primary block" onClick={confirm} disabled={!time || submitting}>
-            {submitting ? 'Kaydediliyor...' : 'Randevuyu onayla'}
-          </button>
-          {!time && !message && <p className="muted small hint">Onaylamak için bir saat seçin.</p>}
+            {selection && (
+              <>
+                <dl className="summary-list">
+                  <dt>Hekim</dt>
+                  <dd>{selectedDoctor?.displayName}</dd>
+                  <dt>Tarih ve saat</dt>
+                  <dd>
+                    {longDate(new Date(selection.date + 'T00:00'))}
+                    <span className="summary-time">{selection.time}</span>
+                  </dd>
+                  <dt>Yer</dt>
+                  <dd>
+                    {department?.name} · Oda {selectedDoctor?.roomNumber}
+                  </dd>
+                </dl>
+
+                <label className="summary-label" htmlFor="complaint">
+                  Şikâyetiniz <span className="muted">(isteğe bağlı)</span>
+                </label>
+                <textarea
+                  id="complaint"
+                  rows={3}
+                  maxLength={500}
+                  value={complaint}
+                  onChange={(e) => setComplaint(e.target.value)}
+                  placeholder="Göğüs ağrısı, çarpıntı"
+                />
+
+                {submitError && <p className="error">{submitError}</p>}
+
+                <button type="button" className="primary block" onClick={confirm} disabled={submitting}>
+                  {submitting ? 'Kaydediliyor...' : 'Randevuyu onayla'}
+                </button>
+              </>
+            )}
+          </div>
         </aside>
       </div>
     </>
   )
 }
 
-// Numaralı adım kartı. Adım tamamlanınca numaranın yerine ✓ çıkar.
-function Step({ number, title, hint, done, children }) {
+// Bölüm seçilmeden önce gösterilen liste
+function DepartmentList({ departments, onSelect }) {
   return (
-    <section className="card step">
-      <h3>
-        <span className={done ? 'step-number done' : 'step-number'}>{done ? '✓' : number}</span>
-        {title}
-        {hint && <span className="step-hint">({hint})</span>}
-      </h3>
-      {children}
-    </section>
+    <div className="card department-list">
+      <h3 className="panel-title">Bölümlerimiz</h3>
+      {departments.map((d) => (
+        <button key={d.id} type="button" className="department-row" onClick={() => onSelect(d.id)}>
+          <strong>{d.name}</strong>
+          <span className="muted small">{d.description}</span>
+        </button>
+      ))}
+    </div>
   )
 }
 

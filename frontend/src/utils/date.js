@@ -46,3 +46,21 @@ export function addDays(date, days) {
   d.setDate(d.getDate() + days)
   return d
 }
+
+// Bu haftanın pazartesisinden `weekOffset` hafta sonrası, pazartesi–cuma 5 gün
+export function workWeek(weekOffset) {
+  const monday = new Date()
+  monday.setHours(0, 0, 0, 0)
+  const fromMonday = (monday.getDay() + 6) % 7 // pazar 0 olduğu için kaydırıyoruz
+  monday.setDate(monday.getDate() - fromMonday + weekOffset * 7)
+  return Array.from({ length: 5 }, (_, i) => addDays(monday, i))
+}
+
+// "7 – 11 Aralık 2026" gibi; ay değişiyorsa "29 Aralık – 2 Ocak 2027"
+export function rangeLabel(first, last) {
+  const end = last.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })
+  if (first.getMonth() === last.getMonth()) {
+    return `${first.getDate()} – ${end}`
+  }
+  return `${first.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })} – ${end}`
+}

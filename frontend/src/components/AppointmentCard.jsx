@@ -9,13 +9,14 @@ const STATUS_LABELS = {
   NO_SHOW: 'Gelmedi',
 }
 
-// Randevularım ekranındaki tek bir randevu. İptal sorusu ve muayene sonucu kartın içinde açılır.
+// Randevularım panelindeki tek bir satır. İptal sorusu ve muayene sonucu kartın içinde açılır.
 function AppointmentCard({ appointment, onCancel, cancelling }) {
   const [confirming, setConfirming] = useState(false)
   const [showRecord, setShowRecord] = useState(false)
   const date = new Date(appointment.date + 'T00:00')
+  const upcoming = onCancel !== undefined // sadece yaklaşan randevularda iptal fonksiyonu gelir
 
-  const classes = ['appointment-card']
+  const classes = ['appointment-row']
   if (appointment.status === 'CANCELLED') classes.push('cancelled')
   if (confirming) classes.push('confirming')
 
@@ -51,9 +52,13 @@ function AppointmentCard({ appointment, onCancel, cancelling }) {
           </div>
         ) : (
           <>
-            <span className={`badge badge-${appointment.status.toLowerCase()}`}>
-              {STATUS_LABELS[appointment.status]}
-            </span>
+            {upcoming || appointment.status !== 'ACTIVE' ? (
+              <span className={`status-text status-${appointment.status.toLowerCase()}`}>
+                {STATUS_LABELS[appointment.status]}
+              </span>
+            ) : (
+              <span className="status-text status-cancelled">Sonuç girilmedi</span>
+            )}
             {appointment.cancellable && (
               <button type="button" className="secondary" onClick={() => setConfirming(true)}>
                 İptal et
@@ -64,7 +69,7 @@ function AppointmentCard({ appointment, onCancel, cancelling }) {
                 {showRecord ? 'Sonucu gizle' : 'Muayene sonucu'}
               </button>
             )}
-            {appointment.status === 'ACTIVE' && !appointment.cancellable && (
+            {upcoming && appointment.status === 'ACTIVE' && !appointment.cancellable && (
               <>
                 <button type="button" className="secondary" disabled>
                   İptal et

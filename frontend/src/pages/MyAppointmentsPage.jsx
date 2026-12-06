@@ -65,27 +65,29 @@ function MyAppointmentsPage({ onBookClick }) {
       {header}
       {cancelError && <p className="error">{cancelError}</p>}
 
-      <h3 className="section-title">Yaklaşan randevular ({upcoming.length})</h3>
-      {upcoming.length === 0 ? (
-        <div className="card empty">
-          <p className="muted">Yaklaşan randevunuz yok.</p>
-          <button type="button" className="primary" onClick={onBookClick}>
-            Randevu al
-          </button>
-        </div>
-      ) : (
-        upcoming.map((a) => (
-          <AppointmentCard key={a.id} appointment={a} onCancel={cancel} cancelling={cancellingId === a.id} />
-        ))
-      )}
+      <section className="card panel">
+        <h3 className="panel-title">Yaklaşan randevular ({upcoming.length})</h3>
+        {upcoming.length === 0 ? (
+          <div className="panel-body empty">
+            <p className="muted">Yaklaşan randevunuz yok.</p>
+            <button type="button" className="primary" onClick={onBookClick}>
+              Randevu al
+            </button>
+          </div>
+        ) : (
+          upcoming.map((a) => (
+            <AppointmentCard key={a.id} appointment={a} onCancel={cancel} cancelling={cancellingId === a.id} />
+          ))
+        )}
+      </section>
 
       {past.length > 0 && (
-        <>
-          <h3 className="section-title">Geçmiş ve iptal edilen randevular ({past.length})</h3>
+        <section className="card panel">
+          <h3 className="panel-title">Geçmiş ve iptal edilen randevular ({past.length})</h3>
           {past.map((a) => (
             <AppointmentCard key={a.id} appointment={a} />
           ))}
-        </>
+        </section>
       )}
     </div>
   )

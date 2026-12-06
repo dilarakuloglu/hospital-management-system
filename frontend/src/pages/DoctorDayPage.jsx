@@ -101,53 +101,60 @@ function DoctorDayPage() {
     <div className="page-narrow">
       <PageHeader title="Randevularım" subtitle="Günlük hasta listeniz." />
 
-      <div className="day-nav">
-        <button type="button" className="secondary" onClick={() => changeDay(addDays(date, -1))} aria-label="Önceki gün">
-          ‹
-        </button>
-        <div className="day-nav-title">
-          <strong>{fullDateWithDay(date)}</strong>
-          {appointments && <span className="muted small">{summary(appointments)}</span>}
-        </div>
-        {!isToday && (
-          <button type="button" className="secondary" onClick={() => changeDay(startOfToday())}>
-            Bugün
+      <section className="card panel">
+        <div className="day-nav">
+          <button
+            type="button"
+            className="secondary"
+            onClick={() => changeDay(addDays(date, -1))}
+            aria-label="Önceki gün"
+          >
+            ‹
           </button>
+          <div className="day-nav-title">
+            <strong>{fullDateWithDay(date)}</strong>
+            {appointments && <span className="muted small">{summary(appointments)}</span>}
+          </div>
+          {!isToday && (
+            <button type="button" className="secondary" onClick={() => changeDay(startOfToday())}>
+              Bugün
+            </button>
+          )}
+          <button
+            type="button"
+            className="secondary"
+            onClick={() => changeDay(addDays(date, 1))}
+            aria-label="Sonraki gün"
+          >
+            ›
+          </button>
+        </div>
+
+        {(error || actionError || savedMessage || appointments === null || appointments.length === 0) && (
+          <div className="panel-body">
+            {error && <p className="error">{error}</p>}
+            {actionError && <p className="error">{actionError}</p>}
+            {savedMessage && <p className="success">{savedMessage}</p>}
+            {!error && appointments === null && <p className="muted">Randevular yükleniyor...</p>}
+            {appointments?.length === 0 && <p className="muted">Bu gün için randevunuz yok.</p>}
+          </div>
         )}
-        <button type="button" className="secondary" onClick={() => changeDay(addDays(date, 1))} aria-label="Sonraki gün">
-          ›
-        </button>
-      </div>
 
-      {error && <p className="error">{error}</p>}
-      {actionError && <p className="error">{actionError}</p>}
-      {savedMessage && <p className="success">{savedMessage}</p>}
-      {!error && appointments === null && <p className="muted">Randevular yükleniyor...</p>}
-
-      {appointments?.length === 0 && (
-        <div className="card empty">
-          <p className="muted">Bu gün için randevunuz yok.</p>
-        </div>
-      )}
-
-      {appointments?.length > 0 && (
-        <div className="card patient-list">
-          {appointments.map((a) => (
-            <PatientRow
-              key={a.id}
-              appointment={a}
-              date={date}
-              canExamine={date <= startOfToday()}
-              confirming={confirmingId === a.id}
-              saving={savingId === a.id}
-              onExamine={() => openExamination(a.id)}
-              onNoShow={() => setConfirmingId(a.id)}
-              onCancelConfirm={() => setConfirmingId(null)}
-              onConfirm={() => confirmNoShow(a.id)}
-            />
-          ))}
-        </div>
-      )}
+        {appointments?.map((a) => (
+          <PatientRow
+            key={a.id}
+            appointment={a}
+            date={date}
+            canExamine={date <= startOfToday()}
+            confirming={confirmingId === a.id}
+            saving={savingId === a.id}
+            onExamine={() => openExamination(a.id)}
+            onNoShow={() => setConfirmingId(a.id)}
+            onCancelConfirm={() => setConfirmingId(null)}
+            onConfirm={() => confirmNoShow(a.id)}
+          />
+        ))}
+      </section>
     </div>
   )
 }

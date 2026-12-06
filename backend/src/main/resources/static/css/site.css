@@ -4,13 +4,14 @@
   --color-primary-dark: #115e59;
   --color-primary-light: #ccfbf1;
   --color-primary-faint: #f0fdfa;
+  --color-strip: #f3f8f7;        /* panel başlık şeridi */
   --color-bg: #f5f7f8;
   --color-surface: #ffffff;
   --color-text: #1f2937;
   --color-muted: #6b7280;
-  --color-border: #e5e7eb;
+  --color-border: #dde3e6;
   --color-border-strong: #d1d5db;
-  --radius: 8px;
+  --radius: 4px;                /* köşeler az yuvarlak: kurumsal görünüm */
   --page-width: 960px;
 
   font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -53,58 +54,81 @@ a {
   color: var(--color-muted);
 }
 
-/* Üst çubuk */
+/* Üst çubuk: beyaz zemin, yazı logo (React'teki ile aynı) */
 .site-header {
-  background: var(--color-primary);
-  color: #fff;
+  background: #fff;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .site-header-inner {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 28px;
   height: 64px;
 }
 
+/* Solda yeşil çizgi, altında harf aralıklı "POLİKLİNİĞİ" */
 .logo {
-  flex: 1;
   display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 1.35rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  flex-direction: column;
+  justify-content: center;
+  padding-left: 10px;
+  border-left: 5px solid var(--color-primary);
+  line-height: 1;
 }
 
-.logo-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
-  background: #fff;
+.logo-name {
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
   color: var(--color-primary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+}
+
+.logo-sub {
+  margin-top: 3px;
+  font-size: 0.6rem;
+  letter-spacing: 0.22em;
+  color: var(--color-muted);
+}
+
+/* Yönetim panelinde logonun yanındaki bölüm adı */
+.header-section {
+  flex: 1;
+  padding-left: 16px;
+  border-left: 1px solid var(--color-border-strong);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+/* Sitenin üst çubuğu üç sütun: logo solda, menü tam ortada, butonlar sağda */
+.site-header-inner:has(.site-nav) {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+}
+
+.site-header-inner:has(.site-nav) .logo {
+  justify-self: start;
 }
 
 .site-nav {
   display: flex;
-  gap: 20px;
+  gap: 28px;
   font-size: 0.9rem;
-}
-
-.site-nav a {
-  opacity: 0.8;
+  font-weight: 600;
+  color: var(--color-muted);
 }
 
 .site-nav a:hover {
-  opacity: 1;
+  color: var(--color-primary);
 }
 
 .header-actions {
   display: flex;
+  justify-content: flex-end;
   align-items: center;
   gap: 8px;
+  margin-left: auto; /* menü gizlenince de sağda kalsın */
 }
 
 .header-user {
@@ -117,9 +141,11 @@ a {
 .button {
   display: inline-block;
   padding: 7px 14px;
+  border: 1px solid transparent;
   border-radius: var(--radius);
   font-size: 0.9rem;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .button.primary {
@@ -131,43 +157,34 @@ a {
   background: var(--color-primary-dark);
 }
 
+.button.secondary {
+  background: #fff;
+  border-color: var(--color-border-strong);
+  color: var(--color-text);
+}
+
+.button.secondary:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
 .button.large {
   padding: 12px 22px;
   font-size: 1rem;
 }
 
-/* Teal üst çubuğun içinde renkler ters çevrilir */
-.site-header .button.primary {
-  background: #fff;
-  color: var(--color-primary);
-}
-
-.site-header .button.primary:hover {
-  background: var(--color-primary-light);
-}
-
-.site-header .button.secondary {
-  background: transparent; /* "Çıkış yap" bir <button>; tarayıcının gri zeminini kaldırır */
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  color: #fff;
-}
-
-.site-header .button.secondary:hover {
-  border-color: #fff;
-}
-
 /* Karşılama bölümü */
 .hero {
-  padding: 56px 0;
-  background: var(--color-primary-faint);
-  border-bottom: 1px solid var(--color-primary-light);
+  padding: 48px 0;
+  background: #fff;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .hero h1 {
   margin: 0 0 10px;
   font-size: 2rem;
   line-height: 1.25;
-  letter-spacing: -0.02em;
+  font-weight: 700;
   color: var(--color-primary-dark);
 }
 
@@ -175,7 +192,7 @@ a {
   margin: 0 0 24px;
   font-size: 1.05rem;
   line-height: 1.6;
-  color: var(--color-primary-dark);
+  color: var(--color-muted);
 }
 
 /* Solda yazı, sağda fotoğraf */
@@ -189,13 +206,13 @@ a {
 .hero-image {
   width: 100%;
   height: auto;
-  border-radius: 16px;
+  border-radius: 6px;
   object-fit: cover;
 }
 
 .hero-stats {
   display: flex;
-  gap: 28px;
+  gap: 0;
   margin: 28px 0 0;
   padding: 0;
   list-style: none;
@@ -203,7 +220,19 @@ a {
   font-size: 0.9rem;
 }
 
+.hero-stats li {
+  padding: 0 24px;
+  border-left: 1px solid var(--color-border-strong);
+  color: var(--color-muted);
+}
+
+.hero-stats li:first-child {
+  padding-left: 0;
+  border-left: none;
+}
+
 .hero-stats strong {
+  color: var(--color-primary-dark);
   display: block;
   font-size: 1.5rem;
   font-weight: 700;
@@ -214,7 +243,7 @@ a {
   margin: 0;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 12px;
+  border-radius: 6px;
   overflow: hidden; /* resmin köşeleri de kartla birlikte yuvarlansın */
 }
 
@@ -243,8 +272,11 @@ a {
 
 .section h2 {
   margin: 0 0 16px;
-  font-size: 1.35rem;
-  font-weight: 600;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--color-primary);
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--color-primary-dark);
 }
 
 .grid {
@@ -268,14 +300,16 @@ a {
 .card {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 12px;
+  border-radius: 6px;
   padding: 16px 18px;
+  box-shadow: 0 1px 2px rgba(15, 40, 40, 0.05);
 }
 
 .card h3 {
   margin: 0 0 4px;
   font-size: 1rem;
-  font-weight: 600;
+  font-weight: 700;
+  color: var(--color-primary-dark);
 }
 
 .card p {
@@ -296,7 +330,8 @@ a.doctor-card:hover {
 
 .doctor-card strong {
   display: block;
-  font-weight: 600;
+  font-weight: 700;
+  color: var(--color-primary-dark);
   font-size: 0.95rem;
 }
 
@@ -309,8 +344,8 @@ a.doctor-card:hover {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: var(--color-primary-light);
-  color: var(--color-primary-dark);
+  background: var(--color-primary);
+  color: #fff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -323,8 +358,8 @@ a.doctor-card:hover {
   margin-top: 16px;
   padding: 10px 14px;
   border-radius: var(--radius);
-  background: #fef3c7;
-  color: #78350f;
+  background: #faf5ea;
+  color: #8a5a00;
   font-size: 0.9rem;
 }
 
@@ -345,15 +380,25 @@ a.doctor-card:hover {
   margin: 0;
 }
 
-.map-placeholder {
-  height: 120px;
-  border-radius: var(--radius);
-  background: #e5e7eb;
-  color: var(--color-muted);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+/* Google Haritalar çerçevesi */
+.map-frame {
+  display: block;
+  width: 100%;
+  height: 220px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+}
+
+.map-link {
+  display: inline-block;
+  margin-top: 8px;
   font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.map-link:hover {
+  text-decoration: underline;
 }
 
 /* Footer: koyu teal zemin, dört sütun */
@@ -395,18 +440,16 @@ a.doctor-card:hover {
 
 .footer-logo {
   display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 12px;
-  font-size: 1.1rem;
-  font-weight: 600;
+  margin-bottom: 14px;
+  border-left-color: #5dcaa5;
+}
+
+.footer-logo .logo-name {
   color: #fff;
 }
 
-.logo-icon-small {
-  width: 30px;
-  height: 30px;
-  border-radius: 7px;
+.footer-logo .logo-sub {
+  color: #9fe1cb;
 }
 
 /* <address> tarayıcıda varsayılan olarak italik yazılır */
@@ -480,7 +523,8 @@ a.doctor-card:hover {
 .profile-card h1 {
   margin: 0 0 4px;
   font-size: 1.5rem;
-  letter-spacing: -0.01em;
+  font-weight: 700;
+  color: var(--color-primary-dark);
 }
 
 .profile-card p {
@@ -514,9 +558,16 @@ a.doctor-card:hover {
 }
 
 .profile-layout h2 {
-  margin: 0 0 12px;
-  font-size: 1rem;
-  font-weight: 600;
+  margin: -16px -18px 14px;
+  padding: 9px 18px;
+  border-bottom: 1px solid var(--color-border);
+  border-radius: 6px 6px 0 0;
+  background: var(--color-strip);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-muted);
 }
 
 .profile-layout p {
@@ -628,15 +679,22 @@ a.doctor-card:hover {
   justify-content: center;
 }
 
+.auth-page {
+  padding-top: 40px;
+}
+
 .auth-card {
   width: 100%;
   max-width: 460px;
   padding: 28px;
+  border-top: 4px solid var(--color-primary);
 }
 
 .auth-card h1 {
   margin: 0 0 4px;
-  font-size: 1.5rem;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--color-primary-dark);
 }
 
 .auth-card > .muted {
@@ -652,8 +710,8 @@ a.doctor-card:hover {
 .form-field label {
   display: block;
   margin: 14px 0 6px;
-  font-size: 0.9rem;
-  font-weight: 500;
+  font-size: 0.85rem;
+  font-weight: 600;
 }
 
 .form-field input,
@@ -690,7 +748,6 @@ a.doctor-card:hover {
 }
 
 button.button {
-  border: none;
   font-family: inherit; /* font-size .button'dan gelsin */
   font-weight: 600;
   cursor: pointer;
@@ -714,12 +771,12 @@ button.button {
 }
 
 .auth-message.success {
-  background: #dcfce7;
-  color: #14532d;
+  background: #ecfdf5;
+  color: #065f46;
 }
 
 .auth-message.error {
-  background: #fee2e2;
+  background: #fef2f2;
   color: #991b1b;
 }
 
@@ -732,7 +789,7 @@ button.button {
 
 .auth-switch a {
   color: var(--color-primary);
-  font-weight: 500;
+  font-weight: 600;
 }
 
 @media (max-width: 860px) {
@@ -743,6 +800,11 @@ button.button {
 
   .site-nav {
     display: none;
+  }
+
+  /* Menü gizlenince üç sütun gerekmez */
+  .site-header-inner:has(.site-nav) {
+    display: flex;
   }
 
   .hero-inner,
@@ -758,8 +820,18 @@ button.button {
 
 /* Telefon: her şey tek sütun */
 @media (max-width: 560px) {
-  .header-user {
+  .header-user,
+  .header-section {
     display: none;
+  }
+
+  .site-header-inner {
+    gap: 12px;
+  }
+
+  .header-actions .button {
+    padding: 6px 10px;
+    font-size: 0.8rem;
   }
 
   .form-row {
@@ -776,9 +848,6 @@ button.button {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .logo-text {
-    display: none;
-  }
 
   /* Telefonda buton isim satırının altına iner ve tam genişlik olur */
   .profile-card {
@@ -830,8 +899,9 @@ button.button {
 
 .admin-menu a {
   padding: 8px 12px;
-  border-radius: var(--radius);
+  border-left: 3px solid transparent;
   color: var(--color-muted);
+  font-weight: 600;
 }
 
 .admin-menu a:hover {
@@ -839,28 +909,33 @@ button.button {
 }
 
 .admin-menu a.active {
-  background: var(--color-primary-faint);
+  border-left-color: var(--color-primary);
+  background: #fff;
   color: var(--color-primary-dark);
-  font-weight: 600;
 }
 
 .admin-menu .admin-menu-site {
   margin-top: 12px;
   border-top: 1px solid var(--color-border);
-  border-radius: 0;
   padding-top: 14px;
+  font-weight: 500;
 }
 
 .admin-main h1 {
   margin: 0;
-  font-size: 1.5rem;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--color-primary-dark);
 }
 
+/* Sayfa başlığı: altında yeşil çizgi (React'teki ile aynı) */
 .admin-title {
   display: flex;
   align-items: center;
   gap: 12px;
   margin-bottom: 18px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--color-primary);
 }
 
 .admin-title > div {
@@ -879,6 +954,7 @@ button.button {
 /* Gün değiştirme: ‹ Bugün › */
 .day-switch {
   display: flex;
+  align-items: center;
   gap: 6px;
 }
 
@@ -903,9 +979,10 @@ button.button {
 
 .stat {
   padding: 14px 16px;
-  border-radius: 12px;
+  border-radius: 6px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
+  box-shadow: 0 1px 2px rgba(15, 40, 40, 0.05);
 }
 
 .stat-label {
@@ -918,7 +995,8 @@ button.button {
   display: block;
   margin-top: 4px;
   font-size: 1.6rem;
-  font-weight: 600;
+  font-weight: 700;
+  color: var(--color-primary-dark);
 }
 
 .data-table {
@@ -928,11 +1006,15 @@ button.button {
 }
 
 .data-table th {
-  padding: 10px 12px;
+  padding: 9px 12px;
   white-space: nowrap;
   text-align: left;
-  font-weight: 500;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   color: var(--color-muted);
+  background: var(--color-strip);
   border-bottom: 1px solid var(--color-border);
 }
 
@@ -952,7 +1034,7 @@ button.button {
 }
 
 .table-card {
-  padding: 4px 0;
+  padding: 0;
   overflow-x: auto;
 }
 
@@ -1048,12 +1130,22 @@ button.button {
 .card .card-title,
 .form-section-title {
   margin: 0;
-  font-size: 1.05rem;
-  font-weight: 600;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-primary-dark);
 }
 
 .form-section-title {
   margin-top: 22px;
+}
+
+/* first-of-type: formlarda Thymeleaf gizli CSRF alanını başlığın önüne koyabilir */
+.admin-card > h2.card-title:first-of-type {
+  margin: -20px -22px 16px;
+  padding: 10px 22px;
+  border-bottom: 1px solid var(--color-border);
+  border-radius: 6px 6px 0 0;
+  background: var(--color-strip);
 }
 
 .form-grid {
@@ -1102,27 +1194,58 @@ button.button {
   cursor: pointer;
 }
 
-.leave-table {
-  margin: 10px 0 6px;
+/* İzinler sayfasının formu iki satır: üstte hekim ve tarihler, altta neden ve buton */
+.leave-form-wide {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 0 12px;
 }
 
-.leave-form {
-  display: flex;
-  align-items: flex-end;
-  gap: 12px;
-  margin-top: 8px;
+.leave-form-wide .leave-reason {
+  grid-column: 1 / 3;
 }
 
-.leave-reason {
-  flex: 1;
+.leave-form-wide .button {
+  justify-self: end;
+}
+
+@media (max-width: 560px) {
+  .leave-form-wide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .leave-form-wide .leave-reason {
+    grid-column: auto;
+  }
+
+  .leave-form-wide .button {
+    justify-self: stretch;
+    margin-top: 12px;
+  }
+}
+
+/* Tablolu kartın gri başlık şeridi */
+.table-title {
+  margin: 0;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-strip);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-primary-dark);
+}
+
+.table-title + .data-table th {
+  background: #fff;
 }
 
 .flash {
   margin: 0 0 16px;
   padding: 10px 14px;
   border-radius: var(--radius);
-  background: #dcfce7;
-  color: #14532d;
+  background: #ecfdf5;
+  color: #065f46;
   font-size: 0.9rem;
 }
 
@@ -1134,17 +1257,14 @@ button.button {
   .form-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-
-  .leave-form {
-    flex-wrap: wrap;
-  }
 }
 
 .flash.error {
-  background: #fee2e2;
+  background: #fef2f2;
   color: #991b1b;
 }
 
-.holiday-hint {
-  margin: 0 0 12px;
+.day-switch-label {
+  padding: 0 6px;
+  font-weight: 600;
 }

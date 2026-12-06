@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { csrfToken, getMe } from './api'
-import StethoscopeIcon from './components/StethoscopeIcon'
 import { HOME_URL, LOGOUT_URL } from './config'
 import AppointmentPage from './pages/AppointmentPage'
 import DoctorDayPage from './pages/DoctorDayPage'
@@ -79,30 +78,27 @@ function DoctorApp({ me }) {
   )
 }
 
-// Üst çubuk: logo, menü (children), kullanıcının baş harfleri ve çıkış
+// Üst çubuk: yazı logo, menü (children), kullanıcı ve çıkış
 function AppHeader({ me, children }) {
   return (
     <header className="app-header">
       <div className="container app-header-inner">
-        <h1 className="logo">
-          <a className="logo-link" href={HOME_URL}>
-            <span className="logo-icon">
-              <StethoscopeIcon />
-            </span>
-            <span className="logo-text">Defne Poliklinik</span>
-          </a>
-        </h1>
+        <a className="logo" href={HOME_URL}>
+          <span className="logo-name">DEFNE</span>
+          <span className="logo-sub">POLİKLİNİĞİ</span>
+        </a>
         <nav className="app-nav">{children}</nav>
-        <span className="avatar avatar-small" title={me.displayName}>
-          {initials(me.displayName)}
-        </span>
-        {/* Çıkış Spring Security'nin /logout adresine POST; CSRF token'ı gizli alanla gider */}
-        <form className="logout-form" method="post" action={LOGOUT_URL}>
-          <input type="hidden" name="_csrf" value={csrfToken()} />
-          <button type="submit" className="nav-link">
-            Çıkış yap
-          </button>
-        </form>
+        <div className="user-box">
+          <span className="avatar avatar-small">{initials(me.displayName)}</span>
+          <span className="user-name">{me.displayName}</span>
+          {/* Çıkış Spring Security'nin /logout adresine POST; CSRF token'ı gizli alanla gider */}
+          <form className="logout-form" method="post" action={LOGOUT_URL}>
+            <input type="hidden" name="_csrf" value={csrfToken()} />
+            <button type="submit" className="link-button">
+              Çıkış
+            </button>
+          </form>
+        </div>
       </div>
     </header>
   )

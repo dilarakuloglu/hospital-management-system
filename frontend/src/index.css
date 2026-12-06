@@ -4,13 +4,14 @@
   --color-primary-dark: #115e59;
   --color-primary-light: #ccfbf1;
   --color-primary-faint: #f0fdfa;
+  --color-slot: #e3f1ef;         /* boş saat düğmesi zemini */
   --color-bg: #f5f7f8;           /* sayfa arka planı */
   --color-surface: #ffffff;      /* kart arka planı */
   --color-text: #1f2937;
   --color-muted: #6b7280;        /* ikincil yazılar */
-  --color-border: #e5e7eb;
+  --color-border: #dde3e6;
   --color-border-strong: #d1d5db;
-  --radius: 8px;
+  --radius: 4px;                /* köşeler az yuvarlak: kurumsal görünüm */
   --page-width: 960px;
 
   font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -43,76 +44,96 @@ body {
 }
 
 .app-header {
-  background: var(--color-primary);
-  color: #fff;
+  background: #fff;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .app-header-inner {
   display: flex;
   align-items: center;
-  gap: 24px;
-  height: 64px;
+  gap: 32px;
+  height: 60px;
 }
 
+/* Yazı logo: solda yeşil çizgi, altında küçük harf aralıklı "POLİKLİNİĞİ" */
 .logo {
-  flex: 1;
   display: flex;
-  margin: 0;
-  font-size: 1.35rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-.logo-link {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: inherit;
+  flex-direction: column;
+  justify-content: center;
+  padding-left: 10px;
+  border-left: 5px solid var(--color-primary);
+  line-height: 1;
   text-decoration: none;
 }
 
-.logo-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
-  background: #fff;
+.logo-name {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
   color: var(--color-primary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+}
+
+.logo-sub {
+  margin-top: 3px;
+  font-size: 0.6rem;
+  letter-spacing: 0.22em;
+  color: var(--color-muted);
 }
 
 .app-nav {
+  flex: 1;
   display: flex;
-  gap: 20px;
+  align-self: stretch;
+  gap: 24px;
   font-size: 0.9rem;
 }
 
 .nav-link {
-  padding: 4px 0;
+  padding: 0;
   border: none;
   border-bottom: 2px solid transparent;
   background: none;
-  color: #fff;
-  opacity: 0.8;
+  color: var(--color-muted);
+  font-weight: 600;
 }
 
 .nav-link:hover {
-  opacity: 1;
+  color: var(--color-text);
 }
 
 .nav-link.active {
-  opacity: 1;
-  border-bottom-color: #fff;
+  color: var(--color-primary);
+  border-bottom-color: var(--color-primary);
+}
+
+.user-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+}
+
+.user-box .avatar {
+  background: var(--color-slot);
 }
 
 .logout-form {
   display: flex;
-  margin: 0;
+  margin: 0 0 0 4px;
+  padding-left: 12px;
+  border-left: 1px solid var(--color-border-strong);
 }
 
-.logout-form .nav-link {
-  font-size: 0.9rem;
+.link-button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.link-button:hover {
+  text-decoration: underline;
 }
 
 .app-main {
@@ -120,18 +141,23 @@ body {
   padding-bottom: 40px;
 }
 
+/* Sayfa başlığı: altında yeşil çizgi */
 .page-header {
-  margin-bottom: 20px;
+  margin-bottom: 18px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--color-primary);
 }
 
 .page-header h2 {
   margin: 0;
-  font-size: 1.5rem;
-  font-weight: 600;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--color-primary-dark);
 }
 
 .page-header p {
-  margin: 4px 0 0;
+  margin: 2px 0 0;
+  font-size: 0.9rem;
   color: var(--color-muted);
 }
 
@@ -144,8 +170,9 @@ body {
 .card {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 12px;
+  border-radius: 6px;
   padding: 18px 20px;
+  box-shadow: 0 1px 2px rgba(15, 40, 40, 0.05);
 }
 
 .card h3 {
@@ -266,276 +293,458 @@ button.danger:hover:not(:disabled) {
   color: #991b1b;
 }
 
-/* Randevu al: solda adımlar, sağda özet */
-.booking-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 280px;
-  gap: 20px;
-  align-items: start;
+/* Randevu al: üstte yeşil arama bandı */
+.search-band {
+  margin-bottom: 20px;
+  padding: 16px 20px 20px;
+  border-radius: 6px;
+  background: var(--color-primary);
+  color: #fff;
 }
 
-.step {
-  margin-bottom: 14px;
+.steps {
+  display: flex;
+  gap: 24px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+  color: #9fcfc9;
 }
 
-.step h3 {
+.steps li {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .step-number {
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
-  background: var(--color-primary);
-  color: #fff;
+  border: 1px solid #5fa9a1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-size: 0.75rem;
+  font-weight: 700;
 }
 
-.step-number.done {
-  background: var(--color-primary-light);
-  color: var(--color-primary-dark);
+.steps li.current {
+  color: #fff;
 }
 
-.step-hint {
+.steps li.current .step-number {
+  background: #fff;
+  border-color: #fff;
+  color: var(--color-primary);
+}
+
+.search-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--color-text);
+}
+
+.search-field {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 14px;
+}
+
+.search-field + .search-field {
+  border-left: 1px solid var(--color-border);
+}
+
+.search-field span {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   color: var(--color-muted);
-  font-weight: 400;
+}
+
+.search-field select {
+  padding: 2px 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: inherit;
+  cursor: pointer;
+}
+
+.search-field select:disabled {
+  color: #9ca3af;
+  cursor: default;
+}
+
+/* Solda hekim listesi, sağda özet */
+.booking-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 20px;
+  align-items: start;
+}
+
+/* Hafta çubuğu ve hekim kartı aynı iki sütunu kullanır, gün başlıkları saatlerle hizalı durur */
+.week-bar,
+.doctor-week {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+}
+
+.week-bar {
+  align-items: end;
+  margin-bottom: 8px;
+}
+
+.week-bar p {
+  margin: 0;
   font-size: 0.85rem;
 }
 
-.time-slots {
-  margin-top: 16px;
+.week-bar p strong {
+  color: var(--color-text);
 }
 
+.week-bar > div {
+  padding: 0 14px;
+}
+
+.week-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.week-nav button.secondary {
+  width: 28px;
+  padding: 0 0 2px;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.week-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.week-days {
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--color-muted);
+}
+
+.week-days strong {
+  color: var(--color-text);
+}
+
+.doctor-week {
+  margin-bottom: 10px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  box-shadow: 0 1px 2px rgba(15, 40, 40, 0.05);
+}
+
+.doctor-week-info {
+  padding: 14px;
+  border-right: 1px solid var(--color-border);
+}
+
+.doctor-week-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.doctor-week-head .avatar {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.doctor-title {
+  font-size: 0.75rem;
+  color: var(--color-muted);
+}
+
+.doctor-name {
+  font-weight: 700;
+  color: var(--color-primary-dark);
+  line-height: 1.2;
+}
+
+.doctor-meta {
+  margin: 10px 0 0;
+  font-size: 0.8rem;
+  color: var(--color-muted);
+}
+
+.doctor-first {
+  margin: 8px 0 0;
+  padding-top: 8px;
+  border-top: 1px dashed var(--color-border);
+  font-size: 0.8rem;
+}
+
+.doctor-first strong {
+  color: var(--color-primary);
+}
+
+.doctor-week-slots {
+  padding: 12px 14px;
+  text-align: center;
+}
+
+.week-day {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.slot {
+  height: 30px;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--color-slot);
+  color: var(--color-primary-dark);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.slot:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 1px var(--color-primary);
+}
+
+.slot.selected {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.slot:disabled {
+  background: none;
+  color: #b8c0c7;
+  text-decoration: line-through;
+}
+
+/* Kapalı gün: geçmiş/çalışmıyor gri, izin ve tatil hardal tonunda */
+.day-closed {
+  padding: 6px 2px;
+  font-size: 0.75rem;
+  color: #9ca3af;
+}
+
+.day-closed.notice {
+  padding: 18px 4px;
+  border-radius: var(--radius);
+  background: #faf5ea;
+  color: #8a5a00;
+  font-weight: 600;
+}
+
+.doctor-week-slots .link-button {
+  margin-top: 10px;
+  font-size: 0.85rem;
+}
+
+.doctor-week-empty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+/* Bölüm seçilmeden önceki liste */
+.department-list {
+  padding: 0;
+  overflow: hidden;
+}
+
+.department-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 12px 16px;
+  border: none;
+  border-top: 1px solid var(--color-border);
+  background: none;
+  text-align: left;
+}
+
+.department-row:hover {
+  background: var(--color-primary-faint);
+}
+
+.department-row strong {
+  color: var(--color-primary-dark);
+}
+
+/* Sağdaki özet: gri başlık şeridi olan panel */
 .booking-summary {
   position: sticky; /* sayfa kaydırılırken yerinde kalır */
   top: 20px;
+  padding: 0;
+  overflow: hidden;
+}
+
+.panel-title {
+  margin: 0;
+  padding: 9px 16px;
+  border-bottom: 1px solid var(--color-border);
+  background: #f3f8f7;
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.card .panel-title {
+  margin: 0;
+  font-size: 0.75rem;
+}
+
+.panel-body {
+  padding: 14px 16px 16px;
+}
+
+.panel-body > p {
+  margin: 0;
 }
 
 .summary-list {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  margin: 0 0 16px;
-  font-size: 0.9rem;
-}
-
-.summary-list dt,
-.summary-list dd {
-  padding: 8px 0;
-  border-bottom: 1px solid var(--color-border);
+  margin: 0 0 14px;
+  font-size: 0.85rem;
 }
 
 .summary-list dt {
   color: var(--color-muted);
+  font-size: 0.75rem;
 }
 
 .summary-list dd {
-  margin: 0;
-  text-align: right;
+  margin: 0 0 10px;
+  font-weight: 600;
 }
 
-.booking-summary .success,
+.summary-time {
+  display: block;
+  font-size: 1.3rem;
+  color: var(--color-primary);
+}
+
+.summary-label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.booking-summary textarea {
+  margin-bottom: 12px;
+  font-size: 0.85rem;
+}
+
 .booking-summary .error {
   margin: 0 0 12px;
 }
 
-.hint {
-  margin: 8px 0 0;
-  text-align: center;
-}
-
-/* Seçilebilir küçük düğmeler (bölüm ve saat) */
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.chip {
-  padding: 6px 14px;
-  background: #fff;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius);
-}
-
-.chip:hover:not(:disabled) {
-  border-color: var(--color-primary);
-}
-
-.chip.selected {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
-  color: #fff;
-}
-
-.chip.booked {
-  color: #b0b5bd;
-  text-decoration: line-through;
-  background: #f3f4f6;
-}
-
-/* Hekim kartları */
-.doctor-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 10px;
-}
-
-.doctor-card {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  text-align: left;
-  padding: 12px 14px;
-  background: #fff;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius);
-}
-
-.doctor-card .avatar {
-  background: #f3f4f6;
-  color: var(--color-muted);
-}
-
-.doctor-card:hover {
-  border-color: var(--color-primary);
-}
-
-.doctor-card.selected {
-  border: 2px solid var(--color-primary);
-  padding: 11px 13px;          /* kalın kenarlık yüzünden kart büyümesin */
-  background: var(--color-primary-faint);
-}
-
-.doctor-card.selected .avatar {
-  background: var(--color-primary-light);
-  color: var(--color-primary-dark);
-}
-
-.doctor-info {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.doctor-name {
-  font-weight: 600;
-}
-
-/* Tarih şeridi */
-.date-strip {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.date-strip .arrow {
-  border: none;
-  background: none;
-  font-size: 1.5rem;
-  padding: 0 4px;
-  color: var(--color-primary);
-}
-
-.date-strip .arrow:disabled {
-  color: #d1d5db;
-}
-
-.days {
-  flex: 1;
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 6px;
-}
-
-.day {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 6px 0;
-  font-size: 0.75rem;
-  background: #fff;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius);
-}
-
-/* Uzun kapanış nedenleri ("Randevuya kapalı") kutudan taşmasın */
-.day span {
-  max-width: 100%;
+/* Panel: gri başlık şeritli kart, içindeki satırlar çizgiyle ayrılır */
+.panel {
+  padding: 0;
+  margin-bottom: 16px;
   overflow: hidden;
-  text-overflow: ellipsis;
+}
+
+.panel-title:not(:first-child) {
+  border-top: 1px solid var(--color-border);
+}
+
+.empty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.empty p {
+  margin: 0;
+}
+
+/* Durum: etiket kutusu değil, renkli düz yazı */
+.status-text {
+  font-size: 0.85rem;
+  font-weight: 600;
   white-space: nowrap;
 }
 
-.day strong {
-  font-size: 1.05rem;
+.status-active {
+  color: var(--color-primary);
 }
 
-.day:hover:not(:disabled) {
-  border-color: var(--color-primary);
+.status-completed {
+  color: var(--color-text);
 }
 
-.day.selected {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
-  color: #fff;
-}
-
-.day.closed {
-  background: #f3f4f6;
-  color: #9ca3af;
-}
-
-/* Randevularım */
-.section-title {
-  margin: 24px 0 10px;
-  font-size: 0.9rem;
-  font-weight: 500;
+.status-cancelled {
   color: var(--color-muted);
 }
 
-.page-header + .section-title {
-  margin-top: 0;
+.status-no_show {
+  color: #991b1b;
 }
 
-.appointment-card {
+/* Randevularım */
+.appointment-row {
   display: flex;
   flex-wrap: wrap; /* muayene sonucu açılınca alt satıra tam genişlikte iner */
   align-items: center;
   gap: 16px;
   padding: 14px 16px;
-  margin-bottom: 10px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
 }
 
-.appointment-card.cancelled {
-  opacity: 0.65;
+.appointment-row + .appointment-row {
+  border-top: 1px solid var(--color-border);
 }
 
-.appointment-card.confirming {
-  border-color: #fca5a5;
+.appointment-row.cancelled .appointment-info,
+.appointment-row.cancelled .appointment-date {
+  opacity: 0.6;
+}
+
+.appointment-row.confirming {
+  background: #fef6f6;
 }
 
 .appointment-date {
-  min-width: 70px;
-  padding-right: 16px;
-  border-right: 1px solid var(--color-border);
+  min-width: 64px;
+  padding: 6px 0;
+  border-radius: var(--radius);
+  background: #f3f8f7;
   display: flex;
   flex-direction: column;
   align-items: center;
-  font-size: 0.75rem;
+  font-size: 0.7rem;
   color: var(--color-muted);
 }
 
 .appointment-date strong {
-  font-size: 1.5rem;
-  color: var(--color-text);
+  font-size: 1.35rem;
+  line-height: 1.2;
+  color: var(--color-primary-dark);
 }
 
 .appointment-info {
@@ -545,10 +754,15 @@ button.danger:hover:not(:disabled) {
   gap: 2px;
 }
 
+.appointment-info .doctor-name {
+  font-weight: 600;
+}
+
 .confirm-question {
   margin-top: 4px;
   color: #991b1b;
   font-size: 0.9rem;
+  font-weight: 600;
 }
 
 .appointment-actions {
@@ -558,15 +772,16 @@ button.danger:hover:not(:disabled) {
   gap: 6px;
 }
 
-/* Hasta: kartın içinde açılan muayene sonucu */
+/* Hasta: satırın içinde açılan muayene sonucu */
 .record-panel {
   flex-basis: 100%;
   display: grid;
   grid-template-columns: 90px minmax(0, 1fr);
   gap: 6px 12px;
   margin: 0;
-  padding-top: 12px;
-  border-top: 1px solid var(--color-border);
+  padding: 12px 14px;
+  border-left: 3px solid var(--color-primary);
+  background: var(--color-primary-faint);
   font-size: 0.9rem;
 }
 
@@ -587,40 +802,6 @@ p.record-panel {
   gap: 8px;
 }
 
-.badge {
-  padding: 2px 10px;
-  border-radius: var(--radius);
-  font-size: 0.75rem;
-  white-space: nowrap;
-}
-
-.badge-active {
-  background: var(--color-primary-light);
-  color: var(--color-primary-dark);
-}
-
-.badge-completed {
-  background: #dbeafe;
-  color: #1e40af;
-}
-
-.badge-cancelled,
-.badge-no_show {
-  background: #f3f4f6;
-  color: var(--color-muted);
-}
-
-.empty {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.empty p {
-  margin: 0;
-}
-
 /* Profilim */
 .profile-header {
   display: flex;
@@ -631,24 +812,14 @@ p.record-panel {
 .profile-header h3 {
   margin: 0;
   font-size: 1.15rem;
+  color: var(--color-primary-dark);
 }
 
 .profile-header .avatar {
   width: 48px;
   height: 48px;
-}
-
-.info-block {
-  margin-top: 16px;
-  padding: 14px 16px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-}
-
-.block-title {
-  margin-bottom: 12px;
-  font-size: 0.9rem;
-  color: var(--color-muted);
+  background: var(--color-primary);
+  color: #fff;
 }
 
 .info-grid {
@@ -668,6 +839,7 @@ p.record-panel {
 
 .info-grid dd {
   margin: 0;
+  font-weight: 600;
 }
 
 .info-grid input,
@@ -686,12 +858,14 @@ p.record-panel {
   margin-top: 12px;
 }
 
-/* Hekim: günlük liste */
+/* Hekim: günlük liste. Gün seçici panelin başlık şeridi */
 .day-nav {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 16px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--color-border);
+  background: #f3f8f7;
 }
 
 .day-nav-title {
@@ -701,14 +875,13 @@ p.record-panel {
   gap: 2px;
 }
 
+.day-nav-title strong {
+  color: var(--color-primary-dark);
+}
+
 .day-nav button.secondary {
   min-width: 36px;
   padding: 6px 10px;
-}
-
-.patient-list {
-  padding-top: 4px;
-  padding-bottom: 4px;
 }
 
 .patient-row {
@@ -716,11 +889,15 @@ p.record-panel {
   grid-template-columns: 52px minmax(0, 1fr) 96px auto;
   align-items: center;
   gap: 12px;
-  padding: 12px 0;
+  padding: 12px 16px;
 }
 
 .patient-row + .patient-row {
   border-top: 1px solid var(--color-border);
+}
+
+.patient-time {
+  color: var(--color-primary-dark);
 }
 
 .patient-actions {
@@ -729,33 +906,20 @@ p.record-panel {
   gap: 6px;
 }
 
-/* Durum etiket kutusu değil, renkli düz yazı */
-.status-text {
-  font-size: 0.85rem;
-}
-
-.status-active {
-  color: var(--color-muted);
-}
-
-.status-completed {
-  color: var(--color-primary-dark);
-}
-
-.status-no_show {
-  color: #991b1b;
-}
-
-/* Hekim: muayene kaydı formu */
+/* Hekim: muayene kaydı formu. Hasta bilgisi gri şeritte */
 .exam-patient {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   gap: 12px;
+  padding: 14px 16px;
+  background: #f3f8f7;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .exam-patient h3 {
   margin: 0 0 2px;
+  color: var(--color-primary-dark);
 }
 
 .exam-when {
@@ -763,8 +927,8 @@ p.record-panel {
 }
 
 .exam-complaint {
-  margin: 12px 0 4px;
-  padding-bottom: 14px;
+  margin: 0;
+  padding: 12px 16px;
   border-bottom: 1px solid var(--color-border);
 }
 
@@ -772,7 +936,11 @@ p.record-panel {
   display: block;
   margin: 14px 0 6px;
   font-size: 0.9rem;
-  font-weight: 500;
+  font-weight: 600;
+}
+
+.exam-form .panel-body > label:first-child {
+  margin-top: 0;
 }
 
 .exam-form input {
@@ -798,14 +966,39 @@ p.record-panel {
   margin-top: 18px;
 }
 
+/* Ana butonun yanındaki ikincil buton aynı boyda olsun */
+.actions button.secondary {
+  padding: 9px 18px;
+  font-size: inherit;
+}
+
 /* Dar ekranlar (telefon) */
 @media (max-width: 760px) {
+  /* Menü logonun altına, kendi satırına iner */
   .app-header-inner {
-    gap: 12px;
+    flex-wrap: wrap;
+    gap: 0 12px;
+    height: auto;
+    padding-top: 10px;
   }
 
-  .logo-text {
-    display: none; /* sadece ikon kalır */
+  .app-nav {
+    order: 3;
+    flex-basis: 100%;
+    height: 40px;
+  }
+
+  .user-box {
+    margin-left: auto;
+  }
+
+  .day-closed {
+    font-size: 0.65rem;
+    overflow-wrap: anywhere;
+  }
+
+  .user-name {
+    display: none; /* dar ekranda sadece baş harfler kalır */
   }
 
   .app-nav {
@@ -825,17 +1018,41 @@ p.record-panel {
     position: static;
   }
 
-  .days {
-    gap: 3px;
+  .week-bar,
+  .doctor-week {
+    grid-template-columns: 1fr; /* hekim bilgisi saatlerin üstüne çıkar */
   }
 
-  .day {
-    font-size: 0.65rem;
+  .week-bar p {
+    margin-bottom: 8px;
   }
 
-  .appointment-card {
-    flex-wrap: wrap;
+  .week-bar > div {
+    padding: 0;
   }
+
+  .doctor-week-info {
+    border-right: none;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .week-grid {
+    gap: 4px;
+  }
+
+  .steps {
+    gap: 14px;
+  }
+
+  .search-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .search-field + .search-field {
+    border-left: none;
+    border-top: 1px solid var(--color-border);
+  }
+
 
   .appointment-actions {
     flex-direction: row;

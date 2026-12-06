@@ -78,7 +78,7 @@ function ExaminationForm({ appointmentId, onClose, onSaved }) {
     .join(' · ')
 
   return (
-    <form className="card exam-form" onSubmit={save} noValidate>
+    <form className="card panel exam-form" onSubmit={save} noValidate>
       <div className="exam-patient">
         <div>
           <h3>{exam.patientName}</h3>
@@ -92,46 +92,48 @@ function ExaminationForm({ appointmentId, onClose, onSaved }) {
         <span className="muted">Şikâyet:</span> {exam.complaint ?? 'Belirtilmedi'}
       </p>
 
-      <label htmlFor="diagnosis">Tanı</label>
-      <input
-        id="diagnosis"
-        value={diagnosis}
-        maxLength={300}
-        onChange={(e) => {
-          setDiagnosis(e.target.value)
-          setDiagnosisError(null)
-        }}
-        aria-invalid={diagnosisError !== null}
-      />
-      {diagnosisError && <div className="field-error">{diagnosisError}</div>}
+      <div className="panel-body">
+        <label htmlFor="diagnosis">Tanı</label>
+        <input
+          id="diagnosis"
+          value={diagnosis}
+          maxLength={300}
+          onChange={(e) => {
+            setDiagnosis(e.target.value)
+            setDiagnosisError(null)
+          }}
+          aria-invalid={diagnosisError !== null}
+        />
+        {diagnosisError && <div className="field-error">{diagnosisError}</div>}
 
-      <label htmlFor="findings">Bulgular</label>
-      <textarea
-        id="findings"
-        rows={3}
-        maxLength={1000}
-        value={findings}
-        onChange={(e) => setFindings(e.target.value)}
-      />
+        <label htmlFor="findings">Bulgular</label>
+        <textarea
+          id="findings"
+          rows={3}
+          maxLength={1000}
+          value={findings}
+          onChange={(e) => setFindings(e.target.value)}
+        />
 
-      <label htmlFor="treatment">Tedavi</label>
-      <textarea
-        id="treatment"
-        rows={3}
-        maxLength={1000}
-        value={treatment}
-        onChange={(e) => setTreatment(e.target.value)}
-      />
+        <label htmlFor="treatment">Tedavi</label>
+        <textarea
+          id="treatment"
+          rows={3}
+          maxLength={1000}
+          value={treatment}
+          onChange={(e) => setTreatment(e.target.value)}
+        />
 
-      {saveError && <p className="error">{saveError}</p>}
+        {saveError && <p className="error">{saveError}</p>}
 
-      <div className="actions">
-        <button type="button" className="secondary" onClick={onClose} disabled={saving}>
-          Vazgeç
-        </button>
-        <button type="submit" className="primary" disabled={saving}>
-          {saving ? 'Kaydediliyor...' : isEdit ? 'Kaydı güncelle' : 'Kaydet ve tamamla'}
-        </button>
+        <div className="actions">
+          <button type="button" className="secondary" onClick={onClose} disabled={saving}>
+            Vazgeç
+          </button>
+          <button type="submit" className="primary" disabled={saving}>
+            {saving ? 'Kaydediliyor...' : isEdit ? 'Kaydı güncelle' : 'Kaydet ve tamamla'}
+          </button>
+        </div>
       </div>
     </form>
   )

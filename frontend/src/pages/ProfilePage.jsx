@@ -88,20 +88,17 @@ function ProfilePage() {
   return (
     <div className="page-narrow">
       {header}
-      <section className="card">
-      <div className="profile-header">
-        <div className="avatar">{initials(profile.fullName)}</div>
-        <div>
-          <h3>{profile.fullName}</h3>
-          <div className="muted small">{profile.email}</div>
+      <section className="card panel">
+        <div className="profile-header panel-body">
+          <div className="avatar">{initials(profile.fullName)}</div>
+          <div>
+            <h3>{profile.fullName}</h3>
+            <div className="muted small">{profile.email}</div>
+          </div>
         </div>
-      </div>
 
-      <div className="info-block">
-        <div className="block-title">
-          <span>Kimlik bilgileri</span>
-        </div>
-        <dl className="info-grid">
+        <h3 className="panel-title">Kimlik bilgileri</h3>
+        <dl className="info-grid panel-body">
           <dt>TC kimlik no</dt>
           <dd>{profile.maskedTcNo}</dd>
           <dt>Doğum tarihi</dt>
@@ -111,51 +108,50 @@ function ProfilePage() {
           <dt>Cinsiyet</dt>
           <dd>{GENDER_LABELS[profile.gender] ?? '-'}</dd>
         </dl>
-      </div>
 
-      <form className="info-block" onSubmit={save}>
-        <div className="block-title">
-          <span>İletişim ve sağlık bilgileri</span>
-        </div>
-        <div className="info-grid">
-          <label htmlFor="phone">Telefon</label>
-          <input
-            id="phone"
-            type="tel"
-            value={phone}
-            onChange={(e) => {
-              setPhone(e.target.value)
-              setSaved(false)
-            }}
-            placeholder="0555 111 22 33"
-          />
-          <label htmlFor="bloodType">Kan grubu</label>
-          <select
-            id="bloodType"
-            value={bloodType}
-            onChange={(e) => {
-              setBloodType(e.target.value)
-              setSaved(false)
-            }}
-          >
-            <option value="">Bilmiyorum</option>
-            {BLOOD_TYPES.map((type) => (
-              <option key={type} value={type}>
-                {type}
-              </option>
-            ))}
-          </select>
-        </div>
+        <form onSubmit={save}>
+          <h3 className="panel-title">İletişim ve sağlık bilgileri</h3>
+          <div className="panel-body">
+            <div className="info-grid">
+              <label htmlFor="phone">Telefon</label>
+              <input
+                id="phone"
+                type="tel"
+                value={phone}
+                onChange={(e) => {
+                  setPhone(e.target.value)
+                  setSaved(false)
+                }}
+                placeholder="0555 111 22 33"
+              />
+              <label htmlFor="bloodType">Kan grubu</label>
+              <select
+                id="bloodType"
+                value={bloodType}
+                onChange={(e) => {
+                  setBloodType(e.target.value)
+                  setSaved(false)
+                }}
+              >
+                <option value="">Bilmiyorum</option>
+                {BLOOD_TYPES.map((type) => (
+                  <option key={type} value={type}>
+                    {type}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-        {saveError && <p className="error">{saveError}</p>}
-        {saved && <p className="success">Bilgileriniz kaydedildi.</p>}
+            {saveError && <p className="error">{saveError}</p>}
+            {saved && <p className="success">Bilgileriniz kaydedildi.</p>}
 
-        <div className="actions">
-          <button type="submit" className="primary" disabled={saving}>
-            {saving ? 'Kaydediliyor...' : 'Kaydet'}
-          </button>
-        </div>
-      </form>
+            <div className="actions">
+              <button type="submit" className="primary" disabled={saving}>
+                {saving ? 'Kaydediliyor...' : 'Kaydet'}
+              </button>
+            </div>
+          </div>
+        </form>
       </section>
     </div>
   )
