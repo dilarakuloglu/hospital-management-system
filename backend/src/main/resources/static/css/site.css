@@ -370,23 +370,6 @@ a.doctor-card:hover {
   font-size: 0.9rem;
 }
 
-/* İletişim bilgileri: solda etiket, sağda değer */
-.contact-list {
-  display: grid;
-  grid-template-columns: 80px 1fr;
-  gap: 8px 12px;
-  margin: 0 0 14px;
-  font-size: 0.95rem;
-}
-
-.contact-list dt {
-  color: var(--color-muted);
-}
-
-.contact-list dd {
-  margin: 0;
-}
-
 /* Google Haritalar çerçevesi */
 .map-frame {
   display: block;
@@ -1685,16 +1668,117 @@ button.button {
   background: var(--home-surface);
 }
 
-/* Çalışma saatleri ve iletişim */
-.home .notice {
-  border: none;
-  border-radius: 14px;
-  background: #f3e6d6;
-  color: #5c4530;
+/* Çalışma saatleri: canlı durum + bu haftanın günleri */
+.hours-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 14px;
+  color: var(--home-muted);
 }
 
-.home .contact-list dt {
+.hours-status::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #b9b2a8;
+}
+
+.hours-status.open::before {
+  background: #2f7d6b;
+}
+
+.hours-status strong {
+  color: var(--home-ink);
+  font-weight: 700;
+}
+
+.hours-week {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hours-week li {
+  display: grid;
+  grid-template-columns: 96px 1fr auto;
+  align-items: center;
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--home-sand);
+  font-variant-numeric: tabular-nums;
+}
+
+.hours-week li:last-child {
+  border-bottom: none;
+}
+
+.hours-day {
   color: var(--home-muted);
+}
+
+/* Bugünün satırı adaçayı zeminle öne çıkar */
+.hours-week li.today {
+  border-bottom-color: transparent;
+  border-radius: 10px;
+  background: var(--home-sage);
+  font-weight: 700;
+}
+
+.hours-week li.today .hours-day {
+  color: var(--home-ink);
+}
+
+.hours-tag {
+  color: var(--home-green);
+  font-size: 0.85rem;
+}
+
+.hours-week li.holiday {
+  color: #8a6a44;
+}
+
+.hours-week li.weekend {
+  color: #a39d95;
+}
+
+/* Bu haftanın dışındaki sıradaki tatil: kum rengi çizgiyle bir not */
+.hours-next {
+  margin: 16px 0 0;
+  padding: 2px 0 2px 12px;
+  border-left: 3px solid #c9a27a;
+  color: #6d5232;
+  font-size: 0.92rem;
+}
+
+/* İletişim: telefon büyük, altında adres ve e-posta */
+.contact-phone {
+  display: inline-block;
+  margin-bottom: 6px;
+  font-family: Manrope, sans-serif;
+  font-size: 1.9rem;
+  font-weight: 800;
+  color: var(--home-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.contact-line {
+  margin: 0 0 2px;
+  color: var(--home-muted);
+}
+
+.contact-line a {
+  color: inherit;
+}
+
+.contact-phone:hover,
+.contact-line a:hover {
+  color: var(--home-green);
+  text-decoration: underline;
+}
+
+.home #iletisim .map-frame {
+  margin-top: 16px;
 }
 
 .home .map-frame {

@@ -121,27 +121,35 @@
 
     <section class="section">
         <div class="container grid grid-2">
-            <div>
+            <div class="hours">
                 <h2>Çalışma saatleri</h2>
-                <p>Hafta içi <strong>08:30 – 17:00</strong></p>
-                <p class="muted">Cumartesi ve pazar kapalı</p>
-                <!--/* Nager.Date'ten gelen tatil; bulunamazsa kutu hiç çizilmez */-->
-                <p class="notice" th:if="${nextHoliday != null}"
-                   th:text="|${#temporals.format(nextHoliday.date, 'd MMMM yyyy EEEE')} (${nextHoliday.localName}) resmî tatil nedeniyle poliklinik kapalıdır.|">
-                    1 Ocak 2027 Cuma (Yılbaşı) resmî tatil nedeniyle poliklinik kapalıdır.
+                <!--/* Durum sunucuda İstanbul saatiyle hesaplanır (ClinicHoursService) */-->
+                <p class="hours-status" th:classappend="${week.openNow} ? 'open'">
+                    <strong th:text="${week.openNow} ? 'Şu an açık' : 'Şu an kapalı'">Şu an açık</strong>
+                    · <span th:text="${week.statusText}">17:00'de kapanır</span>
+                </p>
+                <ol class="hours-week">
+                    <li th:each="day : ${week.days}"
+                        th:classappend="${(day.today ? 'today ' : '') + (day.holidayName != null ? 'holiday' : '')}">
+                        <span class="hours-day" th:text="${day.label}">Pzt 7</span>
+                        <span th:text="${day.holidayName != null} ? |Kapalı · ${day.holidayName}| : '08:30 – 17:00'">08:30 – 17:00</span>
+                        <span class="hours-tag" th:if="${day.today}">Bugün</span>
+                    </li>
+                    <li class="weekend"><span class="hours-day">Cmt – Paz</span><span>Kapalı</span></li>
+                </ol>
+                <!--/* Nager.Date'ten gelen sıradaki tatil; bu haftadaysa tabloda zaten görünür */-->
+                <p class="hours-next" th:if="${week.nextHoliday != null}"
+                   th:text="|Sıradaki resmî tatil: ${#temporals.format(week.nextHoliday.date, 'd MMMM EEEE')}, ${week.nextHoliday.localName}. Poliklinik kapalıdır.|">
+                    Sıradaki resmî tatil: 1 Ocak Cuma, Yılbaşı. Poliklinik kapalıdır.
                 </p>
             </div>
 
             <div id="iletisim">
                 <h2>İletişim</h2>
-                <dl class="contact-list">
-                    <dt>Adres</dt>
-                    <dd>Defne Sok. No: 12, Çankaya / Ankara</dd>
-                    <dt>Telefon</dt>
-                    <dd>0312 555 00 00</dd>
-                    <dt>E-posta</dt>
-                    <dd>info@defnepoliklinik.com.tr</dd>
-                </dl>
+                <!--/* tel: ve mailto: telefonda dokununca arama ve e-posta açar */-->
+                <a class="contact-phone" href="tel:+903125550000">0312 555 00 00</a>
+                <p class="contact-line">Defne Sok. No: 12, Çankaya / Ankara</p>
+                <p class="contact-line"><a href="mailto:info@defnepoliklinik.com.tr">info@defnepoliklinik.com.tr</a></p>
                 <!--/* Google Haritalar'ın anahtarsız gömme adresi (output=embed). Adres uydurma olduğu için Kızılay gösterilir */-->
                 <iframe class="map-frame" title="Defne Poliklinik konumu, Çankaya / Ankara"
                         src="https://maps.google.com/maps?q=K%C4%B1z%C4%B1lay%2C%20%C3%87ankaya%2C%20Ankara&amp;z=15&amp;hl=tr&amp;output=embed"

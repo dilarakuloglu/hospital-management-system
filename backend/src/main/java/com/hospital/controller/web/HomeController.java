@@ -1,13 +1,13 @@
 package com.hospital.controller.web;
 
 import com.hospital.dto.DepartmentOverviewDto;
+import com.hospital.service.ClinicHoursService;
 import com.hospital.service.DepartmentService;
-import com.hospital.service.HolidayService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 // Herkese açık ana sayfa (Thymeleaf)
@@ -15,11 +15,11 @@ import java.util.List;
 public class HomeController {
 
     private final DepartmentService departmentService;
-    private final HolidayService holidayService;
+    private final ClinicHoursService clinicHoursService;
 
-    public HomeController(DepartmentService departmentService, HolidayService holidayService) {
+    public HomeController(DepartmentService departmentService, ClinicHoursService clinicHoursService) {
         this.departmentService = departmentService;
-        this.holidayService = holidayService;
+        this.clinicHoursService = clinicHoursService;
     }
 
     @GetMapping("/")
@@ -29,8 +29,7 @@ public class HomeController {
 
         model.addAttribute("departments", departments);
         model.addAttribute("doctorCount", doctorCount);
-        // Tatil bulunamazsa (servis kapalıysa) null gider, şablon o kutuyu hiç göstermez
-        model.addAttribute("nextHoliday", holidayService.findNextHoliday(LocalDate.now()).orElse(null));
+        model.addAttribute("week", clinicHoursService.getWeek(LocalDateTime.now()));
         return "index"; // templates/index.html
     }
 }
