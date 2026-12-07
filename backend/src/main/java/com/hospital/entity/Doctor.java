@@ -90,11 +90,7 @@ public class Doctor {
         return title + " " + user.getFullName();
     }
 
-    // "Ali Çelik" → "AÇ" (avatar dairesinde gösterilir)
     public String getInitials() {
-        String[] words = user.getFullName().trim().split("\\s+");
-        String first = words[0].substring(0, 1);
-        String last = words.length > 1 ? words[words.length - 1].substring(0, 1) : "";
-        return first + last;
+        return user.getInitials();
     }
 }

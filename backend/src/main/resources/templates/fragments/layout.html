@@ -15,12 +15,24 @@
 </head>
 <body>
 
+<!--/* Logo: defne dalı (yeşil ve kum rengi iki yaprak) + yazı. Üst çubuk, giriş fotoğrafı ve altbilgi bunu kullanır */-->
+<th:block th:fragment="logoMark">
+    <svg class="logo-mark" viewBox="0 0 44 44" aria-hidden="true">
+        <path d="M22 38 C22 30 22 22 22 14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+        <path d="M22 24 C14 24 9 18 9 10 C17 10 22 16 22 24 Z" fill="currentColor"/>
+        <path d="M22 30 C30 30 35 24 35 16 C27 16 22 22 22 30 Z" fill="#c9a27a"/>
+    </svg>
+    <span class="logo-text">
+        <span class="logo-name">defne</span>
+        <span class="logo-sub">POLİKLİNİĞİ</span>
+    </span>
+</th:block>
+
 <header class="site-header" th:fragment="header">
     <div class="container site-header-inner">
-        <!--/* Yazı logo: React'teki üst çubukla aynı */-->
+        <!--/* Logo: React'teki üst çubukla aynı */-->
         <a class="logo" th:href="@{/}" href="/">
-            <span class="logo-name">DEFNE</span>
-            <span class="logo-sub">POLİKLİNİĞİ</span>
+            <th:block th:replace="~{fragments/layout :: logoMark}"></th:block>
         </a>
         <!--/* "/#bolumler": başka bir sayfadayken de ana sayfanın ilgili bölümüne gider */-->
         <nav class="site-nav">
@@ -34,6 +46,7 @@
             <a class="button primary" th:href="@{/register}" href="/register">Kayıt ol</a>
         </div>
         <div class="header-actions" sec:authorize="isAuthenticated()">
+            <span class="avatar avatar-small" sec:authentication="principal.initials">DA</span>
             <span class="header-user" sec:authentication="principal.fullName">Deniz Arslan</span>
             <a class="button primary" th:if="${homeUrl != null}" th:href="${homeUrl}" href="#"
                th:text="${#authorization.expression('hasRole(''ADMIN'')')} ? 'Yönetim paneli' : 'Randevularım'">Randevularım</a>
@@ -45,17 +58,48 @@
     </div>
 </header>
 
-<!--/* Giriş ve kayıt sayfalarının sol tarafı: fotoğraf, logo ve karşılama yazısı */-->
-<aside class="auth-photo" th:fragment="authPhoto(title, text)">
+<!--/* Giriş ve kayıt sayfalarının arka planı: kliniğin fotoğrafları tam ekran, birkaç saniyede bir değişir */-->
+<div class="auth-slides" th:fragment="authSlides" aria-hidden="true">
+    <img class="active" th:src="@{/images/login-hospital.jpg}" src="/images/login-hospital.jpg" alt="" data-caption="Defne Poliklinik binası">
+    <img th:src="@{/images/danisma.jpg}" src="/images/danisma.jpg" alt="" data-caption="Danışma">
+    <img th:src="@{/images/bekleme-salonu.jpg}" src="/images/bekleme-salonu.jpg" alt="" data-caption="Bekleme salonu">
+    <img th:src="@{/images/muayene.jpg}" src="/images/muayene.jpg" alt="" data-caption="Muayene odaları">
+    <img th:src="@{/images/laboratuvar.jpg}" src="/images/laboratuvar.jpg" alt="" data-caption="Laboratuvar">
+</div>
+
+<!--/* Sol taraf: logo, büyük karşılama yazısı (iki satır), açıklama; altta fotoğraf sırası ve adı */-->
+<section class="auth-intro" th:fragment="authIntro(line1, line2, text)">
     <a class="logo footer-logo" th:href="@{/}" href="/">
-        <span class="logo-name">DEFNE</span>
-        <span class="logo-sub">POLİKLİNİĞİ</span>
+        <th:block th:replace="~{fragments/layout :: logoMark}"></th:block>
     </a>
     <div>
-        <h2 th:text="${title}">Tekrar hoş geldiniz</h2>
+        <h2><span th:text="${line1}">Tekrar</span><br><span th:text="${line2}">hoş geldiniz.</span></h2>
         <p th:text="${text}">Açıklama</p>
+        <a class="auth-browse" th:href="@{/#hekimler}" href="/#hekimler">Giriş yapmadan hekimlerimize göz atın →</a>
     </div>
-</aside>
+    <div class="auth-slide-info" aria-hidden="true">
+        <span class="auth-dots"><i class="active"></i><i></i><i></i><i></i><i></i></span>
+        <span class="auth-caption">Defne Poliklinik binası</span>
+    </div>
+</section>
+
+<!--/* Fotoğrafları 6 saniyede bir sırayla gösterir (yumuşak geçiş) */-->
+<script th:fragment="authSlidesScript">
+    (function () {
+        const slides = document.querySelectorAll('.auth-slides img');
+        const dots = document.querySelectorAll('.auth-dots i');
+        const caption = document.querySelector('.auth-caption');
+        let current = 0;
+        setInterval(function () {
+            slides[current].classList.remove('active');
+            dots[current].classList.remove('active');
+            current = (current + 1) % slides.length;
+            slides[current].classList.add('active');
+            dots[current].classList.add('active');
+            caption.textContent = slides[current].dataset.caption;
+        }, 6000);
+    })();
+</script>
 
 <!--/* Formun altındaki satır; üst menü olmadığı için ana sayfaya dönüş buradan */-->
 <p class="auth-bottom" th:fragment="authBottom">
@@ -67,8 +111,7 @@
     <div class="container footer-grid">
         <div class="footer-brand">
             <a class="logo footer-logo" th:href="@{/}" href="/">
-                <span class="logo-name">DEFNE</span>
-                <span class="logo-sub">POLİKLİNİĞİ</span>
+                <th:block th:replace="~{fragments/layout :: logoMark}"></th:block>
             </a>
             <address>
                 Defne Sok. No: 12, Çankaya / Ankara<br>

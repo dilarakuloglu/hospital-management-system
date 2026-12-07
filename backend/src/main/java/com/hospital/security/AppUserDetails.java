@@ -18,6 +18,7 @@ public class AppUserDetails implements UserDetails {
     private final String email;
     private final String password;
     private final String fullName;
+    private final String initials; // üst çubuktaki avatar
     private final Role role;
     private final boolean enabled;
 
@@ -26,6 +27,7 @@ public class AppUserDetails implements UserDetails {
         this.email = user.getEmail();
         this.password = user.getPassword();
         this.fullName = user.getFullName();
+        this.initials = user.getInitials();
         this.role = user.getRole();
         this.enabled = user.isEnabled();
     }

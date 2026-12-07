@@ -26,11 +26,15 @@
 
     <section id="bolumler" class="section">
         <div class="container">
-            <h2>Bölümlerimiz</h2>
-            <div class="grid grid-4">
-                <article class="card" th:each="department : ${departments}">
+            <div class="section-head">
+                <h2>Bölümlerimiz</h2>
+            </div>
+            <!--/* Tek blok, içinde 4'lü ızgara; stat.count 1'den başlayan sıra numarası */-->
+            <div class="department-board">
+                <article class="department-cell" th:each="department, stat : ${departments}">
+                    <span class="department-no" th:text="${#numbers.formatInteger(stat.count, 2)}">01</span>
                     <h3 th:text="${department.name}">Kardiyoloji</h3>
-                    <p class="muted" th:text="${department.description}">Kalp ve damar hastalıkları</p>
+                    <p th:text="${department.description}">Kalp ve damar hastalıkları</p>
                 </article>
             </div>
         </div>

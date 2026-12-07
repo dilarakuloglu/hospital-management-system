@@ -54,7 +54,7 @@ a {
   color: var(--color-muted);
 }
 
-/* Üst çubuk: beyaz zemin, yazı logo (React'teki ile aynı) */
+/* Üst çubuk: beyaz zemin, defne dalı logosu (React'teki ile aynı) */
 .site-header {
   background: #fff;
   border-bottom: 1px solid var(--color-border);
@@ -64,30 +64,41 @@ a {
   display: flex;
   align-items: center;
   gap: 28px;
-  height: 64px;
+  height: 80px;
 }
 
-/* Solda yeşil çizgi, altında harf aralıklı "POLİKLİNİĞİ" */
+/* Solda dal (SVG), sağında küçük harf "defne", altında harf aralıklı "POLİKLİNİĞİ" */
 .logo {
   display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #1f4d47; /* dal ve yeşil yaprak bu rengi alır (currentColor) */
+}
+
+.logo-mark {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+}
+
+.logo-text {
+  display: flex;
   flex-direction: column;
-  justify-content: center;
-  padding-left: 10px;
-  border-left: 5px solid var(--color-primary);
   line-height: 1;
 }
 
 .logo-name {
-  font-size: 1.2rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: var(--color-primary);
+  font-family: "Manrope", "Inter", sans-serif;
+  font-size: 1.55rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: #1f4d47;
 }
 
 .logo-sub {
-  margin-top: 3px;
-  font-size: 0.6rem;
-  letter-spacing: 0.22em;
+  margin-top: 4px;
+  font-size: 0.62rem;
+  letter-spacing: 0.28em;
   color: var(--color-muted);
 }
 
@@ -113,8 +124,8 @@ a {
 
 .site-nav {
   display: flex;
-  gap: 28px;
-  font-size: 0.9rem;
+  gap: 32px;
+  font-size: 0.95rem;
   font-weight: 600;
   color: var(--color-muted);
 }
@@ -131,8 +142,22 @@ a {
   margin-left: auto; /* menü gizlenince de sağda kalsın */
 }
 
+.header-actions .button {
+  padding: 9px 16px;
+}
+
+/* Üst çubuktaki baş harf dairesi (React'teki gibi) */
+.site-header .avatar.avatar-small {
+  width: 34px;
+  height: 34px;
+  background: #e1efeb;
+  color: var(--color-primary);
+  font-size: 0.78rem;
+}
+
 .header-user {
   margin-right: 4px;
+  white-space: nowrap;
   font-size: 0.9rem;
   font-weight: 500;
 }
@@ -415,7 +440,7 @@ a.doctor-card:hover {
 .footer-logo {
   display: inline-flex;
   margin-bottom: 14px;
-  border-left-color: #5dcaa5;
+  color: #9fd1c3;
 }
 
 .footer-logo .logo-name {
@@ -647,56 +672,125 @@ a.doctor-card:hover {
 }
 
 /* Tablet: 4'lü ızgara 2'ye iner, menü linkleri gizlenir */
-/* Giriş ve kayıt sayfaları: üst menü yok, koyu zeminde iki parçalı kart */
+/* Giriş ve kayıt sayfaları: üst menü yok. Arkada tam ekran fotoğraflar, solda karşılama yazısı,
+   sağda koyu cam panelde form */
 .auth-body {
-  display: flex;
-  align-items: center;
-  justify-content: center;
   min-height: 100vh;
-  padding: 40px 24px;
   background: #0b2f2c;
+  color: #fff;
+}
+
+.auth-slides {
+  position: fixed; /* uzun kayıt formu kaydırılırken fotoğraf yerinde kalır */
+  inset: 0;
+  z-index: 0;
+}
+
+/* Fotoğraflar üst üste durur; sadece "active" olan görünür, geçiş yavaş bir solma */
+.auth-slides img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.04);
+  transition: opacity 1.4s ease, transform 7s ease-out;
+}
+
+.auth-slides img.active {
+  opacity: 1;
+  transform: scale(1); /* görünürken çok yavaş uzaklaşır */
+}
+
+/* Bilgisayarında "hareketi azalt" açık olanlar: yakınlaşma yok, sadece solma */
+@media (prefers-reduced-motion: reduce) {
+  .auth-slides img {
+    transform: none;
+    transition: opacity 1.4s ease;
+  }
+}
+
+/* Koyu örtü: solda yazı, sağda form okunur kalsın */
+.auth-slides::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(8, 28, 26, 0.8), rgba(8, 28, 26, 0.5) 55%, rgba(8, 28, 26, 0.7));
 }
 
 .auth-shell {
+  position: relative;
+  z-index: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  width: 100%;
-  max-width: 1040px;
-  min-height: 580px;
-  overflow: hidden;
-  background: #fff;
-  border-radius: 8px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+  grid-template-columns: minmax(0, 1fr) minmax(380px, 38%);
+  min-height: 100vh;
 }
 
-/* Fotoğrafın üstüne koyu yeşil örtü; yazı okunur, tabela seçilmez */
-.auth-photo {
+.auth-intro {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 36px 40px;
-  color: #fff;
-  background:
-    linear-gradient(rgba(11, 47, 44, 0.15) 30%, rgba(11, 47, 44, 0.88)),
-    url("/images/login-hospital.jpg") 50% 55% / cover;
+  padding: 48px 64px 40px;
 }
 
-.auth-photo .footer-logo {
+.auth-intro .footer-logo {
   align-self: flex-start;
   margin: 0;
 }
 
-.auth-photo h2 {
-  margin: 0 0 10px;
-  font-size: 2rem;
-  line-height: 1.2;
+.auth-intro h2 {
+  margin: 0 0 20px;
+  font-family: "Manrope", "Inter", sans-serif;
+  font-size: clamp(2.6rem, 5vw, 4.4rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
 }
 
-.auth-photo p {
-  max-width: 360px;
-  margin: 0;
-  color: #e1f5ee;
+.auth-intro p {
+  max-width: 460px;
+  margin: 0 0 22px;
+  font-size: 1.1rem;
   line-height: 1.6;
+  color: #e1efeb;
+}
+
+.auth-browse {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.7);
+  padding-bottom: 2px;
+  font-weight: 500;
+}
+
+.auth-browse:hover {
+  border-bottom-color: #c9a27a;
+}
+
+/* Alttaki fotoğraf sırası: kum rengi çizgi şu anki fotoğraf */
+.auth-slide-info {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 0.85rem;
+  color: #d4e4df;
+}
+
+.auth-dots {
+  display: flex;
+  gap: 8px;
+}
+
+.auth-dots i {
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.4);
+  transition: width 0.4s, background 0.4s;
+}
+
+.auth-dots i.active {
+  width: 34px;
+  background: #c9a27a;
 }
 
 .auth-side {
@@ -704,82 +798,163 @@ a.doctor-card:hover {
   flex-direction: column;
   justify-content: center;
   padding: 48px 56px 28px;
+  background: rgba(8, 28, 26, 0.6);
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(10px); /* arkadaki fotoğraf buzlu cam gibi */
 }
 
 .auth-card {
   width: 100%;
-  margin-bottom: auto;
   margin-top: auto;
+  margin-bottom: auto;
 }
 
 .auth-card h1 {
-  margin: 0 0 6px;
-  font-size: 1.8rem;
-  font-weight: 700;
-  color: var(--color-primary-dark);
+  margin: 0 0 8px;
+  font-family: "Manrope", "Inter", sans-serif;
+  font-size: 2.6rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.auth-card > .muted {
+  margin: 0 0 8px;
+  color: #c3d6d1;
+}
+
+/* Alanlar: kutu yok, sadece alt çizgi */
+.auth-card .form-field label {
+  margin: 22px 0 2px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #c3d6d1;
 }
 
 .auth-card .form-field input,
 .auth-card .form-field select {
-  padding: 11px 12px;
-  background: #f8fafb;
-  border-color: var(--color-border);
+  padding: 8px 0 10px;
+  border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 0;
+  background: transparent;
+  color: #fff;
+  font-size: 1.05rem;
+  color-scheme: dark; /* tarih seçicinin simgesi açık renk olsun */
 }
 
 .auth-card .form-field input:focus,
 .auth-card .form-field select:focus {
+  border-bottom-color: #9fd1c3;
+  box-shadow: 0 1px 0 #9fd1c3;
+}
+
+.auth-card .form-field input::placeholder {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.auth-card .form-field select option {
+  color: var(--color-text); /* açılan listede koyu yazı */
+}
+
+/* Tarayıcının kayıtlı bilgiyi doldurunca verdiği açık zemini gizler */
+.auth-card input:-webkit-autofill {
+  -webkit-text-fill-color: #fff;
+  transition: background-color 9999s;
+}
+
+.auth-card .form-field .invalid {
+  border-bottom-color: #fca5a5;
+}
+
+.auth-card .field-error {
+  color: #fecaca;
+}
+
+.auth-card .form-hint {
+  color: #c3d6d1;
+}
+
+/* Yuvarlak çerçeveli buton ve yanında diğer sayfaya bağlantı */
+.auth-actions {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  margin-top: 34px;
+}
+
+.auth-submit {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 28px;
+  border: 1px solid #fff;
+  border-radius: 999px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.auth-submit:hover {
   background: #fff;
-  border-color: var(--color-primary);
+  color: #0b2f2c;
+}
+
+.auth-switch {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.7);
+  padding-bottom: 2px;
+  font-weight: 500;
+}
+
+.auth-switch:hover {
+  border-bottom-color: #c9a27a;
 }
 
 .auth-bottom {
   margin: 32px 0 0;
   padding-top: 16px;
-  border-top: 1px solid var(--color-border);
-  text-align: center;
-  font-size: 0.85rem;
-  color: var(--color-muted);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 0.8rem;
+  color: #a9c2bc;
 }
 
 .auth-bottom a {
-  color: var(--color-primary);
-  font-weight: 600;
+  color: #fff;
+  font-weight: 500;
 }
 
-@media (max-width: 760px) {
-  .auth-body {
-    display: block;
-    padding: 0;
-    background: #fff;
-  }
-
+@media (max-width: 860px) {
   .auth-shell {
     grid-template-columns: minmax(0, 1fr);
-    min-height: 100vh;
-    border-radius: 0;
-    box-shadow: none;
   }
 
-  .auth-photo {
-    min-height: 200px;
-    padding: 20px 24px;
+  .auth-intro {
+    gap: 28px;
+    padding: 24px 24px 8px;
   }
 
-  .auth-photo h2 {
-    font-size: 1.5rem;
+  .auth-intro h2 {
+    margin-bottom: 0;
+    font-size: 2.2rem;
   }
 
-  .auth-photo p {
+  .auth-intro p,
+  .auth-browse,
+  .auth-slide-info {
     display: none;
   }
 
   .auth-side {
     padding: 28px 24px 20px;
+    border-left: none;
   }
-}
 
-.auth-card > .muted {
-  margin: 0 0 8px;
+  .auth-card h1 {
+    font-size: 1.8rem;
+  }
 }
 
 .form-row {
@@ -842,35 +1017,23 @@ button.button {
   font-size: 0.95rem;
 }
 
-/* Giriş sayfasındaki bilgi / hata kutusu */
+/* Giriş sayfasındaki bilgi / hata kutusu (koyu panelde yarı saydam) */
 .auth-message {
-  margin: 14px 0 0;
+  margin: 16px 0 0;
   padding: 10px 14px;
   border-radius: var(--radius);
-  background: var(--color-primary-light);
+  background: rgba(255, 255, 255, 0.12);
   font-size: 0.9rem;
 }
 
 .auth-message.success {
-  background: #ecfdf5;
-  color: #065f46;
+  background: rgba(93, 202, 165, 0.2);
+  color: #d1fae5;
 }
 
 .auth-message.error {
-  background: #fef2f2;
-  color: #991b1b;
-}
-
-.auth-card .auth-switch {
-  margin: 20px 0 0;
-  text-align: center;
-  font-size: 0.9rem;
-  color: var(--color-muted);
-}
-
-.auth-switch a {
-  color: var(--color-primary);
-  font-weight: 600;
+  background: rgba(239, 68, 68, 0.2);
+  color: #fecaca;
 }
 
 @media (max-width: 860px) {
@@ -908,6 +1071,16 @@ button.button {
 
   .site-header-inner {
     gap: 12px;
+    height: 64px;
+  }
+
+  .logo-mark {
+    width: 34px;
+    height: 34px;
+  }
+
+  .logo-name {
+    font-size: 1.25rem;
   }
 
   .header-actions .button {
@@ -1376,14 +1549,6 @@ button.button {
   border-bottom: none;
 }
 
-.home .site-header .logo {
-  border-left-color: var(--home-green);
-}
-
-.home .site-header .logo-name {
-  color: var(--home-green);
-}
-
 .home .button {
   border-radius: 8px;
 }
@@ -1548,6 +1713,50 @@ button.button {
   font-size: 1.05rem;
 }
 
+/* Bölümlerimiz: tek adaçayı yeşili blok, hücreler ince çizgilerle ayrılır */
+.department-board {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;                 /* hücreler arası 1px boşluk, arkadaki renk çizgi gibi görünür */
+  overflow: hidden;
+  background: #c6d8cd;
+  border: 1px solid #c6d8cd;
+  border-radius: 20px;
+}
+
+.department-cell {
+  padding: 26px 26px 28px;
+  background: var(--home-sage);
+  transition: background 0.15s;
+}
+
+.department-cell:hover {
+  background: #e9f1ec;
+}
+
+.department-no {
+  display: block;
+  margin-bottom: 18px;
+  font-family: "Manrope", "Inter", sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #5f8a7c;
+}
+
+.department-cell h3 {
+  margin: 0 0 6px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--home-ink);
+}
+
+.department-cell p {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: #4b5f58;
+}
+
 /* Kliniğimiz: fotoğraflı imkân kareleri, yazı fotoğrafın üstünde */
 .facility-grid {
   display: grid;
@@ -1640,12 +1849,28 @@ button.button {
     grid-auto-rows: 200px;
   }
 
+  .department-board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .facility:first-child {
     grid-row: span 1;
   }
 }
 
 @media (max-width: 560px) {
+  .department-board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .department-cell {
+    padding: 18px 20px;
+  }
+
+  .department-no {
+    margin-bottom: 8px;
+  }
+
   .facility-grid {
     grid-template-columns: minmax(0, 1fr);
     grid-auto-rows: 260px;

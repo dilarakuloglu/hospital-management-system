@@ -3,8 +3,10 @@
 <head th:replace="~{fragments/layout :: head('Giriş yap · Defne Poliklinik')}"></head>
 <body class="auth-body">
 
+<div th:replace="~{fragments/layout :: authSlides}"></div>
+
 <main class="auth-shell">
-    <aside th:replace="~{fragments/layout :: authPhoto('Tekrar hoş geldiniz', 'Randevu alın, randevularınızı ve muayene notlarınızı tek yerden görün.')}"></aside>
+    <section th:replace="~{fragments/layout :: authIntro('Tekrar', 'hoş geldiniz.', 'Randevu alın, randevularınızı ve muayene notlarınızı tek yerden görün.')}"></section>
 
     <div class="auth-side">
         <!--/* POST /login'i Spring Security karşılar. Alan adları SecurityConfig'teki "email" ve "password" */-->
@@ -28,15 +30,15 @@
                 <input type="password" id="password" name="password" autocomplete="current-password" required>
             </div>
 
-            <button class="button primary block" type="submit">Giriş yap</button>
-
-            <p class="auth-switch">
-                Hesabınız yok mu? <a th:href="@{/register}" href="/register">Kayıt olun</a>
-            </p>
+            <div class="auth-actions">
+                <button class="auth-submit" type="submit">Giriş yap <span aria-hidden="true">›</span></button>
+                <a class="auth-switch" th:href="@{/register}" href="/register">Hesabınız yok mu?</a>
+            </div>
         </form>
         <p th:replace="~{fragments/layout :: authBottom}"></p>
     </div>
 </main>
 
+<script th:replace="~{fragments/layout :: authSlidesScript}"></script>
 </body>
 </html>

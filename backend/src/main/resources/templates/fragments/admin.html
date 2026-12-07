@@ -6,11 +6,11 @@
 <header class="site-header" th:fragment="header">
     <div class="container site-header-inner">
         <a class="logo" th:href="@{/admin}" href="/admin">
-            <span class="logo-name">DEFNE</span>
-            <span class="logo-sub">POLİKLİNİĞİ</span>
+            <th:block th:replace="~{fragments/layout :: logoMark}"></th:block>
         </a>
         <span class="header-section">Yönetim paneli</span>
         <div class="header-actions">
+            <span class="avatar avatar-small" sec:authentication="principal.initials">SY</span>
             <span class="header-user" sec:authentication="principal.fullName">Sistem Yöneticisi</span>
             <form th:action="@{/logout}" method="post">
                 <button class="button secondary" type="submit">Çıkış yap</button>

@@ -3,8 +3,10 @@
 <head th:replace="~{fragments/layout :: head('Kayıt ol · Defne Poliklinik')}"></head>
 <body class="auth-body">
 
+<div th:replace="~{fragments/layout :: authSlides}"></div>
+
 <main class="auth-shell">
-    <aside th:replace="~{fragments/layout :: authPhoto('Aramıza hoş geldiniz', 'Hesabınızı oluşturun, hekimlerimizden online randevu alın.')}"></aside>
+    <section th:replace="~{fragments/layout :: authIntro('Aramıza', 'hoş geldiniz.', 'Hesabınızı oluşturun, hekimlerimizden online randevu alın.')}"></section>
 
     <div class="auth-side">
         <!--/* th:object: formdaki th:field'lar bu nesnenin alanlarına bağlanır (*{...}) */-->
@@ -78,15 +80,15 @@
             </div>
             <p class="form-hint">En az 8 karakter, en az bir harf ve bir rakam.</p>
 
-            <button class="button primary block" type="submit">Kayıt ol</button>
-
-            <p class="auth-switch">
-                Zaten hesabınız var mı? <a th:href="@{/login}" href="/login">Giriş yapın</a>
-            </p>
+            <div class="auth-actions">
+                <button class="auth-submit" type="submit">Kayıt ol <span aria-hidden="true">›</span></button>
+                <a class="auth-switch" th:href="@{/login}" href="/login">Zaten hesabınız var mı?</a>
+            </div>
         </form>
         <p th:replace="~{fragments/layout :: authBottom}"></p>
     </div>
 </main>
 
+<script th:replace="~{fragments/layout :: authSlidesScript}"></script>
 </body>
 </html>
