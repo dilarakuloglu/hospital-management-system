@@ -88,6 +88,15 @@ export function updateProfile(profile) {
   })
 }
 
+// Giriş yapan kullanıcının şifresi: { currentPassword, newPassword, newPasswordRepeat }
+export function changePassword(passwords) {
+  return request('/api/me/password', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(passwords),
+  })
+}
+
 // Hekim ekranları
 
 // date "2026-12-08" biçiminde

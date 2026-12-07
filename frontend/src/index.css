@@ -389,6 +389,17 @@ button.danger:hover:not(:disabled) {
   cursor: pointer;
 }
 
+/* Tarayıcının odak çerçevesi seçim kutusunun etrafına çizilip üstteki "BÖLÜM" yazısına biniyordu.
+   Onun yerine bütün alan (etiket + liste) hafif renklenir ve altında yeşil çizgi çıkar */
+.search-field select:focus {
+  outline: none;
+}
+
+.search-field:focus-within {
+  background: var(--color-primary-faint);
+  box-shadow: inset 0 -2px 0 var(--color-primary);
+}
+
 .search-field select:disabled {
   color: #9ca3af;
   cursor: default;
@@ -967,24 +978,77 @@ p.record-panel {
   gap: 8px;
 }
 
-/* Profilim */
-.profile-header {
-  display: flex;
-  align-items: center;
-  gap: 14px;
+/* Profilim: solda özet kartı (kaydırırken yerinde kalır), sağda bölümler */
+.profile-grid {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
 }
 
-.profile-header h3 {
+.profile-summary {
+  position: sticky;
+  top: 20px;
+  padding: 28px 22px 22px;
+  text-align: center;
+}
+
+.profile-summary .avatar {
+  width: 84px;
+  height: 84px;
+  margin-bottom: 14px;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 1.6rem;
+}
+
+.profile-summary h2 {
   margin: 0;
-  font-size: 1.15rem;
+  font-size: 1.2rem;
   color: var(--color-primary-dark);
 }
 
-.profile-header .avatar {
-  width: 48px;
-  height: 48px;
-  background: var(--color-primary);
-  color: #fff;
+.profile-summary > p {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+}
+
+/* Yaş, kan grubu, telefon: alt alta, etiket solda değer sağda */
+.profile-summary dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px 12px;
+  margin: 20px 0 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--color-border);
+  text-align: left;
+  font-size: 0.85rem;
+}
+
+.profile-summary dt {
+  color: var(--color-muted);
+}
+
+.profile-summary dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 600;
+}
+
+.profile-sections .panel:last-child {
+  margin-bottom: 0;
+}
+
+.panel-note {
+  margin: 0;
+  padding: 10px 16px;
+  border-top: 1px solid var(--color-border);
+  font-size: 0.8rem;
+  color: var(--color-muted);
+}
+
+.password-hint {
+  margin: 10px 0 0;
 }
 
 .info-grid {
@@ -1215,6 +1279,25 @@ p.record-panel {
 
   .search-fields {
     grid-template-columns: 1fr;
+  }
+
+  .profile-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .profile-summary {
+    position: static;
+  }
+
+  .info-grid {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .info-grid dd,
+  .info-grid input,
+  .info-grid select {
+    margin-bottom: 8px;
   }
 
   .search-field + .search-field {

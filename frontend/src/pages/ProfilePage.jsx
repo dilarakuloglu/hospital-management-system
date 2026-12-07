@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { getProfile, updateProfile } from '../api'
+import { changePassword, getProfile, updateProfile } from '../api'
 import PageHeader from '../components/PageHeader'
 import { fullDate } from '../utils/date'
 import { initials } from '../utils/text'
@@ -13,7 +13,7 @@ function formatPhone(phone) {
   return `${phone.slice(0, 4)} ${phone.slice(4, 7)} ${phone.slice(7, 9)} ${phone.slice(9)}`
 }
 
-// "Profilim" ekranı: kimlik bilgileri ve düzenlenebilir iletişim bilgileri
+// "Profilim" ekranı: solda özet kartı; sağda kimlik bilgileri, düzenlenebilir iletişim bilgileri ve şifre değiştirme
 function ProfilePage() {
   const [profile, setProfile] = useState(null)
   const [error, setError] = useState(null)
@@ -65,7 +65,7 @@ function ProfilePage() {
     }
   }
 
-  const header = <PageHeader title="Profilim" subtitle="Kimlik ve iletişim bilgileriniz." />
+  const header = <PageHeader title="Profilim" subtitle="Kimlik, iletişim ve hesap bilgileriniz." />
 
   if (error) {
     return (
@@ -86,74 +86,167 @@ function ProfilePage() {
   }
 
   return (
-    <div className="page-narrow">
+    <>
       {header}
-      <section className="card panel">
-        <div className="profile-header panel-body">
+      <div className="profile-grid">
+        <aside className="card profile-summary">
           <div className="avatar">{initials(profile.fullName)}</div>
-          <div>
-            <h3>{profile.fullName}</h3>
-            <div className="muted small">{profile.email}</div>
-          </div>
+          <h2>{profile.fullName}</h2>
+          <p className="muted small">{profile.email}</p>
+          <dl>
+            <dt>Yaş</dt>
+            <dd>{profile.age ?? '-'}</dd>
+            <dt>Kan grubu</dt>
+            <dd>{profile.bloodType ?? 'Bilinmiyor'}</dd>
+            <dt>Telefon</dt>
+            <dd>{formatPhone(profile.phone) || '-'}</dd>
+          </dl>
+        </aside>
+
+        <div className="profile-sections">
+          <section className="card panel">
+            <h3 className="panel-title">Kimlik bilgileri</h3>
+            <dl className="info-grid panel-body">
+              <dt>Ad soyad</dt>
+              <dd>{profile.fullName}</dd>
+              <dt>TC kimlik no</dt>
+              <dd>{profile.maskedTcNo}</dd>
+              <dt>Doğum tarihi</dt>
+              <dd>
+                {profile.birthDate ? `${fullDate(new Date(profile.birthDate + 'T00:00'))} (${profile.age} yaş)` : '-'}
+              </dd>
+              <dt>Cinsiyet</dt>
+              <dd>{GENDER_LABELS[profile.gender] ?? '-'}</dd>
+            </dl>
+            <p className="panel-note">Kimlik bilgileriniz değiştirilemez. Hata varsa danışmaya başvurun.</p>
+          </section>
+
+          <form className="card panel" onSubmit={save}>
+            <h3 className="panel-title">İletişim ve sağlık bilgileri</h3>
+            <div className="panel-body">
+              <div className="info-grid">
+                <label htmlFor="phone">Telefon</label>
+                <input
+                  id="phone"
+                  type="tel"
+                  value={phone}
+                  onChange={(e) => {
+                    setPhone(e.target.value)
+                    setSaved(false)
+                  }}
+                  placeholder="0555 111 22 33"
+                />
+                <label htmlFor="bloodType">Kan grubu</label>
+                <select
+                  id="bloodType"
+                  value={bloodType}
+                  onChange={(e) => {
+                    setBloodType(e.target.value)
+                    setSaved(false)
+                  }}
+                >
+                  <option value="">Bilmiyorum</option>
+                  {BLOOD_TYPES.map((type) => (
+                    <option key={type} value={type}>
+                      {type}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {saveError && <p className="error">{saveError}</p>}
+              {saved && <p className="success">Bilgileriniz kaydedildi.</p>}
+
+              <div className="actions">
+                <button type="submit" className="primary" disabled={saving}>
+                  {saving ? 'Kaydediliyor...' : 'Kaydet'}
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <PasswordForm />
         </div>
+      </div>
+    </>
+  )
+}
 
-        <h3 className="panel-title">Kimlik bilgileri</h3>
-        <dl className="info-grid panel-body">
-          <dt>TC kimlik no</dt>
-          <dd>{profile.maskedTcNo}</dd>
-          <dt>Doğum tarihi</dt>
-          <dd>
-            {profile.birthDate ? `${fullDate(new Date(profile.birthDate + 'T00:00'))} (${profile.age} yaş)` : '-'}
-          </dd>
-          <dt>Cinsiyet</dt>
-          <dd>{GENDER_LABELS[profile.gender] ?? '-'}</dd>
-        </dl>
+// Şifre değiştirme: mevcut şifre + yeni şifre iki kez. Başarılı olunca alanlar temizlenir
+function PasswordForm() {
+  const empty = { currentPassword: '', newPassword: '', newPasswordRepeat: '' }
+  const [fields, setFields] = useState(empty)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState(null)
+  const [done, setDone] = useState(false)
 
-        <form onSubmit={save}>
-          <h3 className="panel-title">İletişim ve sağlık bilgileri</h3>
-          <div className="panel-body">
-            <div className="info-grid">
-              <label htmlFor="phone">Telefon</label>
-              <input
-                id="phone"
-                type="tel"
-                value={phone}
-                onChange={(e) => {
-                  setPhone(e.target.value)
-                  setSaved(false)
-                }}
-                placeholder="0555 111 22 33"
-              />
-              <label htmlFor="bloodType">Kan grubu</label>
-              <select
-                id="bloodType"
-                value={bloodType}
-                onChange={(e) => {
-                  setBloodType(e.target.value)
-                  setSaved(false)
-                }}
-              >
-                <option value="">Bilmiyorum</option>
-                {BLOOD_TYPES.map((type) => (
-                  <option key={type} value={type}>
-                    {type}
-                  </option>
-                ))}
-              </select>
-            </div>
+  function update(name, value) {
+    setFields({ ...fields, [name]: value })
+    setDone(false)
+  }
 
-            {saveError && <p className="error">{saveError}</p>}
-            {saved && <p className="success">Bilgileriniz kaydedildi.</p>}
+  async function submit(event) {
+    event.preventDefault()
+    // Sunucuya gitmeden yakalanabilen hata
+    if (fields.newPassword !== fields.newPasswordRepeat) {
+      setError('Yeni şifreler aynı değil')
+      return
+    }
+    setSaving(true)
+    setError(null)
+    try {
+      await changePassword(fields)
+      setFields(empty)
+      setDone(true)
+    } catch (e) {
+      setError(e.message)
+    } finally {
+      setSaving(false)
+    }
+  }
 
-            <div className="actions">
-              <button type="submit" className="primary" disabled={saving}>
-                {saving ? 'Kaydediliyor...' : 'Kaydet'}
-              </button>
-            </div>
-          </div>
-        </form>
-      </section>
-    </div>
+  return (
+    <form className="card panel" onSubmit={submit}>
+      <h3 className="panel-title">Şifre değiştir</h3>
+      <div className="panel-body">
+        <div className="info-grid">
+          <label htmlFor="currentPassword">Mevcut şifre</label>
+          <input
+            id="currentPassword"
+            type="password"
+            autoComplete="current-password"
+            value={fields.currentPassword}
+            onChange={(e) => update('currentPassword', e.target.value)}
+          />
+          <label htmlFor="newPassword">Yeni şifre</label>
+          <input
+            id="newPassword"
+            type="password"
+            autoComplete="new-password"
+            value={fields.newPassword}
+            onChange={(e) => update('newPassword', e.target.value)}
+          />
+          <label htmlFor="newPasswordRepeat">Yeni şifre (tekrar)</label>
+          <input
+            id="newPasswordRepeat"
+            type="password"
+            autoComplete="new-password"
+            value={fields.newPasswordRepeat}
+            onChange={(e) => update('newPasswordRepeat', e.target.value)}
+          />
+        </div>
+        <p className="muted small password-hint">En az 8 karakter, en az bir harf ve bir rakam.</p>
+
+        {error && <p className="error">{error}</p>}
+        {done && <p className="success">Şifreniz değiştirildi. Bir sonraki girişte yeni şifrenizi kullanın.</p>}
+
+        <div className="actions">
+          <button type="submit" className="primary" disabled={saving}>
+            {saving ? 'Değiştiriliyor...' : 'Şifreyi değiştir'}
+          </button>
+        </div>
+      </div>
+    </form>
   )
 }
 
