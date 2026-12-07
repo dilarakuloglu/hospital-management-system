@@ -135,7 +135,7 @@
         <nav aria-label="Hızlı bağlantılar">
             <h2>Hızlı bağlantılar</h2>
             <ul>
-                <li th:if="${frontendUrl != null}"><a th:href="${frontendUrl}" href="http://localhost:5173">Online randevu</a></li>
+                <li th:if="${frontendUrl != null}" sec:authorize="isAnonymous() or hasRole('PATIENT')"><a th:href="${frontendUrl}" href="http://localhost:5173">Online randevu</a></li>
                 <li><a th:href="@{/#hekimler}" href="/#hekimler">Hekimlerimiz</a></li>
                 <li sec:authorize="isAnonymous()"><a th:href="@{/login}" href="/login">Giriş yap</a></li>
                 <li sec:authorize="isAnonymous()"><a th:href="@{/register}" href="/register">Kayıt ol</a></li>

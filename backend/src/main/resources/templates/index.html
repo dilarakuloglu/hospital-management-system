@@ -11,7 +11,8 @@
             <div>
                 <h1>Sağlığınız için doğru hekim, doğru saatte</h1>
                 <p>Randevunuzu birkaç adımda online alın; bölümünüzü, hekiminizi ve size uyan saati siz seçin.</p>
-                <a class="button primary large" th:href="${frontendUrl}" href="http://localhost:5173">Online randevu al →</a>
+                <!--/* Randevu butonu sadece hasta ve ziyaretçi için; hekim ve yönetici randevu alamaz */-->
+                <a class="button primary large" sec:authorize="isAnonymous() or hasRole('PATIENT')" th:href="${frontendUrl}" href="http://localhost:5173">Online randevu al →</a>
                 <ul class="hero-stats">
                     <li><strong th:text="${departments.size()}">8</strong> bölüm</li>
                     <li><strong th:text="${doctorCount}">16</strong> uzman hekim</li>

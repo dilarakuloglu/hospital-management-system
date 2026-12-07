@@ -19,7 +19,7 @@
             <p class="muted" th:text="${doctor.departmentName}">Kardiyoloji</p>
         </div>
         <!--/* React bu iki parametreyi okuyup bölümü ve hekimi seçili açar */-->
-        <a class="button primary"
+        <a class="button primary" sec:authorize="isAnonymous() or hasRole('PATIENT')"
            th:href="@{${frontendUrl}(departmentId=${doctor.departmentId},doctorId=${doctor.id})}"
            href="http://localhost:5173?departmentId=1&amp;doctorId=2">Randevu al</a>
     </section>
