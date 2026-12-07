@@ -2,36 +2,38 @@ import { useState } from 'react'
 import { dayName, monthName } from '../utils/date'
 import { initials, splitTitle } from '../utils/text'
 
-const SHORT_LIST = 4 // kapalıyken her günde gösterilen boş saat sayısı
 const QUIET_REASONS = ['Geçmiş', 'Çalışmıyor', 'Randevuya kapalı'] // gri yazılır; izin ve tatil vurgulanır
 
-// Bir hekimin kartı: solda bilgiler, sağda haftanın 5 günü ve saatleri.
+// Bir hekimin kartı: solda bilgiler, sağda haftanın 5 günü yan yana; seçilen günün saatleri altta tek satırda.
 // days: backend'in gün listesi [{ date: "2026-12-10", open, closedReason, slots: [{ time, available }] }]
-function DoctorWeek({ doctor, departmentName, days, selection, onSelect, onNextWeek }) {
-  const [expanded, setExpanded] = useState(false)
+function DoctorWeek({ doctor, departmentName, days, selection, onSelect, onNextWeek, onShowProfile }) {
   const { title, name } = splitTitle(doctor.displayName)
 
   // Haftanın ilk boş saati
-  const firstDay = days.find((d) => d.slots.some((s) => s.available))
+  const firstDay = days.find((d) => freeCount(d) > 0)
   const firstSlot = firstDay?.slots.find((s) => s.available)
 
-  // Kapalıyken boş saatlerin ilk 4'ü, açıkken dolu olanlar dahil hepsi
-  const visibleSlots = (day) => (expanded ? day.slots : day.slots.filter((s) => s.available).slice(0, SHORT_LIST))
-  const hasMore = days.some((d) => d.slots.length > visibleSlots(d).length)
+  // Açık gün: kullanıcı seçtiyse o, yoksa (bu hekimde seçim varsa) seçimin günü, o da yoksa ilk boş gün
+  const [pickedDay, setPickedDay] = useState(null)
+  const selectionDay = selection?.doctorId === doctor.id ? selection.date : null
+  const picked = days.some((d) => d.date === pickedDay) ? pickedDay : null // hafta değişince eski seçim geçersiz
+  const activeDate = picked ?? selectionDay ?? firstDay?.date
+  const activeDay = days.find((d) => d.date === activeDate)
 
   return (
     <article className="doctor-week">
       <div className="doctor-week-info">
-        <div className="doctor-week-head">
+        <button type="button" className="doctor-week-head" onClick={onShowProfile}>
           <span className="avatar">{initials(doctor.displayName)}</span>
-          <div>
-            <div className="doctor-title">{title}</div>
-            <div className="doctor-name">{name}</div>
-          </div>
-        </div>
-        <p className="doctor-meta">
-          {departmentName} · Oda {doctor.roomNumber}
-        </p>
+          <span>
+            <span className="doctor-title">{title}</span>
+            <span className="doctor-name">{name}</span>
+          </span>
+        </button>
+        <p className="doctor-meta">{departmentName}</p>
+        <button type="button" className="link-button doctor-cv" onClick={onShowProfile}>
+          Özgeçmişi gör
+        </button>
         {firstSlot && (
           <p className="doctor-first">
             İlk boş saat:{' '}
@@ -53,38 +55,45 @@ function DoctorWeek({ doctor, departmentName, days, selection, onSelect, onNextW
         </div>
       ) : (
         <div className="doctor-week-slots">
-          <div className="week-grid">
-            {days.map((day) => (
-              <div key={day.date} className="week-day">
-                {!day.open && (
-                  <div className={QUIET_REASONS.includes(day.closedReason) ? 'day-closed' : 'day-closed notice'}>
-                    {day.closedReason}
-                  </div>
-                )}
-                {day.open && visibleSlots(day).length === 0 && <div className="day-closed">Dolu</div>}
-                {day.open &&
-                  visibleSlots(day).map(({ time, available }) => {
-                    const selected =
-                      selection?.doctorId === doctor.id && selection.date === day.date && selection.time === time
-                    return (
-                      <button
-                        key={time}
-                        type="button"
-                        className={selected ? 'slot selected' : 'slot'}
-                        disabled={!available}
-                        onClick={() => onSelect(day.date, time)}
-                      >
-                        {time}
-                      </button>
-                    )
-                  })}
-              </div>
-            ))}
+          <div className="day-tabs">
+            {days.map((day) => {
+              const free = freeCount(day)
+              const classes = ['day-tab']
+              if (day.date === activeDate) classes.push('active')
+              if (!day.open && !QUIET_REASONS.includes(day.closedReason)) classes.push('notice')
+              return (
+                <button
+                  key={day.date}
+                  type="button"
+                  className={classes.join(' ')}
+                  disabled={free === 0}
+                  onClick={() => setPickedDay(day.date)}
+                >
+                  <strong>{shortDay(day.date, false)}</strong>
+                  <span>{day.open ? (free > 0 ? `${free} boş saat` : 'Dolu') : day.closedReason}</span>
+                </button>
+              )
+            })}
           </div>
-          {(hasMore || expanded) && (
-            <button type="button" className="link-button" onClick={() => setExpanded(!expanded)}>
-              {expanded ? 'Daha az göster' : 'Tüm saatleri göster'}
-            </button>
+
+          {activeDay && (
+            <div className="slot-row">
+              {activeDay.slots.map(({ time, available }) => {
+                const selected =
+                  selection?.doctorId === doctor.id && selection.date === activeDay.date && selection.time === time
+                return (
+                  <button
+                    key={time}
+                    type="button"
+                    className={selected ? 'slot selected' : 'slot'}
+                    disabled={!available}
+                    onClick={() => onSelect(activeDay.date, time)}
+                  >
+                    {time}
+                  </button>
+                )
+              })}
+            </div>
           )}
         </div>
       )}
@@ -92,10 +101,14 @@ function DoctorWeek({ doctor, departmentName, days, selection, onSelect, onNextW
   )
 }
 
-// "2026-12-10" → "Per 10 Ara"
-function shortDay(iso) {
+function freeCount(day) {
+  return day.slots.filter((s) => s.available).length
+}
+
+// "2026-12-10" → "Per 10 Ara" (withMonth false ise "Per 10")
+function shortDay(iso, withMonth = true) {
   const date = new Date(iso + 'T00:00')
-  return `${dayName(date)} ${date.getDate()} ${monthName(date)}`
+  return `${dayName(date)} ${date.getDate()}${withMonth ? ' ' + monthName(date) : ''}`
 }
 
 export default DoctorWeek

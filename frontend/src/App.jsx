@@ -52,7 +52,7 @@ function PatientApp({ me }) {
       </AppHeader>
 
       <main className="container app-main">
-        {page === 'book' && <AppointmentPage />}
+        {page === 'book' && <AppointmentPage me={me} onShowAppointments={() => setPage('mine')} />}
         {page === 'mine' && <MyAppointmentsPage onBookClick={() => setPage('book')} />}
         {page === 'profile' && <ProfilePage />}
       </main>
@@ -78,14 +78,28 @@ function DoctorApp({ me }) {
   )
 }
 
-// Üst çubuk: yazı logo, menü (children), kullanıcı ve çıkış
+// Logo: defne dalı, yeşil ve kum rengi iki yaprak (Thymeleaf sayfalarındakiyle aynı)
+function LogoMark() {
+  return (
+    <svg className="logo-mark" viewBox="0 0 44 44" aria-hidden="true">
+      <path d="M22 38 C22 30 22 22 22 14" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+      <path d="M22 24 C14 24 9 18 9 10 C17 10 22 16 22 24 Z" fill="currentColor" />
+      <path d="M22 30 C30 30 35 24 35 16 C27 16 22 22 22 30 Z" fill="#c9a27a" />
+    </svg>
+  )
+}
+
+// Üst çubuk: logo, menü (children), kullanıcı ve çıkış
 function AppHeader({ me, children }) {
   return (
     <header className="app-header">
       <div className="container app-header-inner">
         <a className="logo" href={HOME_URL}>
-          <span className="logo-name">DEFNE</span>
-          <span className="logo-sub">POLİKLİNİĞİ</span>
+          <LogoMark />
+          <span className="logo-text">
+            <span className="logo-name">defne</span>
+            <span className="logo-sub">POLİKLİNİĞİ</span>
+          </span>
         </a>
         <nav className="app-nav">{children}</nav>
         <div className="user-box">

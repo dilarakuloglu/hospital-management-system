@@ -11,7 +11,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
-// Hekim özgeçmiş sayfası (/hekimler/{id}) için gereken her şey
+// Hekim özgeçmişi için gereken her şey: Thymeleaf sayfası (/hekimler/{id}) ve React paneli (/api/doctors/{id}/profile)
 public record DoctorProfileDto(
         Long id,
         String displayName,

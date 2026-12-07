@@ -34,7 +34,7 @@ function AppointmentCard({ appointment, onCancel, cancelling }) {
           {appointment.time} · {appointment.doctorName}
         </div>
         <div className="muted small">
-          {appointment.departmentName} · Oda {appointment.roomNumber}
+          {appointment.departmentName}
         </div>
         {appointment.complaint && <div className="muted small">Şikâyet: {appointment.complaint}</div>}
         {confirming && <div className="confirm-question">Bu randevu iptal edilsin mi?</div>}

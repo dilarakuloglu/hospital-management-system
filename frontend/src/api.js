@@ -55,6 +55,11 @@ export function getAvailability(doctorId, from, to) {
   return request(`/api/doctors/${doctorId}/availability?from=${from}&to=${to}`)
 }
 
+// Özgeçmiş paneli: hakkında, uzmanlık alanları, eğitim, deneyim, yayınlar
+export function getDoctorProfile(doctorId) {
+  return request(`/api/doctors/${doctorId}/profile`)
+}
+
 export function createAppointment(appointment) {
   return request('/api/appointments', {
     method: 'POST',

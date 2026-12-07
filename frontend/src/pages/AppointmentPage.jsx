@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
+import DoctorProfilePanel from '../components/DoctorProfilePanel'
 import DoctorWeek from '../components/DoctorWeek'
 import { createAppointment, getAvailability, getDepartments, getDoctors } from '../api'
-import { dayName, longDate, rangeLabel, toIsoDate, workWeek } from '../utils/date'
+import { fullDateWithDay, rangeLabel, toIsoDate, workWeek } from '../utils/date'
 
 const MAX_WEEK_OFFSET = 4 // 5 hafta ≈ 30 gün ileriye kadar randevu
-const STEPS = ['Hekim ve saat', 'Şikâyet', 'Onay']
+const STEPS = ['Hekim ve saat', 'Şikâyet', 'Önizleme ve onay']
 
 // Adresteki sayı parametresini okur: "?doctorId=2" → 2. Yoksa ya da geçersizse null
 function readIdParam(name) {
@@ -12,8 +13,8 @@ function readIdParam(name) {
   return Number.isInteger(value) && value > 0 ? value : null
 }
 
-// "Randevu al" ekranı: üstte bölüm/hekim seçimi, altta hekimlerin haftalık saatleri, sağda özet
-function AppointmentPage() {
+// "Randevu al" ekranı, üç adım: 1) bölüm/hekim ve saat 2) şikâyet 3) önizleme ve onay
+function AppointmentPage({ me, onShowAppointments }) {
   const [departments, setDepartments] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -31,7 +32,9 @@ function AppointmentPage() {
   const [weekOffset, setWeekOffset] = useState(0)
   const [selection, setSelection] = useState(null) // { doctorId, date, time }
   const [complaint, setComplaint] = useState('')
-  const [message, setMessage] = useState(null)
+  const [step, setStep] = useState(1) // 1 | 2 | 3
+  const [created, setCreated] = useState(null) // onaydan sonra backend'in cevabı
+  const [profileDoctorId, setProfileDoctorId] = useState(null) // özgeçmiş paneli açık olan hekim
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState(null)
 
@@ -95,7 +98,7 @@ function AppointmentPage() {
   const department = departments.find((d) => d.id === departmentId)
   const visibleDoctors = doctorFilter === null ? doctors : doctors.filter((d) => d.id === doctorFilter)
   const selectedDoctor = doctors.find((d) => d.id === selection?.doctorId)
-  const currentStep = message ? 3 : selection ? 2 : 1
+  const selectedDate = selection && fullDateWithDay(new Date(selection.date + 'T00:00'))
 
   // Bir üst seçim değişince alttaki seçimler geçersiz olur, onları sıfırlıyoruz
   function selectDepartment(id) {
@@ -107,7 +110,6 @@ function AppointmentPage() {
     setDoctorsError(null)
     setWeekOffset(0)
     resetAvailability()
-    setMessage(null)
   }
 
   function selectDoctorFilter(id) {
@@ -117,7 +119,6 @@ function AppointmentPage() {
 
   function selectSlot(doctorId, date, time) {
     setSelection({ doctorId, date, time })
-    setMessage(null)
     setSubmitError(null)
   }
 
@@ -138,19 +139,58 @@ function AppointmentPage() {
     setSubmitting(true)
     setSubmitError(null)
     try {
-      const result = await createAppointment({ ...selection, complaint })
-      setMessage(
-        `Randevunuz oluşturuldu: ${result.doctorName}, ${result.departmentName}, ` +
-          `${longDate(new Date(result.date + 'T00:00'))} ${result.time}, Oda ${result.roomNumber}`,
-      )
-      setSelection(null)
-      setComplaint('')
+      setCreated(await createAppointment({ ...selection, complaint }))
     } catch (e) {
-      setSubmitError(e.message)
+      setSubmitError(e.message) // örneğin saat bu arada başkası tarafından alındıysa
     } finally {
       setSubmitting(false)
       setRefreshKey((k) => k + 1) // alınan saat takvimde dolu görünsün
     }
+  }
+
+  // Onaydan sonra "Yeni randevu": seçimler temizlenir, bölüm seçimi kalır
+  function startOver() {
+    setCreated(null)
+    setSelection(null)
+    setComplaint('')
+    setStep(1)
+  }
+
+  // Onay hata verdiyse (saat bu arada alındıysa) takvime dönülür, eski seçim silinir
+  function backFromPreview() {
+    if (submitError) {
+      setSelection(null)
+      setSubmitError(null)
+      setStep(1)
+    } else {
+      setStep(2)
+    }
+  }
+
+  if (created) {
+    return (
+      <section className="card booking-step booking-done">
+        <h2>Randevunuz oluşturuldu</h2>
+        <dl className="preview-list">
+          <dt>Hekim</dt>
+          <dd>{created.doctorName}</dd>
+          <dt>Bölüm</dt>
+          <dd>{created.departmentName}</dd>
+          <dt>Tarih ve saat</dt>
+          <dd>
+            {fullDateWithDay(new Date(created.date + 'T00:00'))}, {created.time}
+          </dd>
+        </dl>
+        <div className="step-actions">
+          <button type="button" className="secondary" onClick={startOver}>
+            Yeni randevu
+          </button>
+          <button type="button" className="primary" onClick={onShowAppointments}>
+            Randevularıma git
+          </button>
+        </div>
+      </section>
+    )
   }
 
   return (
@@ -158,7 +198,7 @@ function AppointmentPage() {
       <section className="search-band">
         <ol className="steps">
           {STEPS.map((label, i) => (
-            <li key={label} className={i + 1 <= currentStep ? 'current' : undefined}>
+            <li key={label} className={i + 1 <= step ? 'current' : undefined}>
               <span className="step-number">{i + 1}</span>
               {label}
             </li>
@@ -166,43 +206,45 @@ function AppointmentPage() {
         </ol>
 
         {error && <p className="error">{error}</p>}
-        <div className="search-fields">
-          <label className="search-field">
-            <span>Bölüm</span>
-            <select
-              value={departmentId ?? ''}
-              disabled={loading}
-              onChange={(e) => selectDepartment(Number(e.target.value))}
-            >
-              <option value="" disabled>
-                {loading ? 'Yükleniyor...' : 'Bölüm seçin'}
-              </option>
-              {departments.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.name}
+        {step === 1 && (
+          <div className="search-fields">
+            <label className="search-field">
+              <span>Bölüm</span>
+              <select
+                value={departmentId ?? ''}
+                disabled={loading}
+                onChange={(e) => selectDepartment(Number(e.target.value))}
+              >
+                <option value="" disabled>
+                  {loading ? 'Yükleniyor...' : 'Bölüm seçin'}
                 </option>
-              ))}
-            </select>
-          </label>
-          <label className="search-field">
-            <span>Hekim</span>
-            <select
-              value={doctorFilter ?? ''}
-              disabled={doctors.length === 0}
-              onChange={(e) => selectDoctorFilter(e.target.value === '' ? null : Number(e.target.value))}
-            >
-              <option value="">Tüm hekimler</option>
-              {doctors.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.displayName}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
+                {departments.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="search-field">
+              <span>Hekim</span>
+              <select
+                value={doctorFilter ?? ''}
+                disabled={doctors.length === 0}
+                onChange={(e) => selectDoctorFilter(e.target.value === '' ? null : Number(e.target.value))}
+              >
+                <option value="">Tüm hekimler</option>
+                {doctors.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.displayName}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        )}
       </section>
 
-      <div className="booking-layout">
+      {step === 1 && (
         <div>
           {departmentId === null && !loading && (
             <DepartmentList departments={departments} onSelect={selectDepartment} />
@@ -222,35 +264,26 @@ function AppointmentPage() {
                     <p className="muted">
                       <strong>{visibleDoctors.length} hekim</strong> listeleniyor
                     </p>
-                    <div>
-                      <div className="week-nav">
-                        <button
-                          type="button"
-                          className="secondary"
-                          onClick={() => changeWeek(-1)}
-                          disabled={weekOffset === 0}
-                          aria-label="Önceki hafta"
-                        >
-                          ‹
-                        </button>
-                        <span>{rangeLabel(week[0], week[4])}</span>
-                        <button
-                          type="button"
-                          className="secondary"
-                          onClick={() => changeWeek(1)}
-                          disabled={weekOffset >= MAX_WEEK_OFFSET}
-                          aria-label="Sonraki hafta"
-                        >
-                          ›
-                        </button>
-                      </div>
-                      <div className="week-grid week-days">
-                        {week.map((d) => (
-                          <span key={d.getTime()}>
-                            <strong>{dayName(d)}</strong> {d.getDate()}
-                          </span>
-                        ))}
-                      </div>
+                    <div className="week-nav">
+                      <button
+                        type="button"
+                        className="secondary"
+                        onClick={() => changeWeek(-1)}
+                        disabled={weekOffset === 0}
+                        aria-label="Önceki hafta"
+                      >
+                        ‹
+                      </button>
+                      <span>{rangeLabel(week[0], week[4])}</span>
+                      <button
+                        type="button"
+                        className="secondary"
+                        onClick={() => changeWeek(1)}
+                        disabled={weekOffset >= MAX_WEEK_OFFSET}
+                        aria-label="Sonraki hafta"
+                      >
+                        ›
+                      </button>
                     </div>
                   </div>
 
@@ -267,59 +300,86 @@ function AppointmentPage() {
                         selection={selection}
                         onSelect={(date, time) => selectSlot(doc.id, date, time)}
                         onNextWeek={weekOffset < MAX_WEEK_OFFSET ? () => changeWeek(1) : null}
+                        onShowProfile={() => setProfileDoctorId(doc.id)}
                       />
                     ))}
                 </>
               )}
             </>
           )}
+
+          {/* Saat seçilince altta seçim çubuğu: ne seçildiği ve "Devam" */}
+          {selection && (
+            <div className="selection-bar">
+              <span>
+                <strong>{selectedDoctor?.displayName}</strong> · {selectedDate}, <strong>{selection.time}</strong>
+              </span>
+              <button type="button" className="primary" onClick={() => setStep(2)}>
+                Devam →
+              </button>
+            </div>
+          )}
         </div>
+      )}
 
-        <aside className="card booking-summary">
-          <h3 className="panel-title">Randevu özeti</h3>
-          <div className="panel-body">
-            {message && <p className="success">{message}</p>}
+      {step === 2 && (
+        <section className="card booking-step">
+          <h2>Şikâyetiniz</h2>
+          <p className="muted">Hekiminizin muayeneye hazırlanması için kısaca yazın. Boş bırakabilirsiniz.</p>
+          <textarea
+            rows={4}
+            maxLength={500}
+            value={complaint}
+            onChange={(e) => setComplaint(e.target.value)}
+            placeholder="Göğüs ağrısı, çarpıntı"
+            aria-label="Şikâyetiniz"
+          />
+          <div className="step-actions">
+            <button type="button" className="secondary" onClick={() => setStep(1)}>
+              ← Geri
+            </button>
+            <button type="button" className="primary" onClick={() => setStep(3)}>
+              Devam →
+            </button>
+          </div>
+        </section>
+      )}
 
-            {!selection && !message && <p className="muted small">Soldaki listeden bir saat seçin.</p>}
-
-            {selection && (
-              <>
-                <dl className="summary-list">
-                  <dt>Hekim</dt>
-                  <dd>{selectedDoctor?.displayName}</dd>
-                  <dt>Tarih ve saat</dt>
-                  <dd>
-                    {longDate(new Date(selection.date + 'T00:00'))}
-                    <span className="summary-time">{selection.time}</span>
-                  </dd>
-                  <dt>Yer</dt>
-                  <dd>
-                    {department?.name} · Oda {selectedDoctor?.roomNumber}
-                  </dd>
-                </dl>
-
-                <label className="summary-label" htmlFor="complaint">
-                  Şikâyetiniz <span className="muted">(isteğe bağlı)</span>
-                </label>
-                <textarea
-                  id="complaint"
-                  rows={3}
-                  maxLength={500}
-                  value={complaint}
-                  onChange={(e) => setComplaint(e.target.value)}
-                  placeholder="Göğüs ağrısı, çarpıntı"
-                />
-
-                {submitError && <p className="error">{submitError}</p>}
-
-                <button type="button" className="primary block" onClick={confirm} disabled={submitting}>
-                  {submitting ? 'Kaydediliyor...' : 'Randevuyu onayla'}
-                </button>
-              </>
+      {step === 3 && (
+        <section className="card booking-step">
+          <h2>Randevu bilgilerinizi kontrol edin</h2>
+          <dl className="preview-list">
+            <dt>Hasta</dt>
+            <dd>{me.displayName}</dd>
+            <dt>Bölüm</dt>
+            <dd>{department?.name}</dd>
+            <dt>Hekim</dt>
+            <dd>{selectedDoctor?.displayName}</dd>
+            <dt>Tarih</dt>
+            <dd>{selectedDate}</dd>
+            <dt>Saat</dt>
+            <dd>{selection.time}</dd>
+            <dt>Şikâyet</dt>
+            <dd>{complaint.trim() || '–'}</dd>
+          </dl>
+          <p className="muted small">Randevu saatinden 15 dakika önce danışmaya uğrayın.</p>
+          {submitError && <p className="error">{submitError}</p>}
+          <div className="step-actions">
+            <button type="button" className="secondary" onClick={backFromPreview}>
+              {submitError ? '← Başka saat seç' : '← Geri'}
+            </button>
+            {!submitError && (
+              <button type="button" className="primary" onClick={confirm} disabled={submitting}>
+                {submitting ? 'Kaydediliyor...' : 'Randevuyu onayla'}
+              </button>
             )}
           </div>
-        </aside>
-      </div>
+        </section>
+      )}
+
+      {profileDoctorId !== null && (
+        <DoctorProfilePanel doctorId={profileDoctorId} onClose={() => setProfileDoctorId(null)} />
+      )}
     </>
   )
 }
