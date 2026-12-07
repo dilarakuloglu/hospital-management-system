@@ -1,0 +1,20 @@
+# EC2'de uygulamayı arka planda çalıştıran systemd servisi.
+# Sunucuda /etc/systemd/system/defne.service olarak kopyalanır.
+[Unit]
+Description=Defne Poliklinik
+After=network.target
+
+[Service]
+User=ec2-user
+WorkingDirectory=/home/ec2-user
+# Veritabanı adresi ve şifre bu dosyada durur (GitHub'a girmez)
+EnvironmentFile=/etc/defne.env
+ExecStart=/usr/bin/java -jar /home/ec2-user/app.jar
+# root olmadan 80 portunu kullanabilsin
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+# Çökerse 5 saniye sonra yeniden başlasın
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

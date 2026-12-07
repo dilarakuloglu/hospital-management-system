@@ -20,6 +20,8 @@ node_modules/
 # Üretim (Build) çıktıları
 /build/
 /dist/
+# npm run build çıktısı (Spring'in static klasörüne yazılır, her derlemede yeniden oluşur)
+backend/src/main/resources/static/randevu/
 
 # Loglar
 npm-debug.log*

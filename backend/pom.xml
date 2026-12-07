@@ -79,6 +79,16 @@
 
 	<build>
 		<plugins>
+			<!-- Kendi bilgisayarımızdaki şifre dosyası .jar'ın içine girmesin; sunucuda şifre ortam değişkeninden gelir -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-jar-plugin</artifactId>
+				<configuration>
+					<excludes>
+						<exclude>application-secret.properties</exclude>
+					</excludes>
+				</configuration>
+			</plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-compiler-plugin</artifactId>
