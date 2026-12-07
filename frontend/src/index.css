@@ -691,6 +691,11 @@ button.danger:hover:not(:disabled) {
   color: var(--color-primary-dark);
 }
 
+/* Genel "primary:hover" koyu yeşil yapıyordu; koyu çubukta buton kayboluyordu */
+.selection-bar button.primary:hover:not(:disabled) {
+  background: #e1efeb;
+}
+
 /* 2. ve 3. adım: ortada tek kart */
 .booking-step {
   max-width: 620px;
