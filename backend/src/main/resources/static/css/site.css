@@ -155,8 +155,16 @@ a {
   font-size: 0.78rem;
 }
 
+.header-me {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: 10px;
+  padding-left: 18px;
+  border-left: 1px solid var(--color-border-strong);
+}
+
 .header-user {
-  margin-right: 4px;
   white-space: nowrap;
   font-size: 0.9rem;
   font-weight: 500;
@@ -1067,6 +1075,11 @@ button.button {
   .header-user,
   .header-section {
     display: none;
+  }
+
+  .header-me {
+    margin-left: 2px;
+    padding-left: 10px;
   }
 
   .site-header-inner {

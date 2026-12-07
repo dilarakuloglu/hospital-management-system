@@ -46,14 +46,17 @@
             <a class="button primary" th:href="@{/register}" href="/register">Kayıt ol</a>
         </div>
         <div class="header-actions" sec:authorize="isAuthenticated()">
-            <span class="avatar avatar-small" sec:authentication="principal.initials">DA</span>
-            <span class="header-user" sec:authentication="principal.fullName">Deniz Arslan</span>
             <a class="button primary" th:if="${homeUrl != null}" th:href="${homeUrl}" href="#"
                th:text="${#authorization.expression('hasRole(''ADMIN'')')} ? 'Yönetim paneli' : 'Randevularım'">Randevularım</a>
             <!--/* Çıkış POST ile yapılır: bir link veya resim yanlışlıkla çıkış yaptıramaz */-->
             <form th:action="@{/logout}" method="post">
                 <button class="button secondary" type="submit">Çıkış yap</button>
             </form>
+            <!--/* Kullanıcı en sağda, butonlardan ince bir çizgiyle ayrı */-->
+            <span class="header-me">
+                <span class="avatar avatar-small" sec:authentication="principal.initials">DA</span>
+                <span class="header-user" sec:authentication="principal.fullName">Deniz Arslan</span>
+            </span>
         </div>
     </div>
 </header>

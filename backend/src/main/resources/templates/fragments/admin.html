@@ -10,11 +10,13 @@
         </a>
         <span class="header-section">Yönetim paneli</span>
         <div class="header-actions">
-            <span class="avatar avatar-small" sec:authentication="principal.initials">SY</span>
-            <span class="header-user" sec:authentication="principal.fullName">Sistem Yöneticisi</span>
             <form th:action="@{/logout}" method="post">
                 <button class="button secondary" type="submit">Çıkış yap</button>
             </form>
+            <span class="header-me">
+                <span class="avatar avatar-small" sec:authentication="principal.initials">SY</span>
+                <span class="header-user" sec:authentication="principal.fullName">Sistem Yöneticisi</span>
+            </span>
         </div>
     </div>
 </header>
