@@ -24,6 +24,7 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class AppointmentService {
@@ -59,6 +60,14 @@ public class AppointmentService {
 
         if (!isSlotAvailable(doctor.getId(), request.date(), request.time())) {
             throw new BusinessException("Seçilen saat müsait değil, lütfen başka bir saat seçin");
+        }
+        // Hasta aynı anda iki yerde olamaz: başka hekimdeki randevusuyla çakışıyor mu
+        Optional<Appointment> conflict = availabilityService.findPatientConflict(
+                patient.getId(), doctor.getId(), request.date(), request.time());
+        if (conflict.isPresent()) {
+            Appointment other = conflict.get();
+            throw new BusinessException("Bu saatle çakışan bir randevunuz var: " + other.getTime() + ", "
+                    + other.getDoctor().getDepartment().getName() + ", " + other.getDoctor().getDisplayName());
         }
         if (appointmentRepository.existsByPatientIdAndDoctorIdAndDateAndStatus(
                 patient.getId(), doctor.getId(), request.date(), AppointmentStatus.ACTIVE)) {
@@ -145,7 +154,7 @@ public class AppointmentService {
 
     // Kuralları tekrar yazmak yerine ekranın kullandığı müsaitlik hesabına sorulur
     private boolean isSlotAvailable(Long doctorId, LocalDate date, LocalTime time) {
-        DayAvailabilityDto day = availabilityService.getAvailability(doctorId, date, date).get(0);
+        DayAvailabilityDto day = availabilityService.getAvailability(doctorId, date, date, null).get(0);
         return day.open() && day.slots().stream()
                 .anyMatch(slot -> slot.time().equals(time) && slot.available());
     }

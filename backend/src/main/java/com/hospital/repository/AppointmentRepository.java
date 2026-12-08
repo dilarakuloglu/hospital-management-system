@@ -31,6 +31,11 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
     List<Appointment> findByDoctorIdAndDateBetweenAndStatus(Long doctorId, LocalDate from, LocalDate to,
                                                             AppointmentStatus status);
 
+    // Hastanın bir tarih aralığındaki aktif randevuları: başka hekimle aynı saate randevu almasın diye
+    @EntityGraph(attributePaths = {"doctor", "doctor.user", "doctor.department"})
+    List<Appointment> findByPatientIdAndDateBetweenAndStatus(Long patientId, LocalDate from, LocalDate to,
+                                                             AppointmentStatus status);
+
     /** Aynı saate çift randevu engeli. */
     boolean existsByDoctorIdAndDateAndTimeAndStatus(Long doctorId, LocalDate date, LocalTime time,
                                                     AppointmentStatus status);

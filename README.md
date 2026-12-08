@@ -67,6 +67,8 @@ Canlı demo: http://16.171.21.106
 - Aynı saate ikinci randevu alınamaz. Bu kural randevu kaydedilirken sunucuda yeniden kontrol edilir; ekran eski
   kalmış olsa bile geçersiz randevu oluşmaz.
 - En fazla 30 gün ilerisine randevu alınabilir.
+- Hasta aynı anda iki yerde olamaz: başka hekimdeki randevusuyla çakışan saatler takvimde kapalı görünür ve
+  sunucu bu saatlere randevu kaydetmez. Randevu süreleri farklı olduğu için başlangıç saatine değil, saat aralığına bakılır.
 - Randevuya 24 saatten az kaldıysa hasta iptal edemez.
 - Kadın Hastalıkları ve Doğum yalnızca kadın hastalara hizmet verir. Erkek hasta bölümü görür ama randevu
   alamaz; bölüm önerisinde de çıkmaz.

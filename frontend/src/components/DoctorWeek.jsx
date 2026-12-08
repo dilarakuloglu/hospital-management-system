@@ -5,7 +5,7 @@ import { initials, splitTitle } from '../utils/text'
 const QUIET_REASONS = ['Geçmiş', 'Çalışmıyor', 'Randevuya kapalı'] // gri yazılır; izin ve tatil vurgulanır
 
 // Bir hekimin kartı: solda bilgiler, sağda haftanın 5 günü yan yana; seçilen günün saatleri altta tek satırda.
-// days: backend'in gün listesi [{ date: "2026-12-10", open, closedReason, slots: [{ time, available }] }]
+// days: backend'in gün listesi [{ date: "2026-12-10", open, closedReason, slots: [{ time, available }], myAppointments }]
 function DoctorWeek({ doctor, departmentName, days, selection, onSelect, onNextWeek, onShowProfile }) {
   const { title, name } = splitTitle(doctor.displayName)
 
@@ -94,6 +94,20 @@ function DoctorWeek({ doctor, departmentName, days, selection, onSelect, onNextW
                   </button>
                 )
               })}
+            </div>
+          )}
+
+          {/* Hastanın o gün başka hekimde randevusu varsa: çakışan saatler yukarıda kapalı gelir */}
+          {activeDay?.myAppointments?.length > 0 && (
+            <div className="my-appointments-note">
+              <p>Bu gün başka randevunuz var, çakışan saatler kapalı:</p>
+              <ul>
+                {activeDay.myAppointments.map((a) => (
+                  <li key={a.time}>
+                    {a.time} · {a.departmentName} · {a.doctorName}
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
         </div>

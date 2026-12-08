@@ -610,6 +610,22 @@ button.danger:hover:not(:disabled) {
   text-decoration: line-through;
 }
 
+/* Hastanın aynı gün başka hekimdeki randevusu */
+.my-appointments-note {
+  margin-top: 12px;
+  font-size: 0.8rem;
+  color: #8a5a00;
+}
+
+.my-appointments-note p {
+  margin: 0 0 2px;
+}
+
+.my-appointments-note ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
 .doctor-week-empty {
   display: flex;
   align-items: center;

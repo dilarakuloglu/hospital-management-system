@@ -1,6 +1,7 @@
 package com.hospital.service;
 
 import com.hospital.dto.DayAvailabilityDto;
+import com.hospital.dto.DayAvailabilityDto.MyAppointment;
 import com.hospital.dto.DayAvailabilityDto.SlotDto;
 import com.hospital.entity.Appointment;
 import com.hospital.entity.DoctorLeave;
@@ -24,6 +25,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -34,6 +36,8 @@ public class AvailabilityService {
 
     private static final int MAX_DAYS_AHEAD = 30;
     private static final int MAX_RANGE_DAYS = 31;
+    // Hekimin o gün için takvimi silinmişse eski randevunun süresi bilinmez, 30 dakika sayılır
+    private static final int DEFAULT_MINUTES = 30;
 
     private final DoctorRepository doctorRepository;
     private final DoctorScheduleRepository scheduleRepository;
@@ -53,9 +57,11 @@ public class AvailabilityService {
         this.holidayService = holidayService;
     }
 
+    // patientId: takvime bakan hasta (hekim veya yönetici bakıyorsa null). Hastanın başka hekimdeki
+    // randevularıyla çakışan saatler kapalı gösterilir.
     // readOnly değil: tatiller ilk kez istenirse HolidayService veritabanına yazar
     @Transactional
-    public List<DayAvailabilityDto> getAvailability(Long doctorId, LocalDate from, LocalDate to) {
+    public List<DayAvailabilityDto> getAvailability(Long doctorId, LocalDate from, LocalDate to, Long patientId) {
         // Pasif hekime randevu verilmez: yokmuş gibi davranılır
         if (doctorRepository.findById(doctorId).filter(d -> d.getUser().isEnabled()).isEmpty()) {
             throw NotFoundException.of("Hekim", doctorId);
@@ -78,6 +84,11 @@ public class AvailabilityService {
                 .stream()
                 .collect(Collectors.groupingBy(Appointment::getDate,
                         Collectors.mapping(Appointment::getTime, Collectors.toSet())));
+        Map<LocalDate, List<Appointment>> patientAppointments = patientId == null ? Map.of()
+                : appointmentRepository.findByPatientIdAndDateBetweenAndStatus(patientId, from, to,
+                                AppointmentStatus.ACTIVE)
+                        .stream()
+                        .collect(Collectors.groupingBy(Appointment::getDate));
 
         LocalDateTime now = LocalDateTime.now();
         List<DayAvailabilityDto> days = new ArrayList<>();
@@ -88,7 +99,9 @@ public class AvailabilityService {
                 days.add(DayAvailabilityDto.closed(date, reason));
             } else {
                 Set<LocalTime> booked = bookedTimes.getOrDefault(date, Set.of());
-                days.add(DayAvailabilityDto.open(date, slots(schedule, date, booked, now)));
+                List<Appointment> mine = patientAppointments.getOrDefault(date, List.of());
+                days.add(DayAvailabilityDto.open(date, slots(schedule, date, booked, busyTimes(mine), now),
+                        mine.stream().map(AvailabilityService::toMyAppointment).toList()));
             }
         }
         return days;
@@ -115,15 +128,56 @@ public class AvailabilityService {
         return null;
     }
 
-    private List<SlotDto> slots(DoctorSchedule schedule, LocalDate date, Set<LocalTime> booked, LocalDateTime now) {
+    private List<SlotDto> slots(DoctorSchedule schedule, LocalDate date, Set<LocalTime> booked, List<Busy> busy,
+                                LocalDateTime now) {
         List<SlotDto> slots = new ArrayList<>();
+        int minutes = schedule.getSlotMinutes();
         LocalTime time = schedule.getStartTime();
-        while (!time.plusMinutes(schedule.getSlotMinutes()).isAfter(schedule.getEndTime())) {
-            boolean past = LocalDateTime.of(date, time).isBefore(now);
-            slots.add(new SlotDto(time, !past && !booked.contains(time)));
-            time = time.plusMinutes(schedule.getSlotMinutes());
+        while (!time.plusMinutes(minutes).isAfter(schedule.getEndTime())) {
+            LocalTime start = time;
+            boolean past = LocalDateTime.of(date, start).isBefore(now);
+            boolean patientBusy = busy.stream().anyMatch(b -> overlaps(start, minutes, b.start(), b.minutes()));
+            slots.add(new SlotDto(start, !past && !booked.contains(start) && !patientBusy));
+            time = time.plusMinutes(minutes);
         }
         return slots;
+    }
+
+    // Randevu kaydedilirken: hastanın bu hekimdeki bu saatle çakışan başka bir randevusu var mı
+    @Transactional(readOnly = true)
+    public Optional<Appointment> findPatientConflict(Long patientId, Long doctorId, LocalDate date, LocalTime time) {
+        int minutes = slotMinutes(doctorId, date);
+        return appointmentRepository.findByPatientIdAndDateBetweenAndStatus(patientId, date, date,
+                        AppointmentStatus.ACTIVE)
+                .stream()
+                .filter(a -> overlaps(time, minutes, a.getTime(), slotMinutes(a.getDoctor().getId(), date)))
+                .findFirst();
+    }
+
+    // [aStart, aStart + aMinutes) ile [bStart, bStart + bMinutes) üst üste biniyor mu.
+    // Örnek: 10:00 (30 dk) ile 10:15 (15 dk) çakışır; 10:00 (30 dk) ile 10:30 çakışmaz
+    static boolean overlaps(LocalTime aStart, int aMinutes, LocalTime bStart, int bMinutes) {
+        return aStart.isBefore(bStart.plusMinutes(bMinutes)) && bStart.isBefore(aStart.plusMinutes(aMinutes));
+    }
+
+    // Hastanın randevuları başlangıç saati ve süresiyle; süre o hekimin o günkü randevu süresidir
+    private List<Busy> busyTimes(List<Appointment> appointments) {
+        return appointments.stream()
+                .map(a -> new Busy(a.getTime(), slotMinutes(a.getDoctor().getId(), a.getDate())))
+                .toList();
+    }
+
+    private int slotMinutes(Long doctorId, LocalDate date) {
+        return scheduleRepository.findByDoctorIdAndDayOfWeek(doctorId, date.getDayOfWeek())
+                .map(DoctorSchedule::getSlotMinutes)
+                .orElse(DEFAULT_MINUTES);
+    }
+
+    private static MyAppointment toMyAppointment(Appointment a) {
+        return new MyAppointment(a.getTime(), a.getDoctor().getDisplayName(), a.getDoctor().getDepartment().getName());
+    }
+
+    private record Busy(LocalTime start, int minutes) {
     }
 
     // Aralık yılbaşını aşabilir (ör. 28 Aralık - 3 Ocak), bu yüzden her iki yılın tatilleri alınır
