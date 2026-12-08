@@ -55,6 +55,8 @@ Canlı demo: http://16.171.21.106
 - **Genel bakış:** bugünün randevuları ve sıradaki resmî tatil.
 - **Hekimler:** ekleme, bilgi ve haftalık çalışma takvimi düzenleme, pasifleştirme. Takvim değişikliği mevcut
   randevularla çakışırsa önce uyarı ve onay istenir; onaylanırsa çakışan randevular iptal edilir.
+- **Hastalar:** ad soyad, T.C. no veya e-posta ile arama; hastanın randevu geçmişi. Hasta kimlik bilgilerini
+  (ad soyad, T.C. no, doğum tarihi, cinsiyet) kendisi değiştiremez; kayıtta hata varsa yönetici buradan düzeltir.
 - **İzinler:** hekime tarih aralığı olarak izin ekleme ve silme. O günlerde randevu varsa yine onay istenir.
 - **Tatiller:** Nager.Date'ten çekilen resmî tatiller ve "Nager.Date'ten güncelle" butonu.
 

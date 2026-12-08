@@ -1981,3 +1981,36 @@ button.button {
     font-size: 1.4rem;
   }
 }
+
+/* Yönetici Hastalar: arama satırı ve tablo hücresinin altındaki ikinci satır (e-posta) */
+.patient-search {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.patient-search input {
+  flex: 1;
+  max-width: 420px;
+  padding: 9px 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  font: inherit;
+  background: #fff;
+}
+
+.patient-search input:focus {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -1px;
+}
+
+.cell-sub {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--color-muted);
+}
+
+.mono {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}

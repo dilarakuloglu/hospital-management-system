@@ -4,6 +4,8 @@ import com.hospital.entity.Appointment;
 import com.hospital.entity.enums.AppointmentStatus;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -48,4 +50,8 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
 
     // Yönetici genel bakışı: o günün iptal edilmemiş bütün randevuları
     List<Appointment> findByDateAndStatusNot(LocalDate date, AppointmentStatus status);
+
+    // Hasta başına yaklaşan aktif randevu sayısı: [hasta id, sayı] satırları
+    @Query("select a.patient.id, count(a) from Appointment a where a.status = :status and a.date >= :from group by a.patient.id")
+    List<Object[]> countByPatientFrom(@Param("status") AppointmentStatus status, @Param("from") LocalDate from);
 }

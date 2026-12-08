@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Hastalar · Yönetim · Defne Poliklinik')}"></head>
+<body>
+
+<header th:replace="~{fragments/admin :: header}"></header>
+
+<div class="container admin-layout">
+    <nav th:replace="~{fragments/admin :: menu('patients')}"></nav>
+
+    <main class="admin-main">
+        <div class="admin-title">
+            <div>
+                <h1>Hastalar</h1>
+                <p class="muted" th:text="${query == null or query.isBlank()} ? |${patients.size()} hasta| : |“${query}” için ${patients.size()} sonuç|">8 hasta</p>
+            </div>
+        </div>
+
+        <!--/* GET formu: arama adrese ?q=... olarak yazılır, sayfa yenilenince veya paylaşılınca sonuç kaybolmaz */-->
+        <form class="patient-search" th:action="@{/admin/hastalar}" method="get" role="search">
+            <input type="search" name="q" th:value="${query}" placeholder="Ad soyad, T.C. kimlik no veya e-posta"
+                   aria-label="Hasta ara">
+            <button class="button primary" type="submit">Ara</button>
+            <a class="button secondary" th:if="${query != null and !query.isBlank()}" th:href="@{/admin/hastalar}" href="#">Temizle</a>
+        </form>
+
+        <div class="card table-card">
+            <table class="data-table" th:unless="${patients.isEmpty()}">
+                <thead>
+                <tr>
+                    <th>Hasta</th>
+                    <th>T.C. kimlik no</th>
+                    <th>Doğum tarihi</th>
+                    <th>Telefon</th>
+                    <th class="number">Yaklaşan randevu</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="p : ${patients}">
+                    <td>
+                        <span th:text="${p.fullName}">Deniz Arslan</span>
+                        <span class="muted small cell-sub" th:text="${p.email}">hasta1@hastane.test</span>
+                    </td>
+                    <td class="mono" th:text="${p.tcNo}">12345678901</td>
+                    <td th:text="${p.birthDate != null} ? ${#temporals.format(p.birthDate, 'd MMMM yyyy')} : '–'">12 Nisan 1995</td>
+                    <td th:text="${p.phone}">05551112233</td>
+                    <td class="number" th:text="${p.upcoming}">1</td>
+                    <td><a class="table-link" th:href="@{/admin/hastalar/{id}(id=${p.id})}" href="#">Düzenle</a></td>
+                </tr>
+                </tbody>
+            </table>
+            <p class="table-empty" th:if="${patients.isEmpty()}">Aramanızla eşleşen hasta yok.</p>
+        </div>
+    </main>
+</div>
+
+</body>
+</html>

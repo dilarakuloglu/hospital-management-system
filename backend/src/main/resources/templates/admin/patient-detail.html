@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${patient.fullName} + ' · Yönetim · Defne Poliklinik')}"></head>
+<body>
+
+<header th:replace="~{fragments/admin :: header}"></header>
+
+<div class="container admin-layout" th:with="base=@{/admin/hastalar/{id}(id=${patient.id})}">
+    <nav th:replace="~{fragments/admin :: menu('patients')}"></nav>
+
+    <main class="admin-main">
+        <a class="back-link" th:href="@{/admin/hastalar}" href="#">‹ Hastalar</a>
+        <div class="admin-title">
+            <div>
+                <h1 th:text="${patient.fullName}">Deniz Arslan</h1>
+                <p class="muted">
+                    <span th:text="${patient.email}">hasta1@hastane.test</span>
+                    <span th:if="${patient.phone}" th:text="| · ${patient.phone}|"> · 05551112233</span>
+                    <span th:if="${patient.bloodType}" th:text="| · ${patient.bloodType}|"> · A Rh+</span>
+                    <span th:if="${patient.registeredAt}"
+                          th:text="| · Kayıt: ${#temporals.format(patient.registeredAt, 'd MMMM yyyy')}|"> · Kayıt: 5 Aralık 2026</span>
+                </p>
+            </div>
+        </div>
+
+        <p class="flash" th:if="${message}" th:text="${message}">Kimlik bilgileri kaydedildi.</p>
+
+        <!--/* 1) Kimlik bilgileri: hasta bunları Profilim'den değiştiremez, danışma buradan düzeltir */-->
+        <form class="card admin-card" th:action="${base}" th:object="${form}" method="post" novalidate>
+            <h2 class="card-title">Kimlik bilgileri</h2>
+            <p class="form-hint">Hasta bu bilgileri kendisi değiştiremez. Düzeltmeden önce kimlik belgesinden kontrol edin.
+                Telefon ve kan grubunu hasta Profilim sayfasından kendisi günceller.</p>
+            <div class="form-grid">
+                <div class="form-field">
+                    <label for="firstName">Ad</label>
+                    <input th:field="*{firstName}" th:errorclass="invalid" maxlength="60">
+                    <p class="field-error" th:errors="*{firstName}">Ad boş olamaz</p>
+                </div>
+                <div class="form-field">
+                    <label for="lastName">Soyad</label>
+                    <input th:field="*{lastName}" th:errorclass="invalid" maxlength="60">
+                    <p class="field-error" th:errors="*{lastName}">Soyad boş olamaz</p>
+                </div>
+                <div class="form-field">
+                    <label for="tcNo">T.C. kimlik no</label>
+                    <input th:field="*{tcNo}" th:errorclass="invalid" inputmode="numeric" maxlength="11">
+                    <p class="field-error" th:errors="*{tcNo}">T.C. kimlik numarası 11 haneli olmalı</p>
+                </div>
+                <div class="form-field">
+                    <label for="birthDate">Doğum tarihi</label>
+                    <input type="date" th:field="*{birthDate}" th:errorclass="invalid">
+                    <p class="field-error" th:errors="*{birthDate}">Doğum tarihi seçilmedi</p>
+                </div>
+                <div class="form-field">
+                    <label for="gender">Cinsiyet</label>
+                    <select th:field="*{gender}" th:errorclass="invalid">
+                        <option value="">Seçin</option>
+                        <option value="FEMALE">Kadın</option>
+                        <option value="MALE">Erkek</option>
+                    </select>
+                    <p class="field-error" th:errors="*{gender}">Cinsiyet seçilmedi</p>
+                </div>
+            </div>
+            <div class="form-actions">
+                <a class="button secondary" th:href="${base}" href="#">Vazgeç</a>
+                <button class="button primary" type="submit">Kaydet</button>
+            </div>
+        </form>
+
+        <!--/* 2) Randevu geçmişi, en yeni önce */-->
+        <section class="card table-card">
+            <h2 class="table-title" th:text="|Randevular (${patient.appointments.size()})|">Randevular (4)</h2>
+            <table class="data-table" th:unless="${patient.appointments.isEmpty()}">
+                <thead>
+                <tr>
+                    <th>Tarih</th>
+                    <th>Saat</th>
+                    <th>Hekim</th>
+                    <th>Bölüm</th>
+                    <th>Durum</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="v : ${patient.appointments}">
+                    <td th:text="${#temporals.format(v.date, 'd MMMM yyyy EEE')}">1 Aralık 2026 Sal</td>
+                    <td th:text="${#temporals.format(v.time, 'HH:mm')}">13:30</td>
+                    <td th:text="${v.doctorName}">Doç. Dr. Mehmet Kaya</td>
+                    <td th:text="${v.departmentName}">Kardiyoloji</td>
+                    <td th:text="${v.status}" th:classappend="${v.status == 'Aktif'} ? 'text-success' : (${v.status == 'İptal edildi'} ? 'muted')">Tamamlandı</td>
+                </tr>
+                </tbody>
+            </table>
+            <p class="table-empty" th:if="${patient.appointments.isEmpty()}">Bu hastanın randevusu yok.</p>
+        </section>
+    </main>
+</div>
+
+</body>
+</html>

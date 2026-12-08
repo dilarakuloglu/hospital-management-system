@@ -25,6 +25,7 @@
 <nav class="admin-menu" th:fragment="menu(active)" aria-label="Yönetim menüsü">
     <a th:href="@{/admin}" href="/admin" th:classappend="${active == 'overview'} ? 'active'">Genel bakış</a>
     <a th:href="@{/admin/hekimler}" href="/admin/hekimler" th:classappend="${active == 'doctors'} ? 'active'">Hekimler</a>
+    <a th:href="@{/admin/hastalar}" href="/admin/hastalar" th:classappend="${active == 'patients'} ? 'active'">Hastalar</a>
     <a th:href="@{/admin/izinler}" href="/admin/izinler" th:classappend="${active == 'leaves'} ? 'active'">İzinler</a>
     <a th:href="@{/admin/tatiller}" href="/admin/tatiller" th:classappend="${active == 'holidays'} ? 'active'">Tatiller</a>
     <a class="admin-menu-site" th:href="@{/}" href="/">Siteyi görüntüle</a>
