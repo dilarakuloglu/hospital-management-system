@@ -1,6 +1,7 @@
 package com.hospital.service;
 
 import com.hospital.dto.DepartmentSuggestionDto;
+import com.hospital.entity.enums.Gender;
 import com.hospital.repository.DepartmentRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -70,8 +71,9 @@ public class DepartmentSuggestionService {
         this.departmentRepository = departmentRepository;
     }
 
+    // gender: hastanın cinsiyeti. Hastaya randevu veremeyecek bölüm (erkeğe Kadın Doğum) önerilmez. null: süzme yok
     @Transactional(readOnly = true)
-    public DepartmentSuggestionDto suggest(String text) {
+    public DepartmentSuggestionDto suggest(String text, Gender gender) {
         String lower = text.toLowerCase(TR);
         String folded = fold(lower);
 
@@ -85,8 +87,10 @@ public class DepartmentSuggestionService {
             Set<String> matches = findMatches(keywords, lower, folded);
             if (!matches.isEmpty()) {
                 int score = matches.stream().mapToInt(m -> m.split(" +").length).sum();
-                departmentRepository.findByName(name).ifPresent(d -> scored.add(new Scored(
-                        new DepartmentSuggestionDto.Suggestion(d.getId(), d.getName(), List.copyOf(matches)), score)));
+                departmentRepository.findByName(name)
+                        .filter(d -> gender == null || d.accepts(gender))
+                        .ifPresent(d -> scored.add(new Scored(
+                                new DepartmentSuggestionDto.Suggestion(d.getId(), d.getName(), List.copyOf(matches)), score)));
             }
         });
 

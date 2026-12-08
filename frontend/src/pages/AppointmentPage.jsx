@@ -8,6 +8,17 @@ import { fullDateWithDay, rangeLabel, toIsoDate, workWeek } from '../utils/date'
 const MAX_WEEK_OFFSET = 4 // 5 hafta ≈ 30 gün ileriye kadar randevu
 const STEPS = ['Hekim ve saat', 'Şikâyet', 'Önizleme ve onay']
 
+// Bölüm bu hastaya randevu verebilir mi? (Kadın Hastalıkları ve Doğum sadece kadın hastalara)
+function canBook(department, me) {
+  return !department.onlyGender || department.onlyGender === me.gender
+}
+
+function onlyGenderNote(department) {
+  return department.onlyGender === 'FEMALE'
+    ? 'Yalnızca kadın hastalara hizmet verir'
+    : 'Yalnızca erkek hastalara hizmet verir'
+}
+
 // Adresteki sayı parametresini okur: "?doctorId=2" → 2. Yoksa ya da geçersizse null
 function readIdParam(name) {
   const value = Number(new URLSearchParams(window.location.search).get(name))
@@ -248,8 +259,8 @@ function AppointmentPage({ me, onShowAppointments }) {
                   {loading ? 'Yükleniyor...' : 'Bölüm seçin'}
                 </option>
                 {departments.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.name}
+                  <option key={d.id} value={d.id} disabled={!canBook(d, me)}>
+                    {canBook(d, me) ? d.name : `${d.name} (${onlyGenderNote(d).toLocaleLowerCase('tr')})`}
                   </option>
                 ))}
               </select>
@@ -278,11 +289,22 @@ function AppointmentPage({ me, onShowAppointments }) {
           {departmentId === null && !loading && (
             <>
               <DepartmentSuggest onPick={pickSuggested} />
-              <DepartmentList departments={departments} onSelect={selectDepartment} />
+              <DepartmentList departments={departments} me={me} onSelect={selectDepartment} />
             </>
           )}
 
-          {departmentId !== null && (
+          {/* Hekim sayfasından (?departmentId=...) bu hastanın randevu alamayacağı bölüme gelindiyse */}
+          {department && !canBook(department, me) && (
+            <div className="card blocked-department">
+              <strong>{department.name}</strong>
+              <p>{onlyGenderNote(department)}.</p>
+              <button type="button" className="secondary" onClick={() => setDepartmentId(null)}>
+                Başka bölüm seç
+              </button>
+            </div>
+          )}
+
+          {departmentId !== null && (!department || canBook(department, me)) && (
             <>
               {doctorsLoading && <p className="muted">Hekimler yükleniyor...</p>}
               {doctorsError && <p className="error">{doctorsError}</p>}
@@ -422,14 +444,20 @@ function isStillFree(availability, { doctorId, date, time }) {
 }
 
 // Bölüm seçilmeden önce gösterilen liste
-function DepartmentList({ departments, onSelect }) {
+function DepartmentList({ departments, me, onSelect }) {
   return (
     <div className="card department-list">
       <h3 className="panel-title">Bölümlerimiz</h3>
       {departments.map((d) => (
-        <button key={d.id} type="button" className="department-row" onClick={() => onSelect(d.id)}>
+        <button
+          key={d.id}
+          type="button"
+          className="department-row"
+          disabled={!canBook(d, me)}
+          onClick={() => onSelect(d.id)}
+        >
           <strong>{d.name}</strong>
-          <span className="muted small">{d.description}</span>
+          <span className="muted small">{canBook(d, me) ? d.description : onlyGenderNote(d)}</span>
         </button>
       ))}
     </div>

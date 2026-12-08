@@ -3,11 +3,14 @@ package com.hospital.service;
 import com.hospital.dto.ChangePasswordRequest;
 import com.hospital.dto.MeDto;
 import com.hospital.entity.Doctor;
+import com.hospital.entity.Patient;
 import com.hospital.entity.User;
+import com.hospital.entity.enums.Gender;
 import com.hospital.entity.enums.Role;
 import com.hospital.exception.BusinessException;
 import com.hospital.exception.NotFoundException;
 import com.hospital.repository.DoctorRepository;
+import com.hospital.repository.PatientRepository;
 import com.hospital.repository.UserRepository;
 import com.hospital.security.AppUserDetails;
 import com.hospital.security.CurrentUser;
@@ -19,12 +22,14 @@ import org.springframework.transaction.annotation.Transactional;
 public class AccountService {
 
     private final DoctorRepository doctorRepository;
+    private final PatientRepository patientRepository;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
-    public AccountService(DoctorRepository doctorRepository, UserRepository userRepository,
-                          PasswordEncoder passwordEncoder) {
+    public AccountService(DoctorRepository doctorRepository, PatientRepository patientRepository,
+                          UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.doctorRepository = doctorRepository;
+        this.patientRepository = patientRepository;
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
     }
@@ -39,7 +44,10 @@ public class AccountService {
                     .map(Doctor::getDisplayName)
                     .orElse(displayName);
         }
-        return new MeDto(user.getId(), displayName, user.getRole());
+        Gender gender = user.getRole() == Role.PATIENT
+                ? patientRepository.findByUserId(user.getId()).map(Patient::getGender).orElse(null)
+                : null;
+        return new MeDto(user.getId(), displayName, user.getRole(), gender);
     }
 
     // Şifre değiştirme: önce mevcut şifre doğrulanır (oturumu açık bırakılmış bir bilgisayarda başkası değiştiremesin)

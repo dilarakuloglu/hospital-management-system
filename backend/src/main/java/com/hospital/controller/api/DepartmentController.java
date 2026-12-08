@@ -4,6 +4,10 @@ import com.hospital.dto.DepartmentDto;
 import com.hospital.dto.DepartmentSuggestionDto;
 import com.hospital.dto.DoctorDto;
 import com.hospital.dto.SuggestDepartmentRequest;
+import com.hospital.entity.Patient;
+import com.hospital.entity.enums.Gender;
+import com.hospital.repository.PatientRepository;
+import com.hospital.security.CurrentUser;
 import com.hospital.service.DepartmentService;
 import com.hospital.service.DepartmentSuggestionService;
 import com.hospital.service.DoctorService;
@@ -24,9 +28,11 @@ public class DepartmentController {
     private final DepartmentService departmentService;
     private final DoctorService doctorService;
     private final DepartmentSuggestionService suggestionService;
+    private final PatientRepository patientRepository;
 
     public DepartmentController(DepartmentService departmentService, DoctorService doctorService,
-                                DepartmentSuggestionService suggestionService) {
+                                DepartmentSuggestionService suggestionService, PatientRepository patientRepository) {
+        this.patientRepository = patientRepository;
         this.departmentService = departmentService;
         this.doctorService = doctorService;
         this.suggestionService = suggestionService;
@@ -45,6 +51,8 @@ public class DepartmentController {
     // Şikâyet metni adrese (URL) yazılmasın diye GET değil POST; metin istek gövdesinde gider
     @PostMapping("/suggest")
     public DepartmentSuggestionDto suggest(@Valid @RequestBody SuggestDepartmentRequest request) {
-        return suggestionService.suggest(request.text());
+        // Hasta değilse (hekim, yönetici) cinsiyet yok, bölümler süzülmez
+        Gender gender = patientRepository.findByUserId(CurrentUser.id()).map(Patient::getGender).orElse(null);
+        return suggestionService.suggest(request.text(), gender);
     }
 }

@@ -68,6 +68,8 @@ Canlı demo: http://16.171.21.106
   kalmış olsa bile geçersiz randevu oluşmaz.
 - En fazla 30 gün ilerisine randevu alınabilir.
 - Randevuya 24 saatten az kaldıysa hasta iptal edemez.
+- Kadın Hastalıkları ve Doğum yalnızca kadın hastalara hizmet verir. Erkek hasta bölümü görür ama randevu
+  alamaz; bölüm önerisinde de çıkmaz.
 
 ## Mimari
 

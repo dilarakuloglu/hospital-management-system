@@ -1489,3 +1489,22 @@ button.danger-solid:hover:not(:disabled) {
 button.danger-solid:disabled {
   opacity: 0.6;
 }
+
+/* Hastanın randevu alamayacağı bölüm (erkek hasta için Kadın Hastalıkları ve Doğum) */
+.department-row:disabled {
+  cursor: default;
+  background: #f8fafb;
+}
+
+.department-row:disabled strong {
+  color: #9ca3af;
+}
+
+.blocked-department {
+  padding: 18px 20px;
+}
+
+.blocked-department p {
+  margin: 4px 0 12px;
+  color: var(--color-muted);
+}

@@ -1,5 +1,6 @@
 package com.hospital.entity;
 
+import com.hospital.entity.enums.Gender;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -28,6 +29,15 @@ public class Department {
 
     @Column(length = 500)
     private String description;
+
+    // Sadece bu cinsiyetteki hastalar randevu alabilir (Kadın Hastalıkları ve Doğum: FEMALE). null: herkes
+    @Enumerated(EnumType.STRING)
+    @Column(name = "only_gender", length = 10)
+    private Gender onlyGender;
+
+    public boolean accepts(Gender gender) {
+        return onlyGender == null || onlyGender == gender;
+    }
 
     /** İlişkinin sahibi Doctor.department alanıdır; burada sadece ters yön (mappedBy). */
     @OneToMany(mappedBy = "department")

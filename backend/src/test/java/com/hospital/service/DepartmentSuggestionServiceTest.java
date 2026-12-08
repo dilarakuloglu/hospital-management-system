@@ -2,6 +2,7 @@ package com.hospital.service;
 
 import com.hospital.dto.DepartmentSuggestionDto;
 import com.hospital.entity.Department;
+import com.hospital.entity.enums.Gender;
 import com.hospital.repository.DepartmentRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -25,13 +26,16 @@ class DepartmentSuggestionServiceTest {
         when(repository.findByName(anyString())).thenAnswer(inv -> {
             Department d = new Department();
             d.setName(inv.getArgument(0));
+            if (d.getName().startsWith("Kadın")) {
+                d.setOnlyGender(Gender.FEMALE); // gerçek veritabanındaki gibi
+            }
             return Optional.of(d);
         });
         service = new DepartmentSuggestionService(repository);
     }
 
     private List<String> names(String text) {
-        return service.suggest(text).suggestions().stream()
+        return service.suggest(text, null).suggestions().stream()
                 .map(DepartmentSuggestionDto.Suggestion::departmentName)
                 .toList();
     }
@@ -48,7 +52,7 @@ class DepartmentSuggestionServiceTest {
 
     @Test
     void returnsWordsAsPatientWroteThem() {
-        DepartmentSuggestionDto result = service.suggest("Kulağım çınlıyor");
+        DepartmentSuggestionDto result = service.suggest("Kulağım çınlıyor", null);
         assertThat(result.suggestions().get(0).matchedWords()).containsExactly("kulağım", "çınlıyor");
     }
 
@@ -59,7 +63,7 @@ class DepartmentSuggestionServiceTest {
 
     @Test
     void emergencyWordsSuggestNothing() {
-        DepartmentSuggestionDto result = service.suggest("Göğsümde baskı var, nefes alamıyorum");
+        DepartmentSuggestionDto result = service.suggest("Göğsümde baskı var, nefes alamıyorum", null);
         assertThat(result.emergency()).isTrue();
         assertThat(result.suggestions()).isEmpty();
     }
@@ -68,5 +72,12 @@ class DepartmentSuggestionServiceTest {
     void wordInsideAnotherWordDoesNotMatch() {
         // "bel" kelimesi "belki" içinde geçiyor ama Ortopedi önerilmemeli
         assertThat(names("belki bir şey yoktur")).isEmpty();
+    }
+
+    @Test
+    void womensHealthIsNotSuggestedToMen() {
+        String text = "Kasık ağrım var";
+        assertThat(service.suggest(text, Gender.FEMALE).suggestions()).isNotEmpty();
+        assertThat(service.suggest(text, Gender.MALE).suggestions()).isEmpty();
     }
 }

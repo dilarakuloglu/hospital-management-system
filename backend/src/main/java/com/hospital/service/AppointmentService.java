@@ -9,6 +9,7 @@ import com.hospital.entity.Appointment;
 import com.hospital.entity.Doctor;
 import com.hospital.entity.Patient;
 import com.hospital.entity.enums.AppointmentStatus;
+import com.hospital.entity.enums.Gender;
 import com.hospital.exception.BusinessException;
 import com.hospital.exception.NotFoundException;
 import com.hospital.repository.AppointmentRepository;
@@ -49,6 +50,12 @@ public class AppointmentService {
         Doctor doctor = doctorRepository.findById(request.doctorId())
                 .orElseThrow(() -> NotFoundException.of("Hekim", request.doctorId()));
         Patient patient = patientService.currentPatient();
+
+        // Ekran bu bölümü zaten kilitliyor; doğrudan istek atan olursa diye sunucu da kontrol eder
+        if (!doctor.getDepartment().accepts(patient.getGender())) {
+            String who = doctor.getDepartment().getOnlyGender() == Gender.FEMALE ? "kadın" : "erkek";
+            throw new BusinessException("Bu bölüm yalnızca " + who + " hastalara hizmet verir");
+        }
 
         if (!isSlotAvailable(doctor.getId(), request.date(), request.time())) {
             throw new BusinessException("Seçilen saat müsait değil, lütfen başka bir saat seçin");

@@ -85,6 +85,9 @@ public class DataInitializer implements CommandLineRunner {
         Department noroloji = department("Nöroloji", "Beyin ve sinir sistemi hastalıkları");
         Department dermatoloji = department("Dermatoloji", "Cilt, saç ve tırnak hastalıkları");
         Department kadinDogum = department("Kadın Hastalıkları ve Doğum", "Kadın sağlığı ve gebelik takibi");
+        // Her açılışta ayarlanır: var olan veritabanlarında da (localhost, RDS) elle SQL çalıştırmaya gerek kalmaz.
+        // run() @Transactional olduğu için değişiklik kendiliğinden kaydedilir
+        kadinDogum.setOnlyGender(Gender.FEMALE);
 
         // 3) Hekimler + haftalık çalışma takvimleri (e-postası zaten kayıtlıysa atlanır).
         // Hepsi hafta içi her gün çalışır; kimi sabah, kimi öğleden sonra muayeneye çıkar
