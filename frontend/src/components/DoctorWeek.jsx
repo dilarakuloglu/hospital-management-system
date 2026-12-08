@@ -70,7 +70,8 @@ function DoctorWeek({ doctor, departmentName, days, selection, onSelect, onNextW
                   onClick={() => setPickedDay(day.date)}
                 >
                   <strong>{shortDay(day.date, false)}</strong>
-                  <span>{day.open ? (free > 0 ? `${free} boş saat` : 'Dolu') : day.closedReason}</span>
+                  {/* Boş gün sadece tarihi gösterir; dolu veya kapalıysa nedeni yazar */}
+                  {(free === 0 || !day.open) && <span>{day.open ? 'Dolu' : day.closedReason}</span>}
                 </button>
               )
             })}
