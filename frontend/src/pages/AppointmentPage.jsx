@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import DepartmentSuggest from '../components/DepartmentSuggest'
 import DoctorProfilePanel from '../components/DoctorProfilePanel'
 import DoctorWeek from '../components/DoctorWeek'
@@ -34,6 +34,10 @@ function AppointmentPage({ me, onShowAppointments }) {
   const [selection, setSelection] = useState(null) // { doctorId, date, time }
   const [complaint, setComplaint] = useState('')
   const [step, setStep] = useState(1) // 1 | 2 | 3
+  const stepRef = useRef(step) // takvim cevabı geldiğinde hangi adımda olduğumuzu okumak için
+  useEffect(() => {
+    stepRef.current = step
+  }, [step])
   const [created, setCreated] = useState(null) // onaydan sonra backend'in cevabı
   const [profileDoctorId, setProfileDoctorId] = useState(null) // özgeçmiş paneli açık olan hekim
   const [submitting, setSubmitting] = useState(false)
@@ -81,7 +85,14 @@ function AppointmentPage({ me, onShowAppointments }) {
     let ignore = false
     Promise.all(doctors.map((d) => getAvailability(d.id, from, to).then((days) => [d.id, days])))
       .then((entries) => {
-        if (!ignore) setAvailability(Object.fromEntries(entries))
+        if (ignore) return
+        const fresh = Object.fromEntries(entries)
+        setAvailability(fresh)
+        // Takvim ekranındayken seçilen saat kapandıysa (izin girildi, başkası aldı) seçim silinir.
+        // 2. ve 3. adımda silinmez; orada saat alınmışsa onay sırasında backend hata verir
+        if (stepRef.current === 1) {
+          setSelection((sel) => (sel && isStillFree(fresh, sel) ? sel : null))
+        }
       })
       .catch(() => {
         if (!ignore) setAvailabilityError('Takvim yüklenemedi. Lütfen daha sonra tekrar deneyin.')
@@ -94,6 +105,17 @@ function AppointmentPage({ me, onShowAppointments }) {
       ignore = true
     }
   }, [doctors, from, to, refreshKey])
+
+  // Sekmeye geri dönülünce takvim yeniden istenir: bu arada izin girilmiş ya da saat alınmış olabilir
+  useEffect(() => {
+    const refresh = () => document.visibilityState === 'visible' && setRefreshKey((k) => k + 1)
+    document.addEventListener('visibilitychange', refresh)
+    window.addEventListener('focus', refresh)
+    return () => {
+      document.removeEventListener('visibilitychange', refresh)
+      window.removeEventListener('focus', refresh)
+    }
+  }, [])
 
   // Seçimlerden türetilen veriler
   const department = departments.find((d) => d.id === departmentId)
@@ -392,6 +414,11 @@ function AppointmentPage({ me, onShowAppointments }) {
       )}
     </>
   )
+}
+
+function isStillFree(availability, { doctorId, date, time }) {
+  const day = availability[doctorId]?.find((d) => d.date === date)
+  return day?.slots.some((s) => s.time === time && s.available) ?? false
 }
 
 // Bölüm seçilmeden önce gösterilen liste
