@@ -1355,3 +1355,92 @@ p.record-panel {
     max-width: none;
   }
 }
+
+/* Şikâyete göre bölüm önerisi (Randevu al, bölüm seçilmeden önce) */
+.suggest-box {
+  margin-bottom: 16px;
+  padding: 0;
+  overflow: hidden;
+}
+
+.suggest-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.9rem;
+  color: var(--color-text);
+}
+
+.suggest-input {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.suggest-input textarea {
+  flex: 1;
+  resize: vertical;
+}
+
+.suggest-input button {
+  flex-shrink: 0;
+}
+
+.suggest-list {
+  margin: 14px 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.suggest-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.suggest-list li div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.suggest-list strong {
+  font-size: 1.05rem;
+  color: var(--color-primary-dark);
+}
+
+.suggest-rank {
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.suggest-empty {
+  margin: 12px 0 0;
+  color: var(--color-muted);
+}
+
+/* Acil uyarısı: kırmızı çizgi, açık zemin */
+.suggest-emergency {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-left: 4px solid #b42318;
+  background: #fef3f2;
+  color: #7a271a;
+}
+
+.suggest-emergency a {
+  font-weight: 700;
+  color: inherit;
+}
+
+@media (max-width: 640px) {
+  .suggest-input,
+  .suggest-list li {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

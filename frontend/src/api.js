@@ -50,6 +50,15 @@ export function getDoctors(departmentId) {
   return request(`/api/departments/${departmentId}/doctors`)
 }
 
+// Şikâyete göre bölüm önerisi: { emergency, suggestions: [{ departmentId, departmentName, matchedWords }] }
+export function suggestDepartment(text) {
+  return request('/api/departments/suggest', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text }),
+  })
+}
+
 // from ve to "2026-12-07" biçiminde
 export function getAvailability(doctorId, from, to) {
   return request(`/api/doctors/${doctorId}/availability?from=${from}&to=${to}`)

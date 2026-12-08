@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import DepartmentSuggest from '../components/DepartmentSuggest'
 import DoctorProfilePanel from '../components/DoctorProfilePanel'
 import DoctorWeek from '../components/DoctorWeek'
 import { createAppointment, getAvailability, getDepartments, getDoctors } from '../api'
@@ -110,6 +111,12 @@ function AppointmentPage({ me, onShowAppointments }) {
     setDoctorsError(null)
     setWeekOffset(0)
     resetAvailability()
+  }
+
+  // Öneri kutusundan bölüm seçildi: şikâyet boşsa yazılan metin 2. adıma taşınır, hasta tekrar yazmaz
+  function pickSuggested(id, text) {
+    selectDepartment(id)
+    if (complaint.trim() === '') setComplaint(text)
   }
 
   function selectDoctorFilter(id) {
@@ -247,7 +254,10 @@ function AppointmentPage({ me, onShowAppointments }) {
       {step === 1 && (
         <div>
           {departmentId === null && !loading && (
-            <DepartmentList departments={departments} onSelect={selectDepartment} />
+            <>
+              <DepartmentSuggest onPick={pickSuggested} />
+              <DepartmentList departments={departments} onSelect={selectDepartment} />
+            </>
           )}
 
           {departmentId !== null && (
