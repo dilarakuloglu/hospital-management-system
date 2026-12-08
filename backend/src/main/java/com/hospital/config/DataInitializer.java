@@ -86,23 +86,22 @@ public class DataInitializer implements CommandLineRunner {
         Department dermatoloji = department("Dermatoloji", "Cilt, saç ve tırnak hastalıkları");
         Department kadinDogum = department("Kadın Hastalıkları ve Doğum", "Kadın sağlığı ve gebelik takibi");
 
-        // 3) Hekimler + haftalık çalışma takvimleri (e-postası zaten kayıtlıysa atlanır)
+        // 3) Hekimler + haftalık çalışma takvimleri (e-postası zaten kayıtlıysa atlanır).
+        // Hepsi hafta içi her gün çalışır; kimi sabah, kimi öğleden sonra muayeneye çıkar
         createDoctorIfMissing("ayse.yilmaz@hastane.test", "Ayşe", "Yılmaz", "Uzm. Dr.", "204", kardiyoloji)
                 .ifPresent(d -> addSchedule(d, WEEKDAYS, "09:00", "12:00", 20));
         createDoctorIfMissing("mehmet.kaya@hastane.test", "Mehmet", "Kaya", "Doç. Dr.", "210", kardiyoloji)
-                .ifPresent(d -> addSchedule(d, List.of(DayOfWeek.TUESDAY, DayOfWeek.THURSDAY), "13:00", "17:00", 30));
+                .ifPresent(d -> addSchedule(d, WEEKDAYS, "13:00", "17:00", 30));
 
         createDoctorIfMissing("zeynep.demir@hastane.test", "Zeynep", "Demir", "Uzm. Dr.", "101", dahiliye)
                 .ifPresent(d -> addSchedule(d, WEEKDAYS, "09:00", "16:00", 15));
         createDoctorIfMissing("ali.celik@hastane.test", "Ali", "Çelik", "Prof. Dr.", "105", dahiliye)
-                .ifPresent(d -> addSchedule(d, List.of(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY),
-                        "10:00", "14:00", 20));
+                .ifPresent(d -> addSchedule(d, WEEKDAYS, "10:00", "14:00", 20));
 
         createDoctorIfMissing("elif.sahin@hastane.test", "Elif", "Şahin", "Uzm. Dr.", "305", goz)
                 .ifPresent(d -> addSchedule(d, WEEKDAYS, "08:30", "12:30", 15));
         createDoctorIfMissing("can.ozturk@hastane.test", "Can", "Öztürk", "Op. Dr.", "308", goz)
-                .ifPresent(d -> addSchedule(d, List.of(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY),
-                        "13:00", "17:00", 20));
+                .ifPresent(d -> addSchedule(d, WEEKDAYS, "13:00", "17:00", 20));
 
         createDoctorIfMissing("burak.aydin@hastane.test", "Burak", "Aydın", "Op. Dr.", "312", kbb)
                 .ifPresent(d -> addSchedule(d, WEEKDAYS, "13:00", "17:00", 20));
@@ -112,23 +111,22 @@ public class DataInitializer implements CommandLineRunner {
         createDoctorIfMissing("murat.yildiz@hastane.test", "Murat", "Yıldız", "Op. Dr.", "402", ortopedi)
                 .ifPresent(d -> addSchedule(d, WEEKDAYS, "09:00", "12:00", 20));
         createDoctorIfMissing("gizem.aksoy@hastane.test", "Gizem", "Aksoy", "Doç. Dr.", "405", ortopedi)
-                .ifPresent(d -> addSchedule(d, List.of(DayOfWeek.TUESDAY, DayOfWeek.THURSDAY), "13:00", "17:00", 30));
+                .ifPresent(d -> addSchedule(d, WEEKDAYS, "13:00", "17:00", 30));
 
         createDoctorIfMissing("okan.polat@hastane.test", "Okan", "Polat", "Uzm. Dr.", "410", noroloji)
                 .ifPresent(d -> addSchedule(d, WEEKDAYS, "13:00", "16:00", 20));
         createDoctorIfMissing("nur.erdem@hastane.test", "Nur", "Erdem", "Prof. Dr.", "412", noroloji)
-                .ifPresent(d -> addSchedule(d, List.of(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY), "09:00", "12:00", 30));
+                .ifPresent(d -> addSchedule(d, WEEKDAYS, "09:00", "12:00", 30));
 
         createDoctorIfMissing("derya.gunes@hastane.test", "Derya", "Güneş", "Uzm. Dr.", "501", dermatoloji)
                 .ifPresent(d -> addSchedule(d, WEEKDAYS, "09:00", "12:00", 15));
         createDoctorIfMissing("kerem.tas@hastane.test", "Kerem", "Taş", "Uzm. Dr.", "503", dermatoloji)
-                .ifPresent(d -> addSchedule(d, List.of(DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY),
-                        "13:00", "17:00", 15));
+                .ifPresent(d -> addSchedule(d, WEEKDAYS, "13:00", "17:00", 15));
 
         createDoctorIfMissing("esra.cinar@hastane.test", "Esra", "Çınar", "Op. Dr.", "510", kadinDogum)
                 .ifPresent(d -> addSchedule(d, WEEKDAYS, "09:00", "13:00", 20));
         createDoctorIfMissing("hakan.sen@hastane.test", "Hakan", "Şen", "Doç. Dr.", "512", kadinDogum)
-                .ifPresent(d -> addSchedule(d, List.of(DayOfWeek.MONDAY, DayOfWeek.THURSDAY), "13:00", "17:00", 20));
+                .ifPresent(d -> addSchedule(d, WEEKDAYS, "13:00", "17:00", 20));
 
         // Örnek muayeneler yeni hastalarla birlikte bir kez eklenir (bkz. adım 6)
         boolean firstVisitSeed = !userRepository.existsByEmail("hasta3@hastane.test");
